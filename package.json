@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "build": "tsc -b && node scripts/check-module-boundaries.mjs && vite build",
+    "lint": "oxlint && node scripts/check-module-boundaries.mjs",
+    "lint:modules": "node scripts/check-module-boundaries.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
