@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+/*
+ * Agrawal Samaj Karnataka — Design System Color Palette
+ * Configured using Tailwind CSS v4 CSS-first @theme rules.
+ */
+@theme {
+  /* Heritage Maroon & Crimson Scale */
+  --color-maroon-50: #fdf2f2;
+  --color-maroon-100: #fbe4e4;
+  --color-maroon-200: #f5c6c9;
+  --color-maroon-300: #e2aeb2;
+  --color-maroon-400: #c95860;
+  --color-maroon-500: #b82430;
+  --color-maroon-600: #98101c;
+  --color-maroon-700: #8a1721;
+  --color-maroon-800: #780810;
+  --color-maroon-900: #60080c;
+  --color-maroon-950: #510505;
+
+  /* Heritage Gold & Amber Scale */
+  --color-gold-50: #fffcf0;
+  --color-gold-100: #fef5e4;
+  --color-gold-200: #f8e2a8;
+  --color-gold-300: #f6cd73;
+  --color-gold-400: #efc76f;
+  --color-gold-500: #e4a848;
+  --color-gold-600: #d7973c;
+  --color-gold-700: #b47624;
+  --color-gold-800: #8f5b19;
+
+  /* Warm Cream, Ivory & Parchment Surfaces */
+  --color-cream-50: #fffcf6;
+  --color-cream-100: #fff8f0;
+  --color-cream-200: #fcf0e0;
+  --color-cream-300: #faebd4;
+  --color-cream-400: #f6e0c2;
+  --color-cream-500: #eedfd2;
+
+  /* Warm Espresso & Neutral Ink Scale */
+  --color-ink-200: #d6cbc3;
+  --color-ink-400: #9c928c;
+  --color-ink-500: #7a706a;
+  --color-ink-700: #483f39;
+  --color-ink-900: #201716;
+  --color-ink-950: #1a0f0e;
+
+  /* Semantic Surface & Layout Tokens */
+  --color-background: #fff8f0;
+  --color-foreground: #201716;
+  --color-surface: #fffcf6;
+  --color-surface-alt: #fcf0e0;
+  --color-surface-tint: #fff6f4;
+  --color-surface-blush: #fff0e8;
+
+  /* Semantic Brand Action Tokens */
+  --color-primary: #98101c;
+  --color-primary-hover: #780810;
+  --color-primary-bright: #b82430;
+  --color-primary-foreground: #fffcf6;
+
+  --color-secondary: #780810;
+  --color-secondary-hover: #60080c;
+  --color-secondary-foreground: #fffcf6;
+
+  --color-accent: #e4a848;
+  --color-accent-hover: #d7973c;
+  --color-accent-light: #f6cd73;
+  --color-accent-foreground: #201716;
+
+  /* Semantic Typography & Card Tokens */
+  --color-muted: #faebd4;
+  --color-muted-foreground: #483f39;
+  --color-subtle-foreground: #7a706a;
+
+  --color-card: #fffcf6;
+  --color-card-warm: #fcf0e4;
+  --color-card-foreground: #201716;
+
+  /* Borders, Rings & Overlays */
+  --color-border: #eedfd2;
+  --color-border-strong: #e2aeb2;
+  --color-border-gold: #e4a848;
+  --color-ring: #98101c;
+  --color-overlay: rgb(26 10 10 / 0.72);
+
+  /* Status & Category Badge Tokens */
+  --color-critical: #b82430;
+  --color-critical-bg: #fbe4e4;
+  --color-newsletter: #b47624;
+  --color-newsletter-bg: #fef5e4;
+  --color-festival: #8e1318;
+  --color-festival-bg: #fbe4e4;
+  --color-ceremony: #8f5b19;
+  --color-ceremony-bg: #fef5e4;
+  --color-youth: #780810;
+  --color-youth-bg: #fff0e8;
+
+  /* Top Bar & Footer Tokens */
+  --color-topbar: #780810;
+  --color-topbar-foreground: #fffcf6;
+  --color-footer: #780810;
+  --color-footer-bottom: #60080c;
+  --color-footer-foreground: #fffcf6;
+  --color-footer-muted: #f8e8d4;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
