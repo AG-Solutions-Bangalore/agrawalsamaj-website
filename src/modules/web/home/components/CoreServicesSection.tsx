@@ -23,22 +23,22 @@ export function CoreServicesSection({ services }: CoreServicesSectionProps) {
           return (
             <article
               key={service.id}
-              className="flex flex-col rounded-2xl border border-gold-500/20 bg-white p-6 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-gold-400/60 hover:shadow-card"
+              className="flex h-full flex-col rounded-2xl border border-gold-500/20 bg-white p-5 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-gold-400/60 hover:shadow-card sm:p-6"
             >
-              <span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-brand-700 to-brand-950 text-gold-200 shadow-soft">
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-700 to-brand-950 text-gold-200 shadow-soft">
                 <Icon className="size-5" />
               </span>
-              <h3 className="mt-4 font-display text-xl font-bold text-brand-900">{service.title}</h3>
+              <h3 className="mt-4 font-display text-lg font-bold text-brand-900 sm:text-xl">{service.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted">{service.description}</p>
               <ul className="mt-4 space-y-2">
                 {service.highlights.map((highlight) => (
                   <li key={highlight} className="flex items-start gap-2 text-xs font-medium text-ink-soft">
                     <Check className="mt-0.5 size-3.5 shrink-0 text-gold-600" />
-                    {highlight}
+                    <span className="min-w-0">{highlight}</span>
                   </li>
                 ))}
               </ul>
-              <div className="mt-5 pt-1">
+              <div className="mt-auto pt-5">
                 <ButtonLink to={service.to} variant="outline" size="sm">
                   {service.cta}
                 </ButtonLink>

@@ -25,8 +25,8 @@ export function UpcomingEvents({ events }: UpcomingEventsProps) {
       />
       <div className="grid gap-4 lg:grid-cols-12">
         <article className="overflow-hidden rounded-2xl border border-gold-500/20 bg-white shadow-soft lg:col-span-5">
-          <div className="flex h-full flex-col sm:flex-row">
-            <div className="relative shrink-0 sm:w-[42%]">
+          <div className="flex h-full flex-col sm:flex-row lg:flex-col xl:flex-row">
+            <div className="relative min-h-44 shrink-0 sm:w-[42%] lg:w-full xl:w-[42%]">
               {featured.image ? (
                 <img src={featured.image} alt={featured.title} loading="lazy" className="h-full min-h-44 w-full object-cover" />
               ) : (
@@ -42,17 +42,19 @@ export function UpcomingEvents({ events }: UpcomingEventsProps) {
                 <p className="text-[11px] font-semibold uppercase">{parts.month}</p>
               </div>
             </div>
-            <div className="flex flex-1 flex-col justify-center p-5">
-              <h3 className="font-display text-xl font-bold text-brand-900">{featured.title}</h3>
+            <div className="flex min-w-0 flex-1 flex-col justify-center p-5 sm:p-6 lg:p-5">
+              <h3 className="break-words font-display text-xl font-bold text-brand-900">{featured.title}</h3>
               <p className="mt-2 flex items-start gap-1.5 text-xs text-muted">
                 <CalendarDays className="mt-0.5 size-3.5 shrink-0 text-brand-600" />
-                {formatDate(featured.date)}
-                {featured.time ? ` • ${featured.time}` : ''}
+                <span className="min-w-0">
+                  {formatDate(featured.date)}
+                  {featured.time ? ` • ${featured.time}` : ''}
+                </span>
               </p>
               {featured.venue ? (
                 <p className="mt-1.5 flex items-start gap-1.5 text-xs text-muted">
                   <MapPin className="mt-0.5 size-3.5 shrink-0 text-brand-600" />
-                  {featured.venue}
+                  <span className="min-w-0 break-words">{featured.venue}</span>
                 </p>
               ) : null}
               <div className="mt-4">
@@ -102,13 +104,13 @@ export function UpcomingEvents({ events }: UpcomingEventsProps) {
           })}
         </div>
 
-        <aside className="relative flex flex-col items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-brand-800 via-brand-900 to-brand-950 p-6 text-center text-cream-50 shadow-card lg:col-span-3">
+        <aside className="relative flex flex-col items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-brand-800 via-brand-900 to-brand-950 p-5 text-center text-cream-50 shadow-card sm:p-6 lg:col-span-3">
           <div className="pointer-events-none absolute -right-10 -top-10 size-36 rounded-full border border-gold-400/20" aria-hidden="true" />
           <div className="pointer-events-none absolute -bottom-12 -left-12 size-40 rounded-full bg-gold-500/10 blur-2xl" aria-hidden="true" />
           <span className="relative grid size-12 place-items-center rounded-full bg-gold-500 text-brand-950">
             <HandHeart className="size-5" />
           </span>
-          <h3 className="relative mt-4 font-display text-2xl font-bold leading-tight">Join Our Community</h3>
+          <h3 className="relative mt-4 font-display text-xl font-bold leading-tight sm:text-2xl">Join Our Community</h3>
           <p className="relative mt-2 text-xs leading-relaxed text-cream-100/80">
             Be a part of our growing family and contribute for a better tomorrow.
           </p>
