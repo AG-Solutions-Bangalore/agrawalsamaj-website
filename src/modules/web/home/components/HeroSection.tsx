@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Heart, Users } from 'lucide-react'
+import { ArrowRight, Heart, Landmark, Users } from 'lucide-react'
 import { ButtonLink } from '@/components/ui/button'
 import { HERO_COPY, ORGANIZATION, ROUTES, type HeroSlide, type HeroStat } from '@/constants'
 import { cn } from '@/lib/utils'
@@ -27,36 +27,78 @@ export function HeroSection({ slides, stats }: HeroSectionProps) {
 
   return (
     <section className="relative w-full overflow-hidden bg-cream-50">
-      {/* Full-width heritage temple, sweeping gold curve, and mandala parchment background */}
-      <div className="pointer-events-none absolute inset-0 w-full select-none" aria-hidden="true">
+      {/* Desktop full-width heritage temple, sweeping gold curve, and mandala parchment background */}
+      <div className="pointer-events-none absolute inset-0 hidden w-full select-none md:block" aria-hidden="true">
         <img
           src={HERO_COPY.backgroundImage}
           alt=""
-          className="h-full w-full object-cover object-center opacity-65 sm:opacity-100"
+          className="h-full w-full object-cover object-center opacity-100"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-cream-50/45 via-transparent to-transparent md:from-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-cream-100/40 to-transparent" />
       </div>
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-10 pt-8 sm:px-6 md:grid-cols-[1.02fr_0.98fr] md:gap-8 md:pb-12 md:pt-10 lg:gap-10 lg:pb-14 lg:pt-12">
+      {/* Mobile hero image: single full-width slide with smooth bottom gradient fade */}
+      <div className="relative aspect-[4/3.3] w-full max-h-[500px] overflow-hidden md:hidden">
+        {slide.image ? (
+          <img
+            key={slide.image}
+            src={slide.image}
+            alt={slide.alt}
+            className="ask-fade size-full object-cover object-top"
+          />
+        ) : (
+          <div className="size-full bg-gradient-to-br from-brand-950 via-brand-800 to-brand-700" />
+        )}
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-brand-950/35 to-transparent"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-cream-50 via-cream-50/85 to-transparent"
+          aria-hidden="true"
+        />
+        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-gold-300/40 bg-brand-950/65 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-gold-100 backdrop-blur-sm">
+          <Landmark className="size-3 text-gold-300" aria-hidden="true" />
+          {ORGANIZATION.logoTagline}
+        </span>
+        <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full border border-cream-50/25 bg-brand-950/50 px-2 py-1.5 backdrop-blur-sm">
+          {slides.map((item, index) => (
+            <button
+              key={item.caption}
+              type="button"
+              onClick={() => setActive(index)}
+              aria-label={`Show slide ${index + 1}`}
+              aria-current={index === active}
+              className="group flex h-5 items-center justify-center px-0.5"
+            >
+              <span
+                className={cn(
+                  'block h-1.5 rounded-full transition-all',
+                  index === active ? 'w-4 bg-gold-300' : 'w-1.5 bg-cream-50/55 group-hover:bg-cream-50/85',
+                )}
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="relative z-10 mx-auto -mt-10 flex max-w-7xl flex-col px-4 pb-2 sm:-mt-12 sm:px-6 md:mt-0 md:grid md:grid-cols-[1.02fr_0.98fr] md:items-center md:gap-8 md:pb-12 md:pt-10 lg:gap-10 lg:pb-14 lg:pt-12">
         <div className="ask-rise min-w-0">
-          <p className="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-gold-600 ">
-            
+          <p className="hidden items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-gold-600 md:flex">
             <span>{HERO_COPY.eyebrow}</span>
-          
           </p>
-          <h1 className="mt-4 font-display text-[2.35rem] font-bold leading-[1.1] text-ink sm:text-5xl md:text-[2.65rem] lg:text-[3.35rem] xl:text-[3.6rem]">
+          <h1 className="font-display text-[2rem] font-bold leading-[1.12] text-ink sm:text-[2.5rem] md:mt-4 md:text-[2.65rem] lg:text-[3.35rem] xl:text-[3.6rem]">
             {HERO_COPY.titleLine1}
-            <span className="mt-1 block text-brand-700">{HERO_COPY.titleLine2}</span>
+            <span className="mt-1 block italic text-brand-700 md:not-italic">{HERO_COPY.titleLine2}</span>
           </h1>
-          <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base md:mt-4">
             {HERO_COPY.description}
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3 md:mt-6">
             <ButtonLink
               to={ROUTES.membership}
               size="lg"
-              className="bg-gradient-to-r from-brand-700 to-brand-900 shadow-card hover:from-brand-800 hover:to-brand-950"
+              className="w-full justify-center bg-gradient-to-r from-brand-700 to-brand-900 text-cream-50 shadow-card hover:from-brand-800 hover:to-brand-950 sm:w-auto"
             >
               <Users className="size-4" /> {HERO_COPY.primaryCta}
             </ButtonLink>
@@ -64,12 +106,40 @@ export function HeroSection({ slides, stats }: HeroSectionProps) {
               to={ROUTES.donate}
               variant="outline"
               size="lg"
-              className="border-brand-800/20 bg-cream-100/90 text-brand-900 hover:bg-brand-50"
+              className="w-full justify-center border-brand-800/25 bg-white/90 text-brand-900 hover:border-brand-800/40 hover:bg-brand-50 sm:w-auto md:bg-cream-100/90"
             >
               <Heart className="size-4 text-brand-700" /> {HERO_COPY.secondaryCta}
             </ButtonLink>
           </div>
-          <dl className="mt-8 grid max-w-2xl grid-cols-2 gap-x-6 gap-y-5 border-t border-gold-500/25 pt-5 xl:grid-cols-4 xl:gap-x-0">
+          {/* Mobile infinite 1-line stats carousel */}
+          <div className="ask-marquee-wrap mt-5 overflow-hidden border-t border-gold-500/25 pt-3.5 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] md:hidden">
+            <div className="ask-marquee flex w-max items-center">
+              {[0, 1].map((dup) => (
+                <dl
+                  key={dup}
+                  aria-hidden={dup === 1 || undefined}
+                  className="flex shrink-0 items-center"
+                >
+                  {stats.map((stat) => {
+                    const Icon = statIconMap[stat.icon]
+                    return (
+                      <div
+                        key={`${dup}-${stat.id}`}
+                        className="flex shrink-0 items-center gap-2 border-r border-gold-500/25 px-4 whitespace-nowrap"
+                      >
+                        <Icon className="size-3.5 shrink-0 text-gold-600" aria-hidden="true" />
+                        <dd className="font-display text-base font-bold leading-none text-brand-800">{stat.value}</dd>
+                        <dt className="text-[11px] font-medium text-muted">{stat.label}</dt>
+                      </div>
+                    )
+                  })}
+                </dl>
+              ))}
+            </div>
+          </div>
+
+          {/* Desktop 2/4-column stats grid */}
+          <dl className="mt-8 hidden max-w-2xl grid-cols-2 gap-x-6 gap-y-5 border-t border-gold-500/25 pt-5 md:grid xl:grid-cols-4 xl:gap-x-0">
             {stats.map((stat, index) => {
               const Icon = statIconMap[stat.icon]
               return (
@@ -93,13 +163,14 @@ export function HeroSection({ slides, stats }: HeroSectionProps) {
           </dl>
         </div>
 
-        <div className="relative mx-auto w-full min-w-0 max-w-[520px] md:max-w-none">
+        {/* Desktop arched hero carousel (hidden on mobile to prevent duplicate image) */}
+        <div className="relative hidden min-w-0 md:block">
           {/* Outer golden crescent accent */}
           <div
-            className="pointer-events-none absolute -bottom-2 -left-3 -top-2 right-3 hidden rounded-l-[11rem] rounded-r-[2.4rem] border-2 border-gold-400/60 sm:block lg:rounded-l-[14rem]"
+            className="pointer-events-none absolute -bottom-2 -left-3 -top-2 right-3 rounded-l-[11rem] rounded-r-[2.4rem] border-2 border-gold-400/60 lg:rounded-l-[14rem]"
             aria-hidden="true"
           />
-          <div className="relative aspect-[4/3.15] overflow-hidden rounded-l-[9rem] rounded-r-[2rem] border-[5px] border-gold-400 bg-brand-900 shadow-card sm:rounded-l-[11rem] lg:rounded-l-[14rem]">
+          <div className="relative aspect-[4/3.15] overflow-hidden rounded-l-[11rem] rounded-r-[2rem] border-[5px] border-gold-400 bg-brand-900 shadow-card lg:rounded-l-[14rem]">
             {slide.image ? (
               <img key={slide.image} src={slide.image} alt={slide.alt} className="ask-fade size-full object-cover" />
             ) : (
@@ -121,7 +192,7 @@ export function HeroSection({ slides, stats }: HeroSectionProps) {
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-brand-950/75 via-transparent to-transparent" />
             <Link
               to={ROUTES.about}
-              className="absolute bottom-3.5 right-3.5 inline-flex max-w-[calc(100%-2.5rem)] items-center gap-3 rounded-full bg-brand-950/85 py-1.5 pl-4 pr-1.5 text-xs font-semibold text-cream-50 shadow-card backdrop-blur-sm transition hover:bg-brand-900 sm:bottom-4 sm:right-4"
+              className="absolute bottom-4 right-4 inline-flex max-w-[calc(100%-2.5rem)] items-center gap-3 rounded-full bg-brand-950/85 py-1.5 pl-4 pr-1.5 text-xs font-semibold text-cream-50 shadow-card backdrop-blur-sm transition hover:bg-brand-900"
             >
               <span className="truncate">{slide.caption}</span>
               <span className="grid size-7 shrink-0 place-items-center rounded-full bg-cream-50 text-brand-800">

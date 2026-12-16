@@ -259,19 +259,19 @@ export function WebLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-cream-50">
       <div className="bg-brand-950 text-cream-100">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2 text-[11px] sm:px-6 sm:text-xs">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 sm:gap-x-5">
-            <a href={ORGANIZATION.mobileHref} className="inline-flex shrink-0 items-center gap-1.5 transition hover:text-gold-300">
-              <Phone className="size-3.5 text-gold-300" /> {ORGANIZATION.mobile}
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1.5 text-[11px] sm:px-6 md:py-2 md:text-xs">
+          <div className="flex min-w-0 flex-1 items-center justify-between gap-3 md:flex-initial md:justify-start md:gap-5">
+            <a href={ORGANIZATION.mobileHref} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap transition hover:text-gold-300">
+              <Phone className="size-3 shrink-0 text-gold-300 sm:size-3.5" /> {ORGANIZATION.mobile}
             </a>
             <a href={ORGANIZATION.emailHref} className="inline-flex min-w-0 items-center gap-1.5 transition hover:text-gold-300">
-              <Mail className="size-3.5 shrink-0 text-gold-300" /> <span className="truncate">{ORGANIZATION.email}</span>
+              <Mail className="size-3 shrink-0 text-gold-300 sm:size-3.5" /> <span className="truncate">{ORGANIZATION.email}</span>
             </a>
             <span className="hidden items-center gap-1.5 text-cream-100/80 xl:inline-flex">
               <MapPin className="size-3.5 shrink-0 text-gold-300" /> {ORGANIZATION.address}
             </span>
           </div>
-          <span className="inline-flex items-center gap-1.5 font-semibold tracking-wide text-gold-200">
+          <span className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap font-semibold tracking-wide text-gold-200 md:inline-flex">
             <Clock className="size-3.5 shrink-0" /> {ORGANIZATION.workingHoursShort}
           </span>
         </div>

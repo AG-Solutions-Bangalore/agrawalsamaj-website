@@ -28,7 +28,7 @@ export function UpcomingEvents({ events }: UpcomingEventsProps) {
         <ViewAllLink to={ROUTES.eventsSamaj}>View All Events</ViewAllLink>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <article className="overflow-hidden rounded-2xl border border-gold-500/20 bg-white p-3.5 shadow-soft lg:col-span-5">
           <div className="flex h-full flex-col gap-4 sm:flex-row lg:flex-col xl:flex-row">
             <div className="relative min-h-48 shrink-0 overflow-hidden rounded-xl sm:w-[44%] lg:w-full xl:w-[46%]">
