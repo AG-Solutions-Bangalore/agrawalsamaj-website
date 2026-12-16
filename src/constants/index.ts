@@ -1321,7 +1321,7 @@ export const HERO_STATS: HeroStat[] = [
 export const HERO_COPY = {
   backgroundImage: '/images/hero-bg.jpg',
   eyebrow: 'Community Development • Upliftment • Cultural Awakening • Social Unity',
-  titleLine1: 'Empowering Our Community,',
+  titleLine1: 'Empowering Our Community',
   titleLine2: 'Honoring Our Heritage',
   description:
     'A representative institution for community development, upliftment, cultural awakening, and social unity — serving Agrawal families across Karnataka.',

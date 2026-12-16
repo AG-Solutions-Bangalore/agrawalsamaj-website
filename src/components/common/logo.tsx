@@ -20,7 +20,7 @@ export function Logo({ tone = 'dark', compact = false, to = ROUTES.home, classNa
         alt={ORGANIZATION.name}
         className={cn(
           'w-auto object-contain',
-          compact ? 'h-9' : isLight ? 'h-16' : 'h-11 sm:h-12',
+          compact ? 'h-9' : isLight ? 'h-16' : 'h-9 sm:h-12',
         )}
       />
     </Link>

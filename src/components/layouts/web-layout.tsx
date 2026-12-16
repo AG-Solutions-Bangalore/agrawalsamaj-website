@@ -259,7 +259,7 @@ export function WebLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-cream-50">
       <div className="bg-brand-950 text-cream-100">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1.5 text-[11px] sm:px-6 md:py-2 md:text-xs">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1 text-[11px] sm:px-6 sm:py-1.5 md:py-2 md:text-xs">
           <div className="flex min-w-0 flex-1 items-center justify-between gap-3 md:flex-initial md:justify-start md:gap-5">
             <a href={ORGANIZATION.mobileHref} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap transition hover:text-gold-300">
               <Phone className="size-3 shrink-0 text-gold-300 sm:size-3.5" /> {ORGANIZATION.mobile}
@@ -278,7 +278,7 @@ export function WebLayout() {
       </div>
 
       <header className="sticky top-0 z-40 border-b border-gold-500/20 bg-cream-50/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-1 sm:px-6 sm:py-3">
           <Logo />
           <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Primary navigation">
             {WEB_NAV.map((item) => {
@@ -341,7 +341,7 @@ export function WebLayout() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
             onClick={() => setMobileOpen((open) => !open)}
-            className="grid size-11 shrink-0 place-items-center rounded-full border border-brand-900/10 bg-white text-brand-900 transition hover:bg-cream-100 xl:hidden"
+            className="grid size-9 shrink-0 place-items-center rounded-full border border-brand-900/10 bg-white text-brand-900 transition hover:bg-cream-100 sm:size-11 xl:hidden"
           >
             {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
