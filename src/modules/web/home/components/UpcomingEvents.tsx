@@ -23,7 +23,7 @@ export function UpcomingEvents({ events }: UpcomingEventsProps) {
           <span className="grid size-6 place-items-center rounded-full bg-gold-400/20 text-gold-300">
             <Sparkles className="size-3.5" />
           </span>
-          <h2 className="font-display text-lg font-bold leading-none sm:text-xl">Upcoming Events &amp; Gatherings</h2>
+          <h2 className="font-display text-[17px] font-bold leading-none sm:text-xl">Upcoming Events &amp; Gatherings</h2>
         </div>
         <ViewAllLink to={ROUTES.eventsSamaj}>View All Events</ViewAllLink>
       </div>
@@ -31,9 +31,9 @@ export function UpcomingEvents({ events }: UpcomingEventsProps) {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <article className="overflow-hidden rounded-2xl border border-gold-500/20 bg-white p-3.5 shadow-soft lg:col-span-5">
           <div className="flex h-full flex-col gap-4 sm:flex-row lg:flex-col xl:flex-row">
-            <div className="relative min-h-48 shrink-0 overflow-hidden rounded-xl sm:w-[44%] lg:w-full xl:w-[46%]">
+            <div className="relative aspect-[16/10] shrink-0 overflow-hidden rounded-xl bg-cream-100 sm:aspect-auto sm:min-h-48 sm:w-[44%] lg:w-full xl:w-[46%]">
               {featured.image ? (
-                <img src={featured.image} alt={featured.title} loading="lazy" className="size-full object-cover" />
+                <img src={featured.image} alt={featured.title} loading="lazy" className="size-full object-cover object-center" />
               ) : (
                 <div className="flex size-full min-h-48 items-center justify-center bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700">
                   <CalendarDays className="size-9 text-gold-300/85" />
@@ -75,9 +75,9 @@ export function UpcomingEvents({ events }: UpcomingEventsProps) {
             return (
               <article
                 key={event.id}
-                className="flex flex-1 items-center gap-3.5 rounded-2xl border border-gold-500/20 bg-white p-4 shadow-soft transition hover:border-gold-400/60"
+                className="flex flex-1 items-center gap-3 rounded-2xl border border-gold-500/20 bg-white p-3.5 shadow-soft transition hover:border-gold-400/60 sm:gap-3.5 sm:p-4"
               >
-                <div className="grid w-16 shrink-0 place-items-center rounded-xl border border-gold-400/40 bg-cream-50 px-2 py-2 text-center">
+                <div className="grid w-14 shrink-0 place-items-center rounded-xl border border-gold-400/40 bg-cream-50 px-1.5 py-2 text-center sm:w-16 sm:px-2">
                   <span className="text-[9px] font-bold uppercase tracking-[0.1em] text-brand-700">
                     {event.category.split(' ')[0]}
                   </span>
@@ -85,23 +85,37 @@ export function UpcomingEvents({ events }: UpcomingEventsProps) {
                   <span className="text-[10px] font-semibold uppercase text-muted">{eventParts.month}</span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <Link to={event.to} className="block truncate font-display text-sm font-bold text-ink hover:text-brand-700">
+                  <Link
+                    to={event.to}
+                    className="line-clamp-2 font-display text-sm font-bold leading-snug text-ink hover:text-brand-700"
+                  >
                     {event.title}
                   </Link>
                   <p className="mt-1 flex items-center gap-1 text-[11px] text-muted">
                     <CalendarDays className="size-3 shrink-0 text-brand-700" />
-                    <span className="truncate">{formatDate(event.date)}</span>
+                    <span className="truncate">
+                      {formatDate(event.date)}
+                      {event.time ? ` • ${event.time}` : ''}
+                    </span>
                   </p>
                   <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted">
                     <MapPin className="size-3 shrink-0 text-brand-700" />
                     <span className="truncate">{event.venue ?? event.category}</span>
                   </p>
                 </div>
+                <Link
+                  to={event.to}
+                  aria-label={`View details for ${event.title}`}
+                  className="grid size-9 shrink-0 place-items-center rounded-full border border-brand-800/20 bg-white/70 text-brand-800 transition hover:border-brand-800/40 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 focus-visible:ring-offset-2 sm:hidden"
+                >
+                  <ArrowRight className="size-4" />
+                </Link>
                 <ButtonLink
                   to={event.to}
                   variant="outline"
                   size="sm"
-                  className="h-8 shrink-0 border-brand-800/20 px-3 text-[11px] text-brand-800"
+                  aria-label={`View details for ${event.title}`}
+                  className="max-sm:hidden shrink-0 border-brand-800/20 text-[11px] text-brand-800"
                 >
                   View Details <ArrowRight className="size-3" />
                 </ButtonLink>

@@ -19,9 +19,18 @@ export function LeadershipSection({ leaders }: LeadershipSectionProps) {
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
           {leaders.map((leader) => (
             <div key={leader.id} className="flex items-center gap-3.5">
-              <span className="grid size-14 shrink-0 place-items-center rounded-full border-2 border-gold-300 bg-gradient-to-br from-brand-700 to-brand-950 font-display text-base font-bold text-cream-50 shadow-soft">
-                {getInitials(leader.name)}
-              </span>
+              {leader.image ? (
+                <img
+                  src={leader.image}
+                  alt={leader.name}
+                  loading="lazy"
+                  className="size-14 shrink-0 rounded-full border-2 border-gold-300 bg-cream-100 object-cover object-top shadow-soft"
+                />
+              ) : (
+                <span className="grid size-14 shrink-0 place-items-center rounded-full border-2 border-gold-300 bg-gradient-to-br from-brand-700 to-brand-950 font-display text-base font-bold text-cream-50 shadow-soft">
+                  {getInitials(leader.name)}
+                </span>
+              )}
               <div className="min-w-0">
                 <p className="truncate font-display text-sm font-bold leading-snug text-ink sm:text-base">{leader.name}</p>
                 <p className="mt-0.5 truncate text-xs text-ink-soft">{leader.role}</p>

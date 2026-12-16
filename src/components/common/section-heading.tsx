@@ -28,8 +28,8 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        'mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between',
-        centered && 'sm:flex-col sm:items-center sm:text-center',
+        'mb-6 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between',
+        centered && 'sm:flex-col sm:items-center sm:text-center lg:flex-col lg:items-center',
         className,
       )}
     >
@@ -52,7 +52,7 @@ export function SectionHeading({
           ) : null}
           <h2
             className={cn(
-              'font-display text-2xl font-bold leading-tight sm:text-3xl',
+              'font-display text-[clamp(1rem,calc(5.9vw_-_4.8px),1.5rem)] font-bold leading-tight sm:text-3xl',
               isLight ? 'text-cream-50' : 'text-brand-900',
             )}
           >
