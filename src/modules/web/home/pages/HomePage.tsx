@@ -66,7 +66,7 @@ export function HomePage() {
   return (
     <>
       <HeroSection slides={content.heroSlides} stats={content.heroStats} />
-      <section className="border-y border-gold-500/15 bg-cream-100/75 py-8 sm:py-10">
+      <section className="bg-cream-100/75 py-8 sm:py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <QuickActions actions={content.quickActions} />
         </div>

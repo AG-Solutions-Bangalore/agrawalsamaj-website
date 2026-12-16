@@ -430,8 +430,8 @@ export function WebLayout() {
           <FooterWaterfallBackdrop />
 
           <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 sm:pb-10 sm:pt-8">
-            <div className="grid gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4 xl:grid-cols-[1.5fr_0.85fr_0.95fr_1.25fr_1fr]">
-              <div className="sm:col-span-2 lg:col-span-4 lg:flex lg:items-center lg:gap-8 xl:col-span-1 xl:block">
+            <div className="grid gap-8 min-[375px]:grid-cols-2 min-[375px]:gap-x-6 sm:gap-10 lg:grid-cols-4 xl:grid-cols-[1.5fr_0.85fr_0.95fr_1.25fr_1fr]">
+              <div className="min-[375px]:col-span-2 sm:col-span-2 lg:col-span-4 lg:flex lg:items-center lg:gap-8 xl:col-span-1 xl:block">
                 <Logo tone="light" to={ROUTES.home} />
                 <p className="mt-4 max-w-xs text-sm leading-relaxed text-cream-200/80 lg:mt-0 lg:max-w-md xl:mt-4 xl:max-w-xs">
                   {ORGANIZATION.mottoEnglish}

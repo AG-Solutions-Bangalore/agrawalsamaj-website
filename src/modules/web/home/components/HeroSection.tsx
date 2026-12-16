@@ -87,7 +87,7 @@ export function HeroSection({ slides, stats }: HeroSectionProps) {
           <p className="hidden items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-gold-600 md:flex">
             <span>{HERO_COPY.eyebrow}</span>
           </p>
-          <h1 className="font-display text-[2rem] font-bold leading-[1.12] text-ink sm:text-[2.5rem] md:mt-4 md:text-[2.65rem] lg:text-[3.35rem] xl:text-[3.6rem]">
+          <h1 className="font-display text-[clamp(1.15rem,6.3vw,1.55rem)] font-bold leading-[1.12] text-ink sm:text-[2.5rem] md:mt-4 md:text-[2.65rem] lg:text-[3.35rem] xl:text-[3.6rem]">
             {HERO_COPY.titleLine1}
             <span className="mt-1 block italic text-brand-700 md:not-italic">{HERO_COPY.titleLine2}</span>
           </h1>
