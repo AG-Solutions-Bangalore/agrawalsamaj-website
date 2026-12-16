@@ -1,8 +1,9 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { ArrowUp, ChevronDown, Clock, Globe, Heart, Mail, MapPin, Menu, Phone, Users, X } from 'lucide-react'
 import { ButtonLink } from '@/components/ui/button'
 import { Logo } from '@/components/common/logo'
+import { SocialLinks } from '@/components/common/social-links'
 import {
   FOOTER_QUICK_LINKS,
   FOOTER_SERVICE_LINKS,
@@ -212,6 +213,17 @@ export function WebLayout() {
   const { pathname } = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [showScrollTop, setShowScrollTop] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
+  const [navTop, setNavTop] = useState(0)
+
+  function toggleMobileNav() {
+    if (mobileOpen) {
+      setMobileOpen(false)
+      return
+    }
+    setNavTop(headerRef.current?.getBoundingClientRect().bottom ?? 0)
+    setMobileOpen(true)
+  }
 
   useEffect(() => {
     setMobileOpen(false)
@@ -232,10 +244,14 @@ export function WebLayout() {
       if (event.key === 'Escape') setMobileOpen(false)
     }
     const previousOverflow = document.body.style.overflow
+    const previousPadding = document.body.style.paddingRight
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth
     document.body.style.overflow = 'hidden'
+    if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`
     document.addEventListener('keydown', handleKeyDown)
     return () => {
       document.body.style.overflow = previousOverflow
+      document.body.style.paddingRight = previousPadding
       document.removeEventListener('keydown', handleKeyDown)
     }
   }, [mobileOpen])
@@ -248,6 +264,16 @@ export function WebLayout() {
     }
     desktopQuery.addEventListener('change', handleBreakpointChange)
     return () => desktopQuery.removeEventListener('change', handleBreakpointChange)
+  }, [mobileOpen])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+    function syncNavTop() {
+      setNavTop(headerRef.current?.getBoundingClientRect().bottom ?? 0)
+    }
+    syncNavTop()
+    window.addEventListener('resize', syncNavTop)
+    return () => window.removeEventListener('resize', syncNavTop)
   }, [mobileOpen])
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -277,7 +303,7 @@ export function WebLayout() {
         </div>
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-gold-500/20 bg-cream-50/95 backdrop-blur-md">
+      <header ref={headerRef} className="sticky top-0 z-40 border-b border-gold-500/20 bg-cream-50/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-1 sm:px-6 sm:py-3">
           <Logo />
           <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Primary navigation">
@@ -340,19 +366,23 @@ export function WebLayout() {
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
-            onClick={() => setMobileOpen((open) => !open)}
+            onClick={toggleMobileNav}
             className="grid size-9 shrink-0 place-items-center rounded-full border border-brand-900/10 bg-white text-brand-900 transition hover:bg-cream-100 sm:size-11 xl:hidden"
           >
             {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
 
-        {mobileOpen ? (
-          <div
-            id="mobile-navigation"
-            className="ask-fade max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain border-t border-gold-500/20 bg-cream-50 shadow-card xl:hidden"
-          >
-            <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6" aria-label="Mobile navigation">
+      </header>
+
+      {mobileOpen ? (
+        <div
+          id="mobile-navigation"
+          style={{ top: navTop }}
+          className="ask-fade fixed inset-x-0 bottom-0 z-30 flex flex-col border-t border-gold-500/20 bg-cream-50 shadow-card xl:hidden"
+        >
+          <div className="flex-1 overflow-y-auto overscroll-contain">
+            <nav className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6" aria-label="Mobile navigation">
               {WEB_NAV.map((item) => {
                 if (item.children) {
                   return (
@@ -395,29 +425,32 @@ export function WebLayout() {
                   </NavLink>
                 )
               })}
-              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-brand-900/10 pt-3">
-                <ButtonLink
-                  to={WEB_SECONDARY_CTA.to}
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setMobileOpen(false)}
-                  className="px-3"
-                >
-                  {WEB_SECONDARY_CTA.label}
-                </ButtonLink>
-                <ButtonLink
-                  to={WEB_PRIMARY_CTA.to}
-                  size="sm"
-                  onClick={() => setMobileOpen(false)}
-                  className="px-3"
-                >
-                  {WEB_PRIMARY_CTA.label}
-                </ButtonLink>
-              </div>
             </nav>
           </div>
-        ) : null}
-      </header>
+
+          <div className="shrink-0 border-t border-gold-500/20 bg-cream-50 px-4 pb-3 pt-3 sm:px-6 sm:pb-4">
+            <div className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-2">
+              <ButtonLink
+                to={WEB_SECONDARY_CTA.to}
+                variant="outline"
+                size="sm"
+                onClick={() => setMobileOpen(false)}
+                className="px-3"
+              >
+                {WEB_SECONDARY_CTA.label}
+              </ButtonLink>
+              <ButtonLink
+                to={WEB_PRIMARY_CTA.to}
+                size="sm"
+                onClick={() => setMobileOpen(false)}
+                className="px-3"
+              >
+                {WEB_PRIMARY_CTA.label}
+              </ButtonLink>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       <main className="flex-1">
         <Outlet />
@@ -444,6 +477,7 @@ export function WebLayout() {
                 >
                   <Globe className="size-4" /> {ORGANIZATION.websiteLabel}
                 </a>
+                <SocialLinks className="mt-4 lg:mt-0 xl:mt-4" />
               </div>
 
               <div>
@@ -526,7 +560,7 @@ export function WebLayout() {
         </div>
       </footer>
 
-      {showScrollTop ? (
+      {showScrollTop && !mobileOpen ? (
         <button
           type="button"
           aria-label="Scroll back to top"

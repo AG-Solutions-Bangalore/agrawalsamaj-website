@@ -1475,6 +1475,24 @@ export const FOOTER_SERVICE_LINKS: NavLinkItem[] = [
   { label: 'Need Help', to: ROUTES.help },
 ]
 
+export type SocialIconKey = 'facebook' | 'x' | 'youtube'
+
+export interface SocialLink {
+  id: SocialIconKey
+  label: string
+  href: string
+}
+
+export const SOCIAL_LINKS: SocialLink[] = [
+  { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/agrawalsamajk/' },
+  { id: 'x', label: 'X (Twitter)', href: 'https://x.com/Samaj_Agrawal' },
+  {
+    id: 'youtube',
+    label: 'YouTube',
+    href: 'https://www.youtube.com/channel/UCcC4O7RaY18Cw8XLeKAr5Sg',
+  },
+]
+
 export type CrmNavIconKey =
   | 'dashboard'
   | 'members'

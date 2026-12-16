@@ -1,4 +1,5 @@
 export { Logo } from './logo'
+export { SocialLinks } from './social-links'
 export { SectionHeading } from './section-heading'
 export { ViewAllLink } from './view-all-link'
 export { PageHero } from './page-hero'
