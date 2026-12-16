@@ -53,16 +53,14 @@ export async function getEventsData(category: EventCategory): Promise<EventsPage
     const response = await apiGet<ApiListResponse<ApiEventItem>>(EVENTS_ENDPOINTS.eventByType(category))
     const live = (response.data ?? [])
       .filter((item) => item.events_show !== 'n')
+      .sort((a, b) => b.event_date.localeCompare(a.event_date))
       .map((item) => mapApiEvent(item, category, response.image_url))
 
+    // API data exists -> show API data only (no mock/static events).
+    // Static snapshot is only a fallback when the API returns nothing.
     if (live.length === 0) return snapshot
 
-    const seen = new Set(snapshot.events.map((e) => e.title.toLowerCase()))
-    const merged = [
-      ...snapshot.events,
-      ...live.filter((item) => !seen.has(item.title.toLowerCase())),
-    ]
-    return clone({ ...snapshot, events: merged })
+    return clone({ ...snapshot, events: live })
   } catch {
     return snapshot
   }

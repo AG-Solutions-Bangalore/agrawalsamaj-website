@@ -1,4 +1,4 @@
-import { GALLERY_ITEMS, getGalleryItems, type EventCategory, type GalleryItem } from '@/constants'
+import { getGalleryItems, type EventCategory, type GalleryItem } from '@/constants'
 import { apiGet, resolveApiImageUrl, type ApiListResponse, type ImageUrlEntry } from '@/lib/http-client'
 import { clone } from '@/lib/local-store'
 import type { EventGalleryDetail, GalleryPageData, GalleryPhoto } from '../types'
@@ -154,14 +154,17 @@ export async function getGalleryData(category?: EventCategory): Promise<GalleryP
   const liveItems = settled.flatMap((res) => (res.status === 'fulfilled' ? res.value : []))
   if (liveItems.length === 0) return snapshot
 
-  const seenImages = new Set(
-    snapshot.items.map((item) => item.image).filter((image): image is string => Boolean(image)),
-  )
-  const merged = [
-    ...GALLERY_ITEMS.filter((item) => !category || item.category === category),
-    ...liveItems.filter((item) => item.image && !seenImages.has(item.image)),
-  ]
-  return clone({ items: merged })
+  // API data exists -> show API gallery photos only (no mock/static images).
+  const seenImages = new Set<string>()
+  const deduped = liveItems
+    .slice()
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .filter((item) => {
+      if (!item.image || seenImages.has(item.image)) return false
+      seenImages.add(item.image)
+      return true
+    })
+  return clone({ items: deduped })
 }
 
 export async function getEventGalleryByIdData(

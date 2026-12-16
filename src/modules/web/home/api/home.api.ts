@@ -13,7 +13,6 @@ import {
   HERO_STATS,
   HOME_GALLERY_IDS,
   HOME_LEADERS,
-  HOME_NEWS,
   HOME_SECONDARY_EVENT_IDS,
   QUICK_ACTIONS,
   ROUTES,
@@ -21,7 +20,7 @@ import {
   type CommunityEvent,
   type HomeNewsItem,
 } from '@/constants'
-import type { HomeBlogItem, HomeContent, HomeEventSummary } from '../types'
+import type { GalleryPreview, HomeBlogItem, HomeContent, HomeEventSummary } from '../types'
 
 const HOME_ENDPOINTS = {
   eventByType: (type: string) => `getEventByType/${encodeURIComponent(type)}`,
@@ -126,7 +125,7 @@ function mapApiEventToSummary(
   return {
     id: `crm-event-${event.id}`,
     title: event.event_name,
-    category: featured ? 'Upcoming' : isMahila ? 'Mahila Mandal' : 'Samaj Events',
+    category: featured ? 'Latest' : isMahila ? 'Mahila Mandal' : 'Samaj Events',
     date: event.event_date,
     time: event.event_time ?? undefined,
     venue: event.event_address ?? undefined,
@@ -197,7 +196,9 @@ export function getHomeContentSnapshot(): HomeContent {
     leaders: HOME_LEADERS,
     featuredBlogs: [],
     frontBlogs: [],
-    news: HOME_NEWS,
+    // News is API-only (blogs endpoints): empty until blogs are published
+    // in the CRM — no mock/static news on the home page.
+    news: [],
   })
 }
 
@@ -216,16 +217,33 @@ export async function getHomeContent(): Promise<HomeContent> {
       apiGet<ApiListResponse<ApiHomeBlog>>(HOME_ENDPOINTS.blogs),
     ])
 
-  const liveUpcomingEvents: HomeEventSummary[] = []
+  // API events exist -> home shows API data (latest first), not mock events.
+  const liveEventItems: Array<{ item: ApiHomeEvent; imageUrls: ImageUrlEntry[] | undefined }> = []
   for (const result of [samajRes, mahilaRes]) {
     if (result.status !== 'fulfilled') continue
     const { data, image_url } = result.value
     for (const item of data ?? []) {
       if (item.events_show === 'n') continue
-      if (item.event_date >= '2025-01-01') {
-        liveUpcomingEvents.push(mapApiEventToSummary(item, image_url, liveUpcomingEvents.length === 0))
-      }
+      liveEventItems.push({ item, imageUrls: image_url })
     }
+  }
+  liveEventItems.sort((a, b) => b.item.event_date.localeCompare(a.item.event_date))
+
+  const liveEvents: HomeEventSummary[] = liveEventItems
+    .slice(0, 3)
+    .map(({ item, imageUrls }, index) => mapApiEventToSummary(item, imageUrls, index === 0))
+
+  const liveGallery: GalleryPreview[] = []
+  for (const { item, imageUrls } of liveEventItems) {
+    const image = resolveApiImageUrl(imageUrls, 'Event', item.event_image)
+    if (!image) continue
+    liveGallery.push({
+      id: `home-gallery-${item.id}`,
+      title: item.event_name,
+      image,
+      to: ROUTES.gallery,
+    })
+    if (liveGallery.length >= 4) break
   }
 
   const featuredData = featuredBlogsRes.status === 'fulfilled' ? featuredBlogsRes.value : null
@@ -261,9 +279,10 @@ export async function getHomeContent(): Promise<HomeContent> {
 
   return clone({
     ...snapshot,
-    ...(liveUpcomingEvents.length >= 3 ? { events: liveUpcomingEvents.slice(0, 3) } : {}),
+    ...(liveEvents.length > 0 ? { events: liveEvents } : {}),
+    ...(liveGallery.length > 0 ? { gallery: liveGallery } : {}),
     featuredBlogs,
     frontBlogs,
-    ...(uniqueLiveNews.length > 0 ? { news: uniqueLiveNews } : {}),
+    news: uniqueLiveNews,
   })
 }

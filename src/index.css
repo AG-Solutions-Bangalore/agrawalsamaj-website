@@ -195,6 +195,18 @@
   animation-play-state: paused;
 }
 
+/* Slower marquee pace for testimonial cards (reuses .ask-marquee). */
+.testimonial-marquee {
+  animation-duration: 45s;
+}
+
+/* Small screens: testimonial marquee becomes a manual swipe carousel. */
+@media (max-width: 639.98px) {
+  .testimonial-marquee {
+    animation: none;
+  }
+}
+
 .ask-page-bg {
   background-image:
     radial-gradient(circle at 12% 0%, rgb(201 143 51 / 0.1), transparent 32%),
