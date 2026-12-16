@@ -108,9 +108,19 @@ export function HeroSection({ slides, stats }: HeroSectionProps) {
             <ButtonLink
               to={ROUTES.membership}
               size="lg"
-              className="w-full justify-center bg-gradient-to-r from-brand-700 to-brand-900 text-cream-50 shadow-card hover:from-brand-800 hover:to-brand-950 sm:w-auto"
+              aria-label={HERO_COPY.primaryCta}
+              className="group glass-border liquid-glass w-full justify-center bg-gradient-to-r from-brand-700 to-brand-900 text-cream-50 shadow-card hover:from-brand-800 hover:to-brand-950 sm:w-auto"
             >
-              <Users className="size-4" /> {HERO_COPY.primaryCta}
+              <Users className="size-4 shrink-0" aria-hidden="true" />
+              <span
+                className="relative inline-block h-[1.35em] overflow-hidden leading-[1.35]"
+                aria-hidden="true"
+              >
+                <span className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:-translate-y-1/2 group-focus-visible:-translate-y-1/2 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+                  <span className="block leading-[1.35]">{HERO_COPY.primaryCta}</span>
+                  <span className="block leading-[1.35]">{HERO_COPY.primaryCta}</span>
+                </span>
+              </span>
             </ButtonLink>
             <ButtonLink
               to={ROUTES.donate}

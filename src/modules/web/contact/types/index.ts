@@ -7,3 +7,5 @@ export interface EnquiryFormValues {
   utm_source?: string
   utm_campaign?: string
 }
+
+export type EnquiryFieldErrors = Partial<Record<keyof EnquiryFormValues, string>>

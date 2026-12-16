@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { normalizeEmail, validateEmail } from '@/lib/validation'
 import { createNewsletterSubscription } from '../api/newsletter.api'
 
 export function useNewsletter() {
@@ -7,11 +8,18 @@ export function useNewsletter() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const subscribe = useCallback(async (newsletter_email: string) => {
+    const emailError = validateEmail(newsletter_email)
+    if (emailError) {
+      setErrorMessage(emailError)
+      setSubscribed(false)
+      return false
+    }
+
     setSubmitting(true)
     setErrorMessage(null)
     setSubscribed(false)
     try {
-      await createNewsletterSubscription({ newsletter_email: newsletter_email.trim() })
+      await createNewsletterSubscription({ newsletter_email: normalizeEmail(newsletter_email) })
       setSubscribed(true)
       return true
     } catch {

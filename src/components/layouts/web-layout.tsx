@@ -411,8 +411,22 @@ export function WebLayout() {
             <ButtonLink to={WEB_SECONDARY_CTA.to} variant="outline" size="sm" className="border-gold-500/50">
               <Users className="size-3.5" /> {WEB_SECONDARY_CTA.label}
             </ButtonLink>
-            <ButtonLink to={WEB_PRIMARY_CTA.to} size="sm">
-              <Heart className="size-3.5" /> {WEB_PRIMARY_CTA.label}
+            <ButtonLink
+              to={WEB_PRIMARY_CTA.to}
+              size="sm"
+              aria-label={WEB_PRIMARY_CTA.label}
+              className="group glass-border liquid-glass"
+            >
+              <Heart className="size-3.5 shrink-0" aria-hidden="true" />
+              <span
+                className="relative inline-block h-[1.35em] overflow-hidden leading-[1.35]"
+                aria-hidden="true"
+              >
+                <span className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:-translate-y-1/2 group-focus-visible:-translate-y-1/2 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+                  <span className="block leading-[1.35]">{WEB_PRIMARY_CTA.label}</span>
+                  <span className="block leading-[1.35]">{WEB_PRIMARY_CTA.label}</span>
+                </span>
+              </span>
             </ButtonLink>
           </div>
           <button
@@ -497,9 +511,18 @@ export function WebLayout() {
                 to={WEB_PRIMARY_CTA.to}
                 size="sm"
                 onClick={() => setMobileOpen(false)}
-                className="px-3"
+                aria-label={WEB_PRIMARY_CTA.label}
+                className="group glass-border liquid-glass px-3"
               >
-                {WEB_PRIMARY_CTA.label}
+                <span
+                  className="relative inline-block h-[1.35em] overflow-hidden leading-[1.35]"
+                  aria-hidden="true"
+                >
+                  <span className="flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:-translate-y-1/2 group-focus-visible:-translate-y-1/2 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+                    <span className="block leading-[1.35]">{WEB_PRIMARY_CTA.label}</span>
+                    <span className="block leading-[1.35]">{WEB_PRIMARY_CTA.label}</span>
+                  </span>
+                </span>
               </ButtonLink>
             </div>
           </div>

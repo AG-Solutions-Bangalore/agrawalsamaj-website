@@ -72,6 +72,14 @@
     background-color: var(--color-gold-200);
     color: var(--color-brand-950);
   }
+
+  /* All interactive buttons show a pointer cursor (Tailwind v4 preflight
+     defaults buttons to `cursor: default`). Disabled buttons keep the
+     default cursor via their `disabled:pointer-events-none` handling. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
 }
 
 @keyframes ask-rise {
@@ -293,6 +301,32 @@
         transparent 62%);
     pointer-events: none;
     z-index: 0;
+  }
+}
+
+/* Elements carrying both glass classes (e.g. the enquiry submit button)
+   get the combined Apple-style glass shadows, winning over button
+   shadow utilities by specificity. */
+@layer utilities {
+  .glass-border.liquid-glass {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.55),
+      inset 0 -1px 1px rgb(0 0 0 / 0.08),
+      inset 0 1px 1px rgb(255 255 255 / 0.6),
+      inset 0 -1px 2px rgb(0 0 0 / 0.25),
+      0 1px 1px rgb(0 0 0 / 0.2),
+      0 5px 14px rgb(0 0 0 / 0.22);
+  }
+}
+
+/* Invalid form controls get a red border (set by Field via aria-invalid). */
+@layer utilities {
+  .field-invalid {
+    border-color: rgb(220 38 38 / 0.65);
+  }
+
+  .field-invalid:focus {
+    border-color: rgb(220 38 38 / 0.9);
   }
 }
 
