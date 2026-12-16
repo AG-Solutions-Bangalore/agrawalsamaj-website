@@ -82,12 +82,80 @@
   }
 }
 
+@keyframes ask-wave-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes ask-wave-drift-reverse {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ask-waterfall-stream {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+@keyframes ask-waterfall-drop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) scaleY(0.75);
+  }
+  25% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 76px, 0) scaleY(1.15);
+  }
+}
+
 .ask-rise {
   animation: ask-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .ask-fade {
   animation: ask-fade 0.4s ease-out both;
+}
+
+.ask-wave-slow {
+  animation: ask-wave-drift 24s linear infinite;
+  will-change: transform;
+}
+
+.ask-wave-mid {
+  animation: ask-wave-drift-reverse 17s linear infinite;
+  will-change: transform;
+}
+
+.ask-wave-front {
+  animation: ask-wave-drift 13s linear infinite;
+  will-change: transform;
+}
+
+.ask-waterfall-stream {
+  animation: ask-waterfall-stream 4.5s linear infinite;
+}
+
+.ask-waterfall-drop {
+  animation: ask-waterfall-drop 3.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  will-change: transform, opacity;
 }
 
 .ask-page-bg {
@@ -102,7 +170,12 @@
   }
 
   .ask-rise,
-  .ask-fade {
+  .ask-fade,
+  .ask-wave-slow,
+  .ask-wave-mid,
+  .ask-wave-front,
+  .ask-waterfall-stream,
+  .ask-waterfall-drop {
     animation: none;
   }
 }

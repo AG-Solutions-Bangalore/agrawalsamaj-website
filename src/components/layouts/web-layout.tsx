@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { ArrowUp, ChevronDown, Clock, Globe, Heart, Mail, MapPin, Menu, Phone, Users, X } from 'lucide-react'
 import { ButtonLink } from '@/components/ui/button'
@@ -13,6 +13,200 @@ import {
   WEB_SECONDARY_CTA,
 } from '@/constants'
 import { cn } from '@/lib/utils'
+
+const WATERFALL_STREAMS = [
+  { x: 110, delay: '0s', duration: '4.2s', opacity: 0.22 },
+  { x: 245, delay: '-1.4s', duration: '5.1s', opacity: 0.16 },
+  { x: 420, delay: '-2.6s', duration: '4.6s', opacity: 0.14 },
+  { x: 615, delay: '-0.8s', duration: '5.4s', opacity: 0.18 },
+  { x: 830, delay: '-3.1s', duration: '4.4s', opacity: 0.15 },
+  { x: 1035, delay: '-1.9s', duration: '5.0s', opacity: 0.17 },
+  { x: 1210, delay: '-0.5s', duration: '4.3s', opacity: 0.2 },
+  { x: 1345, delay: '-2.2s', duration: '4.9s', opacity: 0.22 },
+] as const
+
+const WATERFALL_DROPLETS = [
+  { left: '8%', delay: '0s', duration: '3.2s', height: '14px' },
+  { left: '19%', delay: '-1.1s', duration: '3.8s', height: '10px' },
+  { left: '34%', delay: '-2.3s', duration: '3.5s', height: '12px' },
+  { left: '52%', delay: '-0.7s', duration: '4.0s', height: '11px' },
+  { left: '68%', delay: '-1.8s', duration: '3.3s', height: '14px' },
+  { left: '82%', delay: '-2.8s', duration: '3.7s', height: '10px' },
+  { left: '93%', delay: '-0.4s', duration: '3.4s', height: '13px' },
+] as const
+
+const WAVE_PATH_BACK =
+  'M0,20 C180,20 180,56 360,56 C540,56 540,30 720,30 C900,30 900,62 1080,62 C1260,62 1260,20 1440,20 C1620,20 1620,56 1800,56 C1980,56 1980,30 2160,30 C2340,30 2340,62 2520,62 C2700,62 2700,20 2880,20 L2880,120 L0,120 Z'
+
+const WAVE_PATH_MID =
+  'M0,44 C180,44 180,24 360,24 C540,24 540,60 720,60 C900,60 900,32 1080,32 C1260,32 1260,44 1440,44 C1620,44 1620,24 1800,24 C1980,24 1980,60 2160,60 C2340,60 2340,32 2520,32 C2700,32 2700,44 2880,44 L2880,120 L0,120 Z'
+
+const WAVE_PATH_FRONT =
+  'M0,68 C180,68 180,48 360,48 C540,48 540,78 720,78 C900,78 900,50 1080,50 C1260,50 1260,68 1440,68 C1620,68 1620,48 1800,48 C1980,48 1980,78 2160,78 C2340,78 2340,50 2520,50 C2700,50 2700,68 2880,68 L2880,120 L0,120 Z'
+
+const WAVE_CREST_STROKE =
+  'M0,68 C180,68 180,48 360,48 C540,48 540,78 720,78 C900,78 900,50 1080,50 C1260,50 1260,68 1440,68 C1620,68 1620,48 1800,48 C1980,48 1980,78 2160,78 C2340,78 2340,50 2520,50 C2700,50 2700,68 2880,68'
+
+function FooterWaterfall() {
+  const uid = useId()
+
+  return (
+    <div
+      className="pointer-events-none relative -mb-px h-14 w-full overflow-hidden select-none sm:h-20 lg:h-24"
+      aria-hidden="true"
+    >
+      {/* Back golden cascade ribbon */}
+      <svg
+        viewBox="0 0 2880 120"
+        preserveAspectRatio="none"
+        className="ask-wave-slow absolute inset-y-0 left-0 h-full w-[200%]"
+      >
+        <defs>
+          <linearGradient id={`${uid}-gold-back`} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="var(--color-gold-300)" />
+            <stop offset="25%" stopColor="var(--color-gold-500)" />
+            <stop offset="50%" stopColor="var(--color-gold-200)" />
+            <stop offset="75%" stopColor="var(--color-gold-500)" />
+            <stop offset="100%" stopColor="var(--color-gold-300)" />
+          </linearGradient>
+        </defs>
+        <path d={WAVE_PATH_BACK} fill={`url(#${uid}-gold-back)`} />
+      </svg>
+
+      {/* Mid counter-flowing luminous amber veil */}
+      <svg
+        viewBox="0 0 2880 120"
+        preserveAspectRatio="none"
+        className="ask-wave-mid absolute inset-y-0 left-0 h-full w-[200%]"
+      >
+        <defs>
+          <linearGradient id={`${uid}-gold-mid`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="var(--color-gold-100)" stopOpacity="0.82" />
+            <stop offset="35%" stopColor="var(--color-gold-400)" stopOpacity="0.68" />
+            <stop offset="65%" stopColor="var(--color-gold-200)" stopOpacity="0.85" />
+            <stop offset="100%" stopColor="var(--color-gold-500)" stopOpacity="0.72" />
+          </linearGradient>
+        </defs>
+        <path d={WAVE_PATH_MID} fill={`url(#${uid}-gold-mid)`} />
+      </svg>
+
+      {/* Front heritage maroon crest seamlessly meeting the footer body */}
+      <svg
+        viewBox="0 0 2880 120"
+        preserveAspectRatio="none"
+        className="ask-wave-front absolute inset-y-0 left-0 h-full w-[200%]"
+      >
+        <defs>
+          <linearGradient id={`${uid}-crest`} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="var(--color-gold-200)" stopOpacity="0.45" />
+            <stop offset="25%" stopColor="var(--color-gold-400)" stopOpacity="0.85" />
+            <stop offset="50%" stopColor="var(--color-gold-100)" stopOpacity="0.5" />
+            <stop offset="75%" stopColor="var(--color-gold-400)" stopOpacity="0.85" />
+            <stop offset="100%" stopColor="var(--color-gold-200)" stopOpacity="0.45" />
+          </linearGradient>
+        </defs>
+        <path d={WAVE_PATH_FRONT} fill="var(--color-brand-800)" />
+        <path d={WAVE_CREST_STROKE} fill="none" stroke={`url(#${uid}-crest)`} strokeWidth="2" />
+      </svg>
+    </div>
+  )
+}
+
+function FooterWaterfallBackdrop() {
+  const uid = useId()
+
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      {/* Subtle golden waterfall shimmer veil descending from the crest */}
+      <svg
+        viewBox="0 0 1440 220"
+        preserveAspectRatio="none"
+        className="absolute inset-x-0 top-0 h-44 w-full opacity-75"
+      >
+        <defs>
+          <linearGradient id={`${uid}-stream`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="var(--color-gold-200)" stopOpacity="0.95" />
+            <stop offset="55%" stopColor="var(--color-gold-400)" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="var(--color-gold-500)" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {WATERFALL_STREAMS.map((stream) => (
+          <path
+            key={stream.x}
+            d={`M${stream.x},0 Q${stream.x + 10},80 ${stream.x - 4},185`}
+            fill="none"
+            stroke={`url(#${uid}-stream)`}
+            strokeOpacity={stream.opacity}
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeDasharray="16 24"
+            className="ask-waterfall-stream"
+            style={{ animationDelay: stream.delay, animationDuration: stream.duration }}
+          />
+        ))}
+      </svg>
+
+      {/* Delicate falling golden mist droplets */}
+      <div className="absolute inset-x-0 top-0 h-28">
+        {WATERFALL_DROPLETS.map((drop) => (
+          <span
+            key={drop.left}
+            className="ask-waterfall-drop absolute top-0 w-px rounded-full bg-gradient-to-b from-gold-200/80 via-gold-300/40 to-transparent"
+            style={{
+              left: drop.left,
+              height: drop.height,
+              animationDelay: drop.delay,
+              animationDuration: drop.duration,
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Left & right heritage mandala corner filigree */}
+      <svg
+        viewBox="0 0 240 240"
+        className="absolute -bottom-16 -left-16 size-64 text-gold-300/[0.07]"
+        fill="none"
+      >
+        <circle cx="120" cy="120" r="108" stroke="currentColor" strokeWidth="1.2" />
+        <circle cx="120" cy="120" r="82" stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 6" />
+        <circle cx="120" cy="120" r="54" stroke="currentColor" strokeWidth="1.2" />
+        {Array.from({ length: 12 }).map((_, index) => (
+          <line
+            key={index}
+            x1="120"
+            y1="120"
+            x2={120 + 108 * Math.cos((index * Math.PI) / 6)}
+            y2={120 + 108 * Math.sin((index * Math.PI) / 6)}
+            stroke="currentColor"
+            strokeWidth="1"
+          />
+        ))}
+      </svg>
+      <svg
+        viewBox="0 0 240 240"
+        className="absolute -bottom-16 -right-16 size-64 text-gold-300/[0.07]"
+        fill="none"
+      >
+        <circle cx="120" cy="120" r="108" stroke="currentColor" strokeWidth="1.2" />
+        <circle cx="120" cy="120" r="82" stroke="currentColor" strokeWidth="1.2" strokeDasharray="4 6" />
+        <circle cx="120" cy="120" r="54" stroke="currentColor" strokeWidth="1.2" />
+        {Array.from({ length: 12 }).map((_, index) => (
+          <line
+            key={index}
+            x1="120"
+            y1="120"
+            x2={120 + 108 * Math.cos((index * Math.PI) / 6)}
+            y2={120 + 108 * Math.sin((index * Math.PI) / 6)}
+            stroke="currentColor"
+            strokeWidth="1"
+          />
+        ))}
+      </svg>
+      <div className="absolute -left-24 top-10 size-72 rounded-full bg-brand-700/25 blur-3xl" />
+    </div>
+  )
+}
 
 export function WebLayout() {
   const { pathname } = useLocation()
@@ -229,99 +423,105 @@ export function WebLayout() {
         <Outlet />
       </main>
 
-      <footer className="relative mt-auto overflow-hidden bg-brand-950 text-cream-100">
-        <div className="h-1 w-full bg-gradient-to-r from-gold-600 via-gold-300 to-gold-600" />
-        <div className="pointer-events-none absolute -left-24 top-10 size-72 rounded-full bg-brand-700/30 blur-3xl" aria-hidden="true" />
-        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
-          <div className="grid gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4 xl:grid-cols-[1.5fr_0.85fr_0.95fr_1.25fr_1fr]">
-            <div className="sm:col-span-2 lg:col-span-4 lg:flex lg:items-center lg:gap-8 xl:col-span-1 xl:block">
-              <Logo tone="light" to={ROUTES.home} />
-              <p className="mt-4 max-w-xs text-sm leading-relaxed text-cream-200/75 lg:mt-0 lg:max-w-md xl:mt-4 xl:max-w-xs">
-                {ORGANIZATION.mottoEnglish}
-              </p>
-              <a
-                href={ORGANIZATION.websiteUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-gold-300 transition hover:text-gold-200 lg:mt-0 lg:shrink-0 xl:mt-4"
-              >
-                <Globe className="size-4" /> {ORGANIZATION.websiteLabel}
-              </a>
-            </div>
+      <footer className="relative mt-auto text-cream-100">
+        <FooterWaterfall />
 
-            <div>
-              <h3 className="font-display text-base font-semibold text-cream-50">Quick Links</h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-cream-200/75">
-                {FOOTER_QUICK_LINKS.map((link) => (
-                  <li key={link.to}>
-                    <Link to={link.to} className="transition hover:text-gold-300">
-                      {link.label}
-                    </Link>
+        <div className="relative overflow-hidden bg-gradient-to-b from-brand-800 via-brand-900 to-brand-950">
+          <FooterWaterfallBackdrop />
+
+          <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 sm:pb-10 sm:pt-8">
+            <div className="grid gap-8 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4 xl:grid-cols-[1.5fr_0.85fr_0.95fr_1.25fr_1fr]">
+              <div className="sm:col-span-2 lg:col-span-4 lg:flex lg:items-center lg:gap-8 xl:col-span-1 xl:block">
+                <Logo tone="light" to={ROUTES.home} />
+                <p className="mt-4 max-w-xs text-sm leading-relaxed text-cream-200/80 lg:mt-0 lg:max-w-md xl:mt-4 xl:max-w-xs">
+                  {ORGANIZATION.mottoEnglish}
+                </p>
+                <a
+                  href={ORGANIZATION.websiteUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-gold-300 transition hover:text-gold-200 lg:mt-0 lg:shrink-0 xl:mt-4"
+                >
+                  <Globe className="size-4" /> {ORGANIZATION.websiteLabel}
+                </a>
+              </div>
+
+              <div>
+                <h3 className="font-display text-base font-semibold text-cream-50">Quick Links</h3>
+                <ul className="mt-4 space-y-2.5 text-sm text-cream-200/80">
+                  {FOOTER_QUICK_LINKS.map((link) => (
+                    <li key={link.to}>
+                      <Link to={link.to} className="transition hover:text-gold-300">
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="font-display text-base font-semibold text-cream-50">Services</h3>
+                <ul className="mt-4 space-y-2.5 text-sm text-cream-200/80">
+                  {FOOTER_SERVICE_LINKS.map((link) => (
+                    <li key={link.to}>
+                      <Link to={link.to} className="transition hover:text-gold-300">
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="font-display text-base font-semibold text-cream-50">Contact Info</h3>
+                <ul className="mt-4 space-y-3 text-sm text-cream-200/80">
+                  <li className="flex gap-2.5">
+                    <MapPin className="mt-0.5 size-4 shrink-0 text-gold-300" />
+                    <span className="min-w-0 break-words">{ORGANIZATION.address}</span>
                   </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="font-display text-base font-semibold text-cream-50">Services</h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-cream-200/75">
-                {FOOTER_SERVICE_LINKS.map((link) => (
-                  <li key={link.to}>
-                    <Link to={link.to} className="transition hover:text-gold-300">
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="font-display text-base font-semibold text-cream-50">Contact Info</h3>
-              <ul className="mt-4 space-y-3 text-sm text-cream-200/75">
-                <li className="flex gap-2.5">
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-gold-300" />
-                  <span className="min-w-0 break-words">{ORGANIZATION.address}</span>
-                </li>
-                <li className="flex gap-2.5">
-                  <Phone className="mt-0.5 size-4 shrink-0 text-gold-300" />
-                  <span className="flex min-w-0 flex-col">
-                    <a href={ORGANIZATION.mobileHref} className="transition hover:text-gold-300">
-                      {ORGANIZATION.mobile}
-                    </a>
-                    <a href={ORGANIZATION.landlineHref} className="transition hover:text-gold-300">
-                      {ORGANIZATION.landline}
-                    </a>
-                  </span>
-                </li>
-                <li className="flex gap-2.5">
-                  <Mail className="mt-0.5 size-4 shrink-0 text-gold-300" />
-                  <a href={ORGANIZATION.emailHref} className="min-w-0 break-all transition hover:text-gold-300">
-                    {ORGANIZATION.email}
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="font-display text-base font-semibold text-cream-50">Working Hours</h3>
-              <ul className="mt-4 space-y-3 text-sm text-cream-200/75">
-                {ORGANIZATION.workingHours.map((item) => (
-                  <li key={item.days}>
-                    <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-gold-300/90">
-                      {item.days}
+                  <li className="flex gap-2.5">
+                    <Phone className="mt-0.5 size-4 shrink-0 text-gold-300" />
+                    <span className="flex min-w-0 flex-col">
+                      <a href={ORGANIZATION.mobileHref} className="transition hover:text-gold-300">
+                        {ORGANIZATION.mobile}
+                      </a>
+                      <a href={ORGANIZATION.landlineHref} className="transition hover:text-gold-300">
+                        {ORGANIZATION.landline}
+                      </a>
                     </span>
-                    <span>{item.hours}</span>
                   </li>
-                ))}
-              </ul>
+                  <li className="flex gap-2.5">
+                    <Mail className="mt-0.5 size-4 shrink-0 text-gold-300" />
+                    <a href={ORGANIZATION.emailHref} className="min-w-0 break-all transition hover:text-gold-300">
+                      {ORGANIZATION.email}
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 className="font-display text-base font-semibold text-cream-50">Working Hours</h3>
+                <ul className="mt-4 space-y-3 text-sm text-cream-200/80">
+                  {ORGANIZATION.workingHours.map((item) => (
+                    <li key={item.days}>
+                      <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-gold-300/90">
+                        {item.days}
+                      </span>
+                      <span>{item.hours}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-5 text-center text-xs text-cream-200/60 sm:flex-row sm:items-start sm:gap-4 sm:text-left">
-            <p className="min-w-0">
-              {ORGANIZATION.copyright} · {ORGANIZATION.name}
-            </p>
-            <p className="min-w-0 sm:max-w-md sm:text-right">{ORGANIZATION.mottoHindi}</p>
+          <div className="relative border-t border-gold-400/20 bg-brand-950/75">
+            <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-center text-xs text-cream-200/65 sm:flex-row sm:items-start sm:gap-4 sm:px-6 sm:text-left">
+              <p className="min-w-0">
+                {ORGANIZATION.copyright} · {ORGANIZATION.name}
+              </p>
+              <p className="min-w-0 sm:max-w-md sm:text-right">{ORGANIZATION.mottoHindi}</p>
+            </div>
           </div>
         </div>
       </footer>
