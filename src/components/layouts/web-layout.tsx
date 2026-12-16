@@ -252,8 +252,8 @@ export function WebLayout() {
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      'relative rounded-full px-3 py-2 text-[13px] font-semibold transition-colors',
-      isActive ? 'bg-brand-50 text-brand-800' : 'text-ink-soft hover:bg-cream-100 hover:text-brand-800',
+      'relative rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors',
+      isActive ? 'bg-brand-800 text-cream-50 shadow-soft' : 'text-ink-soft hover:bg-cream-100 hover:text-brand-800',
     )
 
   return (

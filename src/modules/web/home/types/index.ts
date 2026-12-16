@@ -1,4 +1,4 @@
-import type { CoreService, HeroSlide, HeroStat, HomeLeader, QuickAction } from '@/constants'
+import type { CoreService, HeroSlide, HeroStat, HomeLeader, HomeNewsItem, QuickAction } from '@/constants'
 
 export interface HomeEventSummary {
   id: string
@@ -27,4 +27,5 @@ export interface HomeContent {
   gallery: GalleryPreview[]
   services: CoreService[]
   leaders: HomeLeader[]
+  news: HomeNewsItem[]
 }

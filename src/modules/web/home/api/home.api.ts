@@ -7,6 +7,7 @@ import {
   HERO_STATS,
   HOME_GALLERY_IDS,
   HOME_LEADERS,
+  HOME_NEWS,
   HOME_SECONDARY_EVENT_IDS,
   QUICK_ACTIONS,
   ROUTES,
@@ -54,5 +55,6 @@ export async function getHomeContent(): Promise<HomeContent> {
     gallery,
     services: CORE_SERVICES,
     leaders: HOME_LEADERS,
+    news: HOME_NEWS,
   })
 }

@@ -346,6 +346,7 @@ export const EVENTS: CommunityEvent[] = [
     date: '2026-03-13',
     description: 'Annual Holi Milan celebration bringing together families across the community in the joy of colours.',
     highlight: true,
+    image: '/images/event-holi-milan.jpg',
     venue: 'Sunday All-Day Happy Hour — Princess Shrine, Gate No. 9, Palace Ground, Bengaluru',
     time: '11:00 AM – 5:00 PM',
   },
@@ -473,18 +474,21 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     id: 'holi-milan',
     title: 'Holi Milan',
     category: 'samaj',
+    image: '/images/event-holi-milan.jpg',
     date: '2026-03-13',
   },
   {
     id: 'deepavali-sneha-milan',
     title: 'Deepavali Sneha Milan',
     category: 'samaj',
+    image: '/images/gallery-celebration.jpg',
     date: '2019-11-03',
   },
   {
     id: 'masks-handover',
     title: '1,11,111 Masks Handover to Karnataka CM',
     category: 'samaj',
+    image: '/images/gallery-charity.jpg',
     date: '2020-04-17',
   },
   {
@@ -497,6 +501,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     id: 'hello-zindagi',
     title: 'Hello Zindagi',
     category: 'samaj',
+    image: '/images/gallery-youth-sports.jpg',
     date: '2020-11-20',
   },
   {
@@ -509,6 +514,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     id: 'womens-day',
     title: 'Women’s Day — Queens on Roll',
     category: 'mahila',
+    image: '/images/gallery-felicitation.jpg',
     date: '2022-03-08',
   },
   {
@@ -609,33 +615,33 @@ export interface QuickAction {
 
 export const QUICK_ACTIONS: QuickAction[] = [
   {
-    id: 'register-online',
-    title: 'Register Online',
-    description: 'Submit all the details online to become a Member of Samaj.',
+    id: 'online-membership',
+    title: 'Online Membership',
+    description: 'Apply for Life or Patron membership and join the Samaj directory online.',
     cta: 'Register Online',
     icon: 'membership',
     to: ROUTES.membership,
   },
   {
-    id: 'register-offline',
-    title: 'Register Offline',
-    description: 'Register yourself offline by submitting the printed form.',
-    cta: 'Download Form',
-    icon: 'offline',
-    href: ORGANIZATION.membershipFormPath,
+    id: 'agra-seva',
+    title: 'Agra Seva (Donations)',
+    description: 'Contribute to noble community welfare, medical relief, and education causes.',
+    cta: 'Donate Now',
+    icon: 'donate',
+    to: ROUTES.donate,
   },
   {
-    id: 'login',
-    title: 'Login',
-    description: 'If you are a registered user then login here to update your details.',
-    cta: 'Member Login',
-    icon: 'login',
-    to: ROUTES.login,
+    id: 'community-matrimony',
+    title: 'Community Matrimony',
+    description: 'Find your life partner from verified profiles across the Agrawal community.',
+    cta: 'Explore Profiles',
+    icon: 'matrimony',
+    to: ROUTES.matrimony,
   },
   {
-    id: 'need-help',
-    title: 'Need Help',
-    description: 'If you are looking for any help from Samaj, please click here.',
+    id: 'welfare-helpdesk',
+    title: '24/7 Welfare Helpdesk',
+    description: 'Immediate support and counseling for community members and families.',
     cta: 'Get Help',
     icon: 'help',
     to: ROUTES.help,
@@ -1277,17 +1283,30 @@ export interface HomeLeader {
   wingName: string
 }
 
+export interface HomeNewsItem {
+  id: string
+  badge: string
+  tone: 'newsletter' | 'critical'
+  title: string
+  summary: string
+  date: string
+  to: string
+}
+
 export const HERO_SLIDES: HeroSlide[] = [
   {
-    alt: 'Community members joining hands in unity',
-    caption: 'Social Unity • Together for a Better Tomorrow',
+    image: '/images/hero-ceremony.jpg',
+    alt: 'Community elders and leaders lighting the ceremonial lamp before Maharaja Agrasen portrait',
+    caption: 'Together for a Better Tomorrow',
   },
   {
-    alt: 'Members sharing a moment at a community gathering',
+    image: '/images/hero-gathering.jpg',
+    alt: 'Members celebrating together at an Agrawal Samaj cultural gathering',
     caption: 'Cultural Awakening • Rooted in Heritage',
   },
   {
-    alt: 'Volunteers packing relief kits for seva initiatives',
+    image: '/images/hero-seva.jpg',
+    alt: 'Volunteers packing relief kits for Agra Seva initiatives',
     caption: 'Community Development • Seva in Action',
   },
 ]
@@ -1300,6 +1319,7 @@ export const HERO_STATS: HeroStat[] = [
 ]
 
 export const HERO_COPY = {
+  backgroundImage: '/images/hero-bg.jpg',
   eyebrow: 'Community Development • Upliftment • Cultural Awakening • Social Unity',
   titleLine1: 'Empowering Our Community,',
   titleLine2: 'Honoring Our Heritage',
@@ -1337,6 +1357,36 @@ export const HOME_GALLERY_IDS = [
 
 /** Archive events shown beside the highlighted upcoming event on the home page. */
 export const HOME_SECONDARY_EVENT_IDS = ['deepavali-sneha-milan-2019', 'womens-day-2022'] as const
+
+export const HOME_NEWS: HomeNewsItem[] = [
+  {
+    id: 'scholarship-2026',
+    badge: 'Newsletter',
+    tone: 'newsletter',
+    title: 'Scholarship Applications Open for 2026-27',
+    summary: 'Applications are open for merit and need-based Samaj education scholarships across Karnataka.',
+    date: '2026-12-10',
+    to: ROUTES.help,
+  },
+  {
+    id: 'directory-update-2026',
+    badge: 'Newsletter',
+    tone: 'newsletter',
+    title: 'Annual Family Directory Update',
+    summary: 'Update your family member registration and residential details for the upcoming Samaj directory.',
+    date: '2026-12-05',
+    to: ROUTES.membership,
+  },
+  {
+    id: 'blood-donation-drive',
+    badge: 'Critical',
+    tone: 'critical',
+    title: 'Community Blood Donation Drive',
+    summary: 'Join our upcoming Agra Seva blood donation camp and support emergency hospital reserves.',
+    date: '2026-11-28',
+    to: ROUTES.donate,
+  },
+]
 
 // ---------------------------------------------------------------------------
 // Navigation

@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { CoreServicesSection } from '../components/CoreServicesSection'
 import { HeroSection } from '../components/HeroSection'
-import { ImpactStrip } from '../components/ImpactStrip'
 import { LeadershipSection } from '../components/LeadershipSection'
+import { NewsAnnouncementsSection } from '../components/NewsAnnouncementsSection'
 import { PhotoGallery } from '../components/PhotoGallery'
 import { QuickActions } from '../components/QuickActions'
 import { UpcomingEvents } from '../components/UpcomingEvents'
@@ -67,32 +66,31 @@ export function HomePage() {
   return (
     <>
       <HeroSection slides={content.heroSlides} stats={content.heroStats} />
-      <section className="border-y border-gold-500/15 bg-cream-100/70 py-8">
+      <section className="border-y border-gold-500/15 bg-cream-100/75 py-8 sm:py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <QuickActions actions={content.quickActions} />
         </div>
       </section>
-      <section className="ask-page-bg py-12 sm:py-14">
+      <section className="ask-page-bg py-10 sm:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <UpcomingEvents events={content.events} />
         </div>
       </section>
-      <section className="border-y border-gold-500/15 bg-cream-100/50 py-12 sm:py-14">
+      <section className="border-y border-gold-500/15 bg-cream-100/50 py-10 sm:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <PhotoGallery items={content.gallery} />
         </div>
       </section>
-      <section className="py-12 sm:py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <CoreServicesSection services={content.services} />
-        </div>
-      </section>
-      <section className="border-t border-gold-500/15 bg-cream-100/50 py-12 sm:py-14">
+      <section className="bg-cream-100/80 py-10 sm:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <LeadershipSection leaders={content.leaders} />
         </div>
       </section>
-      <ImpactStrip />
+      <section className="border-t border-gold-500/15 bg-cream-50 py-10 sm:py-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <NewsAnnouncementsSection items={content.news} />
+        </div>
+      </section>
     </>
   )
 }
