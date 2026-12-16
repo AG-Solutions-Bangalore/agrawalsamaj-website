@@ -24,10 +24,17 @@ export function FaqSection({ slug }: FaqSectionProps) {
           icon={<HelpCircle className="size-4" />}
         />
         <div className="space-y-3">
-          {faqs.map((faq) => {
+          {faqs.map((faq, index) => {
             const isOpen = openId === faq.id
+            const showHeading = Boolean(faq.heading) && faq.heading !== faqs[index - 1]?.heading
             return (
-              <Card key={faq.id} className="overflow-hidden border-gold-500/20">
+              <div key={faq.id} className="space-y-3">
+                {showHeading ? (
+                  <h3 className="pt-2 text-xs font-bold uppercase tracking-[0.18em] text-gold-600">
+                    {faq.heading}
+                  </h3>
+                ) : null}
+              <Card className="overflow-hidden border-gold-500/20">
                 <button
                   type="button"
                   aria-expanded={isOpen}
@@ -48,6 +55,7 @@ export function FaqSection({ slug }: FaqSectionProps) {
                   </div>
                 ) : null}
               </Card>
+              </div>
             )
           })}
         </div>
