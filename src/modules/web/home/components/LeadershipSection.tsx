@@ -19,7 +19,7 @@ export function LeadershipSection({ leaders }: LeadershipSectionProps) {
         {leaders.map((leader) => (
           <article
             key={leader.id}
-            className="group relative aspect-[3/4.1] overflow-hidden rounded-2xl border border-gold-500/25 bg-gradient-to-b from-brand-700 via-brand-900 to-brand-950 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-gold-400/50 hover:shadow-card"
+            className="group relative aspect-[3/4.1] overflow-hidden rounded-2xl border border-gold-500/25 bg-gradient-to-b from-brand-700 via-brand-900 to-brand-950 shadow-soft transition duration-300 [container-type:inline-size] hover:-translate-y-1 hover:border-gold-400/50 hover:shadow-card"
           >
             <div
               className="pointer-events-none absolute -left-16 -top-16 z-10 size-48 rounded-full bg-gold-400/25 blur-3xl"
@@ -44,23 +44,16 @@ export function LeadershipSection({ leaders }: LeadershipSectionProps) {
                 />
               </div>
             ) : (
-              <div className="absolute inset-x-0 top-0 flex h-[82%] items-center justify-center overflow-hidden bg-brand-800 [mask-image:linear-gradient(to_bottom,black_58%,transparent_96%)]">
+              <div className="absolute inset-x-0 top-0 flex h-[82%] items-center justify-center overflow-hidden bg-transparent [mask-image:linear-gradient(to_bottom,black_58%,transparent_96%)]">
                 <span className="font-display text-7xl font-bold text-cream-50/20" aria-hidden="true">
                   {getInitials(leader.name)}
                 </span>
               </div>
             )}
 
-            <span
-              aria-hidden="true"
-              className="absolute left-3 top-4 z-10 rotate-180 text-[9px] font-bold uppercase tracking-[0.32em] text-cream-50/85 drop-shadow-sm [writing-mode:vertical-rl] sm:left-4 sm:text-[10px]"
-            >
-              {leader.wingName.split(' ')[0]}
-            </span>
-
             <div className="absolute inset-x-0 bottom-0 z-10 bg-transparent p-3.5 sm:p-4 lg:p-5">
-              <p className="mt-2.5 line-clamp-2 text-[9px] font-bold uppercase leading-relaxed tracking-[0.18em] text-gold-300">
-                {leader.wingName}
+              <p className="whitespace-nowrap font-sans text-[12.5cqw] font-extrabold uppercase leading-none tracking-[0.02em] text-gold-300">
+                {leader.wingName.split(' ')[0]}
               </p>
               <h3 className="mt-1 line-clamp-2 font-display text-[15px] font-bold leading-tight text-cream-50 sm:text-lg lg:text-xl">
                 {leader.name}
