@@ -46,6 +46,7 @@ export async function fetchFaqsBySlug(slug: string | number): Promise<FaqItem[]>
       const heading = (item.faq_heading ?? '').trim()
       return {
         id: String(item.id ?? `${item.faq_sort ?? 'faq'}-${index + 1}`),
+        sort: item.faq_sort != null ? String(item.faq_sort) : undefined,
         heading: heading || undefined,
         question,
         answer,
