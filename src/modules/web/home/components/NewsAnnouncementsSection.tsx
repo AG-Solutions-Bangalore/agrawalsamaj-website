@@ -17,7 +17,7 @@ export function NewsAnnouncementsSection({ items }: NewsAnnouncementsSectionProp
       <SectionHeading
         title="Latest News & Announcements"
         icon={<Megaphone className="size-4" />}
-        action={<ViewAllLink to={ROUTES.eventsSamaj} compact>View All News</ViewAllLink>}
+        action={<ViewAllLink to={ROUTES.blogs} compact>View All News</ViewAllLink>}
       />
       <div className="grid gap-4 md:grid-cols-3">
         {items.map((item) => (

@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { HeroSection } from '../components/HeroSection'
+import { HomeBlogsSection } from '../components/HomeBlogsSection'
 import { LeadershipSection } from '../components/LeadershipSection'
 import { NewsAnnouncementsSection } from '../components/NewsAnnouncementsSection'
 import { PhotoGallery } from '../components/PhotoGallery'
 import { QuickActions } from '../components/QuickActions'
 import { UpcomingEvents } from '../components/UpcomingEvents'
-import { getHomeContent, getHomeContentSnapshot } from '../api/home.api'
-import type { HomeContent } from '../types'
+import { useHomeContent } from '../hooks/useHomeContent'
 
 function HomeSkeleton() {
   return (
@@ -30,31 +29,14 @@ function HomeSkeleton() {
 }
 
 export function HomePage() {
-  const [content, setContent] = useState<HomeContent>(() => getHomeContentSnapshot())
-  const [failed, setFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
+  const { data: content, error, reload } = useHomeContent()
 
-  useEffect(() => {
-    let active = true
-    setFailed(false)
-    getHomeContent()
-      .then((data) => {
-        if (active) setContent(data)
-      })
-      .catch(() => {
-        if (active) setFailed(true)
-      })
-    return () => {
-      active = false
-    }
-  }, [attempt])
-
-  if (failed) {
+  if (error && !content) {
     return (
       <div className="mx-auto max-w-xl px-4 py-24 text-center">
         <h1 className="font-display text-2xl font-bold text-brand-900">Unable to load the home page</h1>
         <p className="mt-2 text-sm text-muted">Please try again in a moment.</p>
-        <Button className="mt-5" onClick={() => setAttempt((value) => value + 1)}>
+        <Button className="mt-5" onClick={reload}>
           Try again
         </Button>
       </div>
@@ -71,26 +53,39 @@ export function HomePage() {
           <QuickActions actions={content.quickActions} />
         </div>
       </section>
-      <section className="ask-page-bg py-10 sm:py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <UpcomingEvents events={content.events} />
-        </div>
-      </section>
-      <section className="border-y border-gold-500/15 bg-cream-100/50 py-10 sm:py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <PhotoGallery items={content.gallery} />
-        </div>
-      </section>
-      <section className="bg-cream-100/80 py-10 sm:py-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <LeadershipSection leaders={content.leaders} />
-        </div>
-      </section>
+      {content.events.length > 0 && (
+        <section className="ask-page-bg py-10 sm:py-12">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <UpcomingEvents events={content.events} />
+          </div>
+        </section>
+      )}
+      {content.gallery.length > 0 && (
+        <section className="border-y border-gold-500/15 bg-cream-100/50 py-10 sm:py-12">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <PhotoGallery items={content.gallery} />
+          </div>
+        </section>
+      )}
+      {content.leaders.length > 0 && (
+        <section className="bg-cream-100/80 py-10 sm:py-12">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <LeadershipSection leaders={content.leaders} />
+          </div>
+        </section>
+      )}
       <section className="border-t border-gold-500/15 bg-cream-50 py-10 sm:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <NewsAnnouncementsSection items={content.news} />
+          <HomeBlogsSection featuredBlogs={content.featuredBlogs} frontBlogs={content.frontBlogs} />
         </div>
       </section>
+      {content.news.length > 0 && (
+        <section className="border-t border-gold-500/15 bg-cream-100/60 py-10 sm:py-12">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <NewsAnnouncementsSection items={content.news} />
+          </div>
+        </section>
+      )}
     </>
   )
 }

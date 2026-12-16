@@ -21,6 +21,18 @@ export interface GalleryPreview {
   to: string
 }
 
+export interface HomeBlogItem {
+  id: string
+  slug: string
+  title: string
+  summary: string
+  category: string
+  date: string
+  image?: string
+  featured: boolean
+  to: string
+}
+
 export interface HomeContent {
   heroSlides: HeroSlide[]
   heroStats: HeroStat[]
@@ -29,5 +41,7 @@ export interface HomeContent {
   gallery: GalleryPreview[]
   services: CoreService[]
   leaders: HomeLeader[]
+  featuredBlogs: HomeBlogItem[]
+  frontBlogs: HomeBlogItem[]
   news: HomeNewsItem[]
 }

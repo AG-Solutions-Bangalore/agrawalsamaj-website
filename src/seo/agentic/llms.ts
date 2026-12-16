@@ -35,6 +35,26 @@ const DEFAULT_PUBLIC_PAGES: Record<string, { title: string; description: string 
     title: COMMITTEE_WINGS[2]?.name ?? 'Mahila Committee',
     description: COMMITTEE_WINGS[2]?.description ?? ORGANIZATION.mottoEnglish,
   },
+  [ROUTES.eventsSamaj]: {
+    title: 'Samaj Events & Gatherings',
+    description: `Cultural festivals, Holi Milan, and Agra Seva community programmes hosted by ${ORGANIZATION.displayName}.`,
+  },
+  [ROUTES.eventsMahila]: {
+    title: 'Mahila Mandal Events',
+    description: `Cultural, devotional, and fellowship events organised by the Mahila Committee.`,
+  },
+  [ROUTES.gallery]: {
+    title: 'Photo Gallery',
+    description: `Moments from community celebrations, charity relief drives, and gatherings.`,
+  },
+  [ROUTES.blogs]: {
+    title: 'News & Blogs',
+    description: `Announcements, circulars, and stories from ${ORGANIZATION.displayName}.`,
+  },
+  [ROUTES.contact]: {
+    title: 'Contact Us',
+    description: `Office address, phone numbers, email, and community enquiry form for ${ORGANIZATION.name}.`,
+  },
 }
 
 /**

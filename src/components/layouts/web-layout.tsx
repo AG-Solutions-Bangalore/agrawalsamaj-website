@@ -1,10 +1,15 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { ArrowUp, ChevronDown, Clock, Globe, Heart, Mail, MapPin, Menu, Phone, Users, X } from 'lucide-react'
 import { ButtonLink } from '@/components/ui/button'
 import { Logo } from '@/components/common/logo'
 import { SocialLinks } from '@/components/common/social-links'
 import { useSmoothScroll } from '@/components/common/smooth-scroll'
+import { ClientsStrip } from '@/modules/web/clients'
+import { useCompany } from '@/modules/web/company'
+import { FaqSection } from '@/modules/web/faq'
+import { NewsletterForm } from '@/modules/web/newsletter'
+import { TestimonialsSection } from '@/modules/web/testimonials'
 import {
   FOOTER_QUICK_LINKS,
   FOOTER_SERVICE_LINKS,
@@ -15,6 +20,11 @@ import {
   WEB_SECONDARY_CTA,
 } from '@/constants'
 import { cn } from '@/lib/utils'
+import { LayoutCompanyContext } from './company-context'
+
+function toTelHref(phone: string): string {
+  return `tel:${phone.replace(/[^+\d]/g, '')}`
+}
 
 const WATERFALL_STREAMS = [
   { x: 110, delay: '0s', duration: '4.2s', opacity: 0.22 },
@@ -213,10 +223,22 @@ function FooterWaterfallBackdrop() {
 export function WebLayout() {
   const { pathname, hash } = useLocation()
   const { lenis, scrollTo, scrollToTop } = useSmoothScroll()
+  const { data: company, error: companyError, reload: reloadCompany } = useCompany()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [showScrollTop, setShowScrollTop] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
   const [navTop, setNavTop] = useState(0)
+
+  const resolvedCompany = company ?? null
+  const companyContextValue = useMemo(
+    () => ({ company: resolvedCompany, error: companyError, reload: reloadCompany }),
+    [resolvedCompany, companyError, reloadCompany],
+  )
+  const pageSlug = pathname === '/' ? 'home' : pathname.replace(/^\/+/, '').replace(/\//g, '-')
+  const hasTopContact = Boolean(resolvedCompany?.mobile || resolvedCompany?.email || resolvedCompany?.address)
+  const hasFooterContact = Boolean(
+    resolvedCompany?.address || resolvedCompany?.mobile || resolvedCompany?.landline || resolvedCompany?.email,
+  )
 
   function toggleMobileNav() {
     if (mobileOpen) {
@@ -292,20 +314,44 @@ export function WebLayout() {
 
   return (
     <div className="flex min-h-screen flex-col bg-cream-50">
-      <div className="bg-brand-950 text-cream-100">
+      <div className={cn('bg-brand-950 text-cream-100', !hasTopContact && 'hidden md:block')}>
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1 text-[11px] sm:px-6 sm:py-1.5 md:py-2 md:text-xs">
-          <div className="flex min-w-0 flex-1 items-center justify-between gap-3 md:flex-initial md:justify-start md:gap-5">
-            <a href={ORGANIZATION.mobileHref} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap transition hover:text-gold-300">
-              <Phone className="size-3 shrink-0 text-gold-300 sm:size-3.5" /> {ORGANIZATION.mobile}
-            </a>
-            <a href={ORGANIZATION.emailHref} className="inline-flex min-w-0 items-center gap-1.5 transition hover:text-gold-300">
-              <Mail className="size-3 shrink-0 text-gold-300 sm:size-3.5" /> <span className="truncate">{ORGANIZATION.email}</span>
-            </a>
-            <span className="hidden items-center gap-1.5 text-cream-100/80 xl:inline-flex">
-              <MapPin className="size-3.5 shrink-0 text-gold-300" /> {ORGANIZATION.address}
-            </span>
-          </div>
-          <span className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap font-semibold tracking-wide text-gold-200 md:inline-flex">
+          {hasTopContact && (
+            <div className="flex min-w-0 flex-1 items-center justify-between gap-3 md:flex-initial md:justify-start md:gap-5">
+              {resolvedCompany?.mobile && (
+                <a
+                  href={toTelHref(resolvedCompany.mobile)}
+                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap transition hover:text-gold-300"
+                >
+                  <Phone className="size-3 shrink-0 text-gold-300 sm:size-3.5" /> {resolvedCompany.mobile}
+                </a>
+              )}
+              {resolvedCompany?.email && (
+                <a
+                  href={`mailto:${resolvedCompany.email}`}
+                  className="inline-flex min-w-0 items-center gap-1.5 transition hover:text-gold-300"
+                >
+                  <Mail className="size-3 shrink-0 text-gold-300 sm:size-3.5" />{' '}
+                  <span className="truncate">{resolvedCompany.email}</span>
+                </a>
+              )}
+              {resolvedCompany?.address && (
+                <span
+                  className="hidden min-w-0 max-w-md items-center gap-1.5 text-cream-100/80 xl:inline-flex"
+                  title={resolvedCompany.address}
+                >
+                  <MapPin className="size-3.5 shrink-0 text-gold-300" />
+                  <span className="min-w-0 truncate">{resolvedCompany.address}</span>
+                </span>
+              )}
+            </div>
+          )}
+          <span
+            className={cn(
+              'hidden shrink-0 items-center gap-1.5 whitespace-nowrap font-semibold tracking-wide text-gold-200 md:inline-flex',
+              !hasTopContact && 'md:ml-auto',
+            )}
+          >
             <Clock className="size-3.5 shrink-0" /> {ORGANIZATION.workingHoursShort}
           </span>
         </div>
@@ -461,7 +507,12 @@ export function WebLayout() {
       ) : null}
 
       <main className="flex-1">
-        <Outlet />
+        <LayoutCompanyContext.Provider value={companyContextValue}>
+          <Outlet />
+        </LayoutCompanyContext.Provider>
+        <ClientsStrip />
+        <TestimonialsSection page={pageSlug} />
+        <FaqSection slug={pageSlug} />
       </main>
 
       <footer className="relative mt-auto text-cream-100">
@@ -471,21 +522,36 @@ export function WebLayout() {
           <FooterWaterfallBackdrop />
 
           <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-6 sm:px-6 sm:pb-10 sm:pt-8">
-            <div className="grid gap-8 min-[375px]:grid-cols-2 min-[375px]:gap-x-6 sm:gap-10 lg:grid-cols-4 xl:grid-cols-[1.5fr_0.85fr_0.95fr_1.25fr_1fr]">
-              <div className="min-[375px]:col-span-2 sm:col-span-2 lg:col-span-4 lg:flex lg:items-center lg:gap-8 xl:col-span-1 xl:block">
+            <div
+              className={cn(
+                'grid gap-8 min-[375px]:grid-cols-2 min-[375px]:gap-x-6 sm:gap-10 lg:grid-cols-4',
+                hasFooterContact
+                  ? 'xl:grid-cols-[1.5fr_0.85fr_0.95fr_1.25fr_1fr]'
+                  : 'xl:grid-cols-[1.6fr_0.95fr_1fr_1.1fr]',
+              )}
+            >
+              <div className="min-[375px]:col-span-2 sm:col-span-2 lg:col-span-4 lg:flex lg:flex-wrap lg:items-center lg:gap-8 xl:col-span-1 xl:block">
                 <Logo tone="light" to={ROUTES.home} />
-                <p className="mt-4 max-w-xs text-sm leading-relaxed text-cream-200/80 lg:mt-0 lg:max-w-md xl:mt-4 xl:max-w-xs">
-                  {ORGANIZATION.mottoEnglish}
-                </p>
-                <a
-                  href={ORGANIZATION.websiteUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-gold-300 transition hover:text-gold-200 lg:mt-0 lg:shrink-0 xl:mt-4"
-                >
-                  <Globe className="size-4" /> {ORGANIZATION.websiteLabel}
-                </a>
+                {resolvedCompany?.about ? (
+                  <p className="mt-4 max-w-xs text-sm leading-relaxed text-cream-200/80 lg:mt-0 lg:max-w-md xl:mt-4 xl:max-w-xs">
+                    {resolvedCompany.about}
+                  </p>
+                ) : null}
+                {resolvedCompany?.website ? (
+                  <a
+                    href={resolvedCompany.website}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-gold-300 transition hover:text-gold-200 lg:mt-0 lg:shrink-0 xl:mt-4"
+                  >
+                    <Globe className="size-4" />
+                    {resolvedCompany.website.replace(/^https?:\/\//i, '').replace(/\/+$/, '')}
+                  </a>
+                ) : null}
                 <SocialLinks className="mt-4 lg:mt-0 xl:mt-4" />
+                <div className="w-full xl:w-auto">
+                  <NewsletterForm />
+                </div>
               </div>
 
               <div>
@@ -514,32 +580,47 @@ export function WebLayout() {
                 </ul>
               </div>
 
-              <div>
-                <h3 className="font-display text-base font-semibold text-cream-50">Contact Info</h3>
-                <ul className="mt-4 space-y-3 text-sm text-cream-200/80">
-                  <li className="flex gap-2.5">
-                    <MapPin className="mt-0.5 size-4 shrink-0 text-gold-300" />
-                    <span className="min-w-0 break-words">{ORGANIZATION.address}</span>
-                  </li>
-                  <li className="flex gap-2.5">
-                    <Phone className="mt-0.5 size-4 shrink-0 text-gold-300" />
-                    <span className="flex min-w-0 flex-col">
-                      <a href={ORGANIZATION.mobileHref} className="transition hover:text-gold-300">
-                        {ORGANIZATION.mobile}
-                      </a>
-                      <a href={ORGANIZATION.landlineHref} className="transition hover:text-gold-300">
-                        {ORGANIZATION.landline}
-                      </a>
-                    </span>
-                  </li>
-                  <li className="flex gap-2.5">
-                    <Mail className="mt-0.5 size-4 shrink-0 text-gold-300" />
-                    <a href={ORGANIZATION.emailHref} className="min-w-0 break-all transition hover:text-gold-300">
-                      {ORGANIZATION.email}
-                    </a>
-                  </li>
-                </ul>
-              </div>
+              {hasFooterContact && (
+                <div>
+                  <h3 className="font-display text-base font-semibold text-cream-50">Contact Info</h3>
+                  <ul className="mt-4 space-y-3 text-sm text-cream-200/80">
+                    {resolvedCompany?.address && (
+                      <li className="flex gap-2.5">
+                        <MapPin className="mt-0.5 size-4 shrink-0 text-gold-300" />
+                        <span className="min-w-0 break-words">{resolvedCompany.address}</span>
+                      </li>
+                    )}
+                    {(resolvedCompany?.mobile || resolvedCompany?.landline) && (
+                      <li className="flex gap-2.5">
+                        <Phone className="mt-0.5 size-4 shrink-0 text-gold-300" />
+                        <span className="flex min-w-0 flex-col">
+                          {resolvedCompany.mobile && (
+                            <a href={toTelHref(resolvedCompany.mobile)} className="transition hover:text-gold-300">
+                              {resolvedCompany.mobile}
+                            </a>
+                          )}
+                          {resolvedCompany.landline && (
+                            <a href={toTelHref(resolvedCompany.landline)} className="transition hover:text-gold-300">
+                              {resolvedCompany.landline}
+                            </a>
+                          )}
+                        </span>
+                      </li>
+                    )}
+                    {resolvedCompany?.email && (
+                      <li className="flex gap-2.5">
+                        <Mail className="mt-0.5 size-4 shrink-0 text-gold-300" />
+                        <a
+                          href={`mailto:${resolvedCompany.email}`}
+                          className="min-w-0 break-all transition hover:text-gold-300"
+                        >
+                          {resolvedCompany.email}
+                        </a>
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              )}
 
               <div>
                 <h3 className="font-display text-base font-semibold text-cream-50">Working Hours</h3>
@@ -560,7 +641,8 @@ export function WebLayout() {
           <div className="relative border-t border-gold-400/20 bg-brand-950/75">
             <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-center text-xs text-cream-200/65 sm:flex-row sm:items-start sm:gap-4 sm:px-6 sm:text-left">
               <p className="min-w-0">
-                {ORGANIZATION.copyright} · {ORGANIZATION.name}
+                {ORGANIZATION.copyright}
+                {resolvedCompany?.name ? ` · ${resolvedCompany.name}` : ''}
               </p>
               <p className="min-w-0 sm:max-w-md sm:text-right">{ORGANIZATION.mottoHindi}</p>
             </div>

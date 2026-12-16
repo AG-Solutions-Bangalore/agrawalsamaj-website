@@ -3,8 +3,7 @@ import { Award, Users } from 'lucide-react'
 import { PageError, PageHero, PageLoading, SectionHeading } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import type { WingId } from '@/constants'
-import { useLoader } from '@/lib/use-loader'
-import { getCommitteeMembersData, getCommitteeMembersSnapshot } from '../api/members.api'
+import { useCommitteeMembers } from '../hooks/useCommitteeMembers'
 import { MemberCard } from '../components/MemberCard'
 import { WingTabs } from '../components/WingTabs'
 
@@ -14,11 +13,7 @@ interface CommitteeMembersPageProps {
 
 export function CommitteeMembersPage({ wingId }: CommitteeMembersPageProps) {
   const [query, setQuery] = useState('')
-  const { data, error, reload } = useLoader(
-    () => getCommitteeMembersData(wingId),
-    wingId ?? 'all',
-    () => getCommitteeMembersSnapshot(wingId),
-  )
+  const { data, error, reload } = useCommitteeMembers(wingId)
 
   const normalizedQuery = query.trim().toLowerCase()
 

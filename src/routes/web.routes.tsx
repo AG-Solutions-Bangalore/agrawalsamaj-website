@@ -2,6 +2,11 @@ import type { RouteObject } from 'react-router-dom'
 import { NotFoundPage } from '@/components/common'
 import { WebLayout } from '@/components/layouts'
 import { ROUTES, toChildPath } from '@/constants'
+import { BlogDetailPage, BlogsPage } from '@/modules/web/blogs'
+import { CompanyProfilePage } from '@/modules/web/company'
+import { ContactPage } from '@/modules/web/contact'
+import { EventsPage } from '@/modules/web/events'
+import { GalleryPage } from '@/modules/web/gallery'
 import { HomePage } from '@/modules/web/home'
 import { CommitteeMembersPage } from '@/modules/web/members'
 
@@ -11,10 +16,17 @@ export const webRoutes: RouteObject = {
   Component: WebLayout,
   children: [
     { index: true, Component: HomePage },
+    { path: toChildPath(ROUTES.about), Component: CompanyProfilePage },
     { path: toChildPath(ROUTES.members), element: <CommitteeMembersPage /> },
     { path: toChildPath(ROUTES.membersCommittee), element: <CommitteeMembersPage wingId="main" /> },
     { path: toChildPath(ROUTES.membersYuva), element: <CommitteeMembersPage wingId="yuva" /> },
     { path: toChildPath(ROUTES.membersMahila), element: <CommitteeMembersPage wingId="mahila" /> },
+    { path: toChildPath(ROUTES.eventsSamaj), element: <EventsPage category="samaj" /> },
+    { path: toChildPath(ROUTES.eventsMahila), element: <EventsPage category="mahila" /> },
+    { path: toChildPath(ROUTES.gallery), Component: GalleryPage },
+    { path: toChildPath(ROUTES.blogs), Component: BlogsPage },
+    { path: toChildPath(ROUTES.blogDetail), Component: BlogDetailPage },
+    { path: toChildPath(ROUTES.contact), Component: ContactPage },
     { path: '*', Component: NotFoundPage },
   ],
 }

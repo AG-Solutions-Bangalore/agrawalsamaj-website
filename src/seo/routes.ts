@@ -1,8 +1,8 @@
 import { ROUTES } from '../constants/index.ts'
 
 /**
- * Active public routes prerendered into static HTML at build time (`vite-prerender-plugin`).
- * Keep in sync with routes mounted in `src/routes/web.routes.tsx`.
+ * Active static public routes prerendered into HTML at build time (`vite-prerender-plugin`).
+ * Dynamic parameterized routes (e.g. `/blogs/:slug`) are handled client-side and via backend sitemap.
  */
 export const PRERENDER_ROUTES = [
   ROUTES.home,
@@ -10,6 +10,11 @@ export const PRERENDER_ROUTES = [
   ROUTES.membersCommittee,
   ROUTES.membersYuva,
   ROUTES.membersMahila,
+  ROUTES.eventsSamaj,
+  ROUTES.eventsMahila,
+  ROUTES.gallery,
+  ROUTES.blogs,
+  ROUTES.contact,
 ] as const
 
 export type PrerenderRoute = (typeof PRERENDER_ROUTES)[number]

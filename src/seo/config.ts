@@ -138,6 +138,12 @@ export const ROUTE_SEO: Record<string, RouteSeoConfig> = {
     schemaType: 'CollectionPage',
     ogImage: '/images/gallery-celebration.jpg',
   },
+  [ROUTES.blogs]: {
+    title: 'News & Community Blogs',
+    description: `Latest newsletters, scholarship circulars, family directory updates, and community stories from ${ORGANIZATION.displayName}.`,
+    schemaType: 'CollectionPage',
+    ogImage: '/images/hero-gathering.jpg',
+  },
   [ROUTES.services]: {
     title: 'Core Community Services',
     description: `Community counseling, manually screened Agrawal matrimony profiles, and 24/7 welfare helpdesk support by ${ORGANIZATION.displayName}.`,

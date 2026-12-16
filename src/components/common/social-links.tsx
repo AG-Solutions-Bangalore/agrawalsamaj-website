@@ -1,13 +1,13 @@
-import { SOCIAL_LINKS, type SocialIconKey } from '@/constants'
+import { SOCIAL_LINKS, type SocialLink } from '@/constants'
 import { cn } from '@/lib/utils'
 
-const badgeStyles: Record<SocialIconKey, string> = {
+const badgeStyles: Record<SocialLink['id'], string> = {
   facebook: 'bg-[#1877F2]/80 backdrop-blur-md hover:bg-[#1877F2]',
   x: 'bg-black/60 backdrop-blur-md hover:bg-black',
   youtube: 'bg-[#FF0000]/80 backdrop-blur-md hover:bg-[#FF0000]',
 }
 
-function SocialGlyph({ icon }: { icon: SocialIconKey }) {
+function SocialGlyph({ icon }: { icon: SocialLink['id'] }) {
   if (icon === 'facebook') {
     return (
       <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden="true">
@@ -33,11 +33,15 @@ interface SocialLinksProps {
   className?: string
 }
 
+/**
+ * Renders the static social links from `@/constants` (`SOCIAL_LINKS`).
+ * These are intentionally NOT sourced from the `getCompany` API.
+ */
 export function SocialLinks({ className }: SocialLinksProps) {
   return (
     <ul className={cn('flex shrink-0 items-center gap-2', className)} aria-label="Follow us on social media">
       {SOCIAL_LINKS.map((link) => (
-        <li key={link.id}>
+        <li key={`${link.id}-${link.href}`}>
           <a
             href={link.href}
             target="_blank"

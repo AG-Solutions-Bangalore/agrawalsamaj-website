@@ -10,6 +10,8 @@ interface PhotoGalleryProps {
 }
 
 export function PhotoGallery({ items }: PhotoGalleryProps) {
+  if (items.length === 0) return null
+
   const leadItems = items.slice(0, 4)
   const backdropImage = leadItems[3]?.image ?? leadItems[0]?.image
 

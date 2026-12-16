@@ -15,6 +15,8 @@ export const ROUTES = {
   eventsSamaj: '/events/samaj',
   eventsMahila: '/events/mahila',
   gallery: '/gallery',
+  blogs: '/blogs',
+  blogDetail: '/blogs/:slug',
   members: '/members',
   membersCommittee: '/members/committee',
   membersYuva: '/members/yuva',
@@ -74,16 +76,25 @@ export const ORGANIZATION = {
   landlineHref: 'tel:08040949528',
   email: 'info@agrawalsamaj.co',
   emailHref: 'mailto:info@agrawalsamaj.co',
+  // Static office hours (not from the company API).
   workingHours: [
-    { days: 'Monday – Friday', hours: '9:00 AM – 7:00 PM' },
-    { days: 'Saturday', hours: '10:00 AM – 5:00 PM' },
+    { days: 'Mon-Fri', hours: '9:00-19:00' },
+    { days: 'Sat', hours: '10:00-17:00' },
   ],
-  workingHoursShort: 'Mon–Fri: 9 AM – 7 PM • Sat: 10 AM – 5 PM',
+  workingHoursShort: 'Mon-Fri: 9:00-19:00, Sat: 10:00-17:00',
   copyright: '© Copyright 2023. All Rights Reserved.',
   websiteUrl: 'https://www.agrawalsamaj.co',
   websiteLabel: 'agrawalsamaj.co',
   membershipFormPath: '/assets/images/samajmembership_form.pdf',
   sourceUrl: 'https://www.agrawalsamaj.co',
+} as const
+
+export const API_CONFIG = {
+  baseUrl: 'https://agrawalsamaj.co/crmapi/public/api',
+  timeoutMs: 8000,
+  // GET responses are cached in-memory for this long (ms) per endpoint so
+  // page navigations / StrictMode double-effects don't burn the CRM rate limit.
+  cacheTtlMs: 60000,
 } as const
 
 /** Home page SEO defaults. Mirrored statically in index.html for crawlers. */
@@ -154,8 +165,8 @@ export const COMMITTEE_WINGS: CommitteeWing[] = [
 
 export const COMMITTEE_MEMBERS: CommitteeMember[] = [
   // Wing 1: Main Executive Committee (21 Members)
-  { id: 'main-01', wing: 'main', name: 'Subhash Bansal', role: 'President', isOfficeBearer: true, image: '/images/commitee-member/Subhash_Bansal.png' },
-  { id: 'main-02', wing: 'main', name: 'Satish Goyal', role: 'Secretary', isOfficeBearer: true, image: '/images/commitee-member/Satish_Goyal.png' },
+  { id: 'main-01', wing: 'main', name: 'Subhash Bansal', role: 'President', isOfficeBearer: true, image: '/images/home/Subhash_Bansal.png' },
+  { id: 'main-02', wing: 'main', name: 'Satish Goyal', role: 'Secretary', isOfficeBearer: true, image: '/images/home/Satish_Goyal.png' },
   { id: 'main-03', wing: 'main', name: 'Sanjay Kumar Jallan', role: 'Vice-President I', isOfficeBearer: true, image: '/images/commitee-member/Sanjay_Kumar_Jallan.jpg' },
   { id: 'main-04', wing: 'main', name: 'Lalith Gupta', role: 'Vice-President II', isOfficeBearer: true, image: '/images/commitee-member/Lalith_Gupta.jpg' },
   { id: 'main-05', wing: 'main', name: 'Vikram Agarwal', role: 'Jt. Secretary', isOfficeBearer: true, image: '/images/commitee-member/Vikram_Agarwal.jpg' },
@@ -177,7 +188,7 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
   { id: 'main-21', wing: 'main', name: 'Manish Agarwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Manish_Agarwal.jpg' },
 
   // Wing 2: Yuva Committee (21 Members)
-  { id: 'yuva-01', wing: 'yuva', name: 'Rohit Kedia', role: 'President', isOfficeBearer: true, image: '/images/commitee-member/Rohit_Kedia.png' },
+  { id: 'yuva-01', wing: 'yuva', name: 'Rohit Kedia', role: 'President', isOfficeBearer: true, image: '/images/home/Rohit_Kedia.png' },
   { id: 'yuva-02', wing: 'yuva', name: 'Ankit Goel', role: 'Secretary', isOfficeBearer: true, image: '/images/commitee-member/Ankit_Goel.jpg' },
   { id: 'yuva-03', wing: 'yuva', name: 'Akash Agarawal', role: 'Treasurer', isOfficeBearer: true, image: '/images/commitee-member/Akash_Agarawal.jpg' },
   { id: 'yuva-04', wing: 'yuva', name: 'Vinod Garg', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Vinod_Garg.jpg' },
@@ -200,7 +211,7 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
   { id: 'yuva-21', wing: 'yuva', name: 'Ritik Bansal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Ritik_Bansal.jpg' },
 
   // Wing 3: Mahila Committee (30 Members)
-  { id: 'mahila-01', wing: 'mahila', name: 'Neeru Tayal', role: 'President', isOfficeBearer: true, image: '/images/commitee-member/Neeru_Tayal.png' },
+  { id: 'mahila-01', wing: 'mahila', name: 'Neeru Tayal', role: 'President', isOfficeBearer: true, image: '/images/home/Neeru_Tayal.png' },
   { id: 'mahila-02', wing: 'mahila', name: 'Sunithi Agarwal', role: 'Secretary', isOfficeBearer: true, image: '/images/commitee-member/Sunithi_Agarwal.png' },
   { id: 'mahila-03', wing: 'mahila', name: 'Meera Agarwal', role: 'Vice President', isOfficeBearer: true, image: '/images/commitee-member/Meera_Agarwal.jpg' },
   { id: 'mahila-04', wing: 'mahila', name: 'Pooja Jallan', role: 'Vice President II', isOfficeBearer: true, image: '/images/commitee-member/Pooja_Jallan.jpg' },
@@ -1354,7 +1365,7 @@ export const HERO_STATS: HeroStat[] = [
 ]
 
 export const HERO_COPY = {
-  backgroundImage: '/images/hero-bg.jpg',
+  backgroundImage: '/images/home/hero-bg.jpg',
   eyebrow: 'Community Development • Upliftment • Cultural Awakening • Social Unity',
   titleLine1: 'Empowering Our Community',
   titleLine2: 'Honoring Our Heritage',
@@ -1517,6 +1528,7 @@ export const FOOTER_SERVICE_LINKS: NavLinkItem[] = [
   { label: 'Need Help', to: ROUTES.help },
 ]
 
+// Static social media links (not from the company API).
 export type SocialIconKey = 'facebook' | 'x' | 'youtube'
 
 export interface SocialLink {

@@ -7,7 +7,18 @@ interface LeadershipSectionProps {
   leaders: HomeLeader[]
 }
 
+// Home leadership portraits live in public/images/home and are referenced
+// directly here (per requirement: no constants image path for these four).
+const LEADER_IMAGES: Record<string, string> = {
+  'main-01': '/images/home/Subhash_Bansal.png',
+  'main-02': '/images/home/Satish_Goyal.png',
+  'mahila-01': '/images/home/Neeru_Tayal.png',
+  'yuva-01': '/images/home/Rohit_Kedia.png',
+}
+
 export function LeadershipSection({ leaders }: LeadershipSectionProps) {
+  if (leaders.length === 0) return null
+
   return (
     <section>
       <SectionHeading
@@ -16,7 +27,10 @@ export function LeadershipSection({ leaders }: LeadershipSectionProps) {
         action={<ViewAllLink to={ROUTES.membersCommittee} compact>View Committee Members</ViewAllLink>}
       />
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {leaders.map((leader) => (
+        {leaders.map((leader) => {
+          const image = LEADER_IMAGES[leader.id] ?? leader.image
+
+          return (
           <article
             key={leader.id}
             className="group relative aspect-[3/4.1] overflow-hidden rounded-2xl border border-gold-500/25 bg-gradient-to-b from-brand-700 via-brand-900 to-brand-950 shadow-soft transition duration-300 [container-type:inline-size] hover:-translate-y-1 hover:border-gold-400/50 hover:shadow-card"
@@ -26,10 +40,10 @@ export function LeadershipSection({ leaders }: LeadershipSectionProps) {
               aria-hidden="true"
             />
 
-            {leader.image ? (
+            {image ? (
               <div className="absolute inset-x-0 top-0 h-[82%] overflow-hidden [mask-image:linear-gradient(to_bottom,black_58%,transparent_96%)]">
                 <img
-                  src={leader.image}
+                  src={image}
                   alt={leader.imageAlt ?? `${leader.name}, ${leader.role}, ${leader.wingName}`}
                   title={`${leader.name} — ${leader.role}`}
                   width={480}
@@ -61,7 +75,8 @@ export function LeadershipSection({ leaders }: LeadershipSectionProps) {
               <p className="mt-1 truncate text-[11px] font-medium text-cream-100/75 sm:text-xs">{leader.role}</p>
             </div>
           </article>
-        ))}
+          )
+        })}
       </div>
     </section>
   )
