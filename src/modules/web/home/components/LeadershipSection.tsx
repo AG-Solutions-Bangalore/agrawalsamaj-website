@@ -15,36 +15,60 @@ export function LeadershipSection({ leaders }: LeadershipSectionProps) {
         icon={<Users className="size-4" />}
         action={<ViewAllLink to={ROUTES.membersCommittee} compact>View Committee Members</ViewAllLink>}
       />
-      <div className="rounded-2xl border border-gold-500/20 bg-white/95 p-5 shadow-soft sm:px-6 sm:py-5">
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-          {leaders.map((leader) => (
-            <div key={leader.id} className="flex items-center gap-3.5">
-              {leader.image ? (
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {leaders.map((leader) => (
+          <article
+            key={leader.id}
+            className="group relative aspect-[3/4.1] overflow-hidden rounded-2xl border border-gold-500/25 bg-gradient-to-b from-brand-700 via-brand-900 to-brand-950 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-gold-400/50 hover:shadow-card"
+          >
+            <div
+              className="pointer-events-none absolute -left-16 -top-16 z-10 size-48 rounded-full bg-gold-400/25 blur-3xl"
+              aria-hidden="true"
+            />
+
+            {leader.image ? (
+              <div className="absolute inset-x-0 top-0 h-[82%] overflow-hidden [mask-image:linear-gradient(to_bottom,black_58%,transparent_96%)]">
                 <img
                   src={leader.image}
                   alt={leader.imageAlt ?? `${leader.name}, ${leader.role}, ${leader.wingName}`}
                   title={`${leader.name} — ${leader.role}`}
-                  width={200}
-                  height={200}
+                  width={480}
+                  height={640}
                   loading="lazy"
                   decoding="async"
-                  className="size-14 shrink-0 rounded-full border-2 border-gold-300 bg-cream-100 object-cover object-top shadow-soft"
+                  className="size-full object-cover object-top transition duration-700 group-hover:scale-105"
                 />
-              ) : (
-                <span className="grid size-14 shrink-0 place-items-center rounded-full border-2 border-gold-300 bg-gradient-to-br from-brand-700 to-brand-950 font-display text-base font-bold text-cream-50 shadow-soft">
+                <div
+                  className="absolute inset-0 bg-gradient-to-r from-brand-950/40 via-transparent to-transparent"
+                  aria-hidden="true"
+                />
+              </div>
+            ) : (
+              <div className="absolute inset-x-0 top-0 flex h-[82%] items-center justify-center overflow-hidden bg-brand-800 [mask-image:linear-gradient(to_bottom,black_58%,transparent_96%)]">
+                <span className="font-display text-7xl font-bold text-cream-50/20" aria-hidden="true">
                   {getInitials(leader.name)}
                 </span>
-              )}
-              <div className="min-w-0">
-                <p className="truncate font-display text-sm font-bold leading-snug text-ink sm:text-base">{leader.name}</p>
-                <p className="mt-0.5 truncate text-xs text-ink-soft">{leader.role}</p>
-                <p className="mt-0.5 truncate text-[10px] font-bold uppercase tracking-[0.12em] text-gold-600">
-                  {leader.wingName}
-                </p>
               </div>
+            )}
+
+            <span
+              aria-hidden="true"
+              className="absolute left-3 top-4 z-10 rotate-180 text-[9px] font-bold uppercase tracking-[0.32em] text-cream-50/85 drop-shadow-sm [writing-mode:vertical-rl] sm:left-4 sm:text-[10px]"
+            >
+              {leader.wingName.split(' ')[0]}
+            </span>
+
+            <div className="absolute inset-x-0 bottom-0 z-10 bg-transparent p-3.5 sm:p-4 lg:p-5">
+              <p className="mt-2.5 line-clamp-2 text-[9px] font-bold uppercase leading-relaxed tracking-[0.18em] text-gold-300">
+                {leader.wingName}
+              </p>
+              <h3 className="mt-1 line-clamp-2 font-display text-[15px] font-bold leading-tight text-cream-50 sm:text-lg lg:text-xl">
+                {leader.name}
+              </h3>
+              <p className="mt-1 truncate text-[11px] font-medium text-cream-100/75 sm:text-xs">{leader.role}</p>
             </div>
-          ))}
-        </div>
+          </article>
+        ))}
       </div>
     </section>
   )

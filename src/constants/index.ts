@@ -154,8 +154,8 @@ export const COMMITTEE_WINGS: CommitteeWing[] = [
 
 export const COMMITTEE_MEMBERS: CommitteeMember[] = [
   // Wing 1: Main Executive Committee (21 Members)
-  { id: 'main-01', wing: 'main', name: 'Subhash Bansal', role: 'President', isOfficeBearer: true, image: '/images/commitee-member/Subhash_Bansal.jpg' },
-  { id: 'main-02', wing: 'main', name: 'Satish Goyal', role: 'Secretary', isOfficeBearer: true, image: '/images/commitee-member/Satish_Goyal.jpg' },
+  { id: 'main-01', wing: 'main', name: 'Subhash Bansal', role: 'President', isOfficeBearer: true, image: '/images/commitee-member/Subhash_Bansal.png' },
+  { id: 'main-02', wing: 'main', name: 'Satish Goyal', role: 'Secretary', isOfficeBearer: true, image: '/images/commitee-member/Satish_Goyal.png' },
   { id: 'main-03', wing: 'main', name: 'Sanjay Kumar Jallan', role: 'Vice-President I', isOfficeBearer: true, image: '/images/commitee-member/Sanjay_Kumar_Jallan.jpg' },
   { id: 'main-04', wing: 'main', name: 'Lalith Gupta', role: 'Vice-President II', isOfficeBearer: true, image: '/images/commitee-member/Lalith_Gupta.jpg' },
   { id: 'main-05', wing: 'main', name: 'Vikram Agarwal', role: 'Jt. Secretary', isOfficeBearer: true, image: '/images/commitee-member/Vikram_Agarwal.jpg' },
@@ -177,7 +177,7 @@ export const COMMITTEE_MEMBERS: CommitteeMember[] = [
   { id: 'main-21', wing: 'main', name: 'Manish Agarwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Manish_Agarwal.jpg' },
 
   // Wing 2: Yuva Committee (21 Members)
-  { id: 'yuva-01', wing: 'yuva', name: 'Rohit Kedia', role: 'President', isOfficeBearer: true, image: '/images/commitee-member/Rohit_Kedia.jpg' },
+  { id: 'yuva-01', wing: 'yuva', name: 'Rohit Kedia', role: 'President', isOfficeBearer: true, image: '/images/commitee-member/Rohit_Kedia.png' },
   { id: 'yuva-02', wing: 'yuva', name: 'Ankit Goel', role: 'Secretary', isOfficeBearer: true, image: '/images/commitee-member/Ankit_Goel.jpg' },
   { id: 'yuva-03', wing: 'yuva', name: 'Akash Agarawal', role: 'Treasurer', isOfficeBearer: true, image: '/images/commitee-member/Akash_Agarawal.jpg' },
   { id: 'yuva-04', wing: 'yuva', name: 'Vinod Garg', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Vinod_Garg.jpg' },
