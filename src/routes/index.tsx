@@ -4,6 +4,10 @@ import { webRoutes } from './web.routes'
 /** Single source of truth for all application routes. */
 export const routeConfig: RouteObject[] = [webRoutes]
 
-export const router = createBrowserRouter(routeConfig)
+export function createAppRouter() {
+  return createBrowserRouter(routeConfig)
+}
+
+export const router = typeof window !== 'undefined' ? createAppRouter() : null
 
 export { webRoutes }

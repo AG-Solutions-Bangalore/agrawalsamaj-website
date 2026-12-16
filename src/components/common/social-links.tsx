@@ -2,9 +2,9 @@ import { SOCIAL_LINKS, type SocialIconKey } from '@/constants'
 import { cn } from '@/lib/utils'
 
 const badgeStyles: Record<SocialIconKey, string> = {
-  facebook: 'bg-[#1877F2] hover:bg-[#0f6ae0]',
-  x: 'bg-[#0f1419] ring-1 ring-cream-50/25 hover:bg-black',
-  youtube: 'bg-[#FF0000] hover:bg-[#e60000]',
+  facebook: 'bg-[#1877F2]/80 backdrop-blur-md hover:bg-[#1877F2]',
+  x: 'bg-black/60 backdrop-blur-md hover:bg-black',
+  youtube: 'bg-[#FF0000]/80 backdrop-blur-md hover:bg-[#FF0000]',
 }
 
 function SocialGlyph({ icon }: { icon: SocialIconKey }) {
@@ -45,7 +45,7 @@ export function SocialLinks({ className }: SocialLinksProps) {
             aria-label={link.label}
             title={link.label}
             className={cn(
-              'grid size-9 place-items-center rounded-full text-cream-50 shadow-soft transition duration-200 hover:-translate-y-0.5 hover:shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400',
+              'liquid-glass grid size-9 place-items-center rounded-full text-cream-50 transition duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400',
               badgeStyles[link.id],
             )}
           >

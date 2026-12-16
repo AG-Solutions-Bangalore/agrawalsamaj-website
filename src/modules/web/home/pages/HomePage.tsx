@@ -6,7 +6,7 @@ import { NewsAnnouncementsSection } from '../components/NewsAnnouncementsSection
 import { PhotoGallery } from '../components/PhotoGallery'
 import { QuickActions } from '../components/QuickActions'
 import { UpcomingEvents } from '../components/UpcomingEvents'
-import { getHomeContent } from '../api/home.api'
+import { getHomeContent, getHomeContentSnapshot } from '../api/home.api'
 import type { HomeContent } from '../types'
 
 function HomeSkeleton() {
@@ -30,7 +30,7 @@ function HomeSkeleton() {
 }
 
 export function HomePage() {
-  const [content, setContent] = useState<HomeContent | null>(null)
+  const [content, setContent] = useState<HomeContent>(() => getHomeContentSnapshot())
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
 

@@ -4,7 +4,7 @@ import { PageError, PageHero, PageLoading, SectionHeading } from '@/components/c
 import { Button } from '@/components/ui/button'
 import type { WingId } from '@/constants'
 import { useLoader } from '@/lib/use-loader'
-import { getCommitteeMembersData } from '../api/members.api'
+import { getCommitteeMembersData, getCommitteeMembersSnapshot } from '../api/members.api'
 import { MemberCard } from '../components/MemberCard'
 import { WingTabs } from '../components/WingTabs'
 
@@ -14,7 +14,11 @@ interface CommitteeMembersPageProps {
 
 export function CommitteeMembersPage({ wingId }: CommitteeMembersPageProps) {
   const [query, setQuery] = useState('')
-  const { data, error, reload } = useLoader(() => getCommitteeMembersData(wingId), wingId ?? 'all')
+  const { data, error, reload } = useLoader(
+    () => getCommitteeMembersData(wingId),
+    wingId ?? 'all',
+    () => getCommitteeMembersSnapshot(wingId),
+  )
 
   const normalizedQuery = query.trim().toLowerCase()
 

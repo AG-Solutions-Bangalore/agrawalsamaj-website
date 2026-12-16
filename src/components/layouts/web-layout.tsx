@@ -4,6 +4,7 @@ import { ArrowUp, ChevronDown, Clock, Globe, Heart, Mail, MapPin, Menu, Phone, U
 import { ButtonLink } from '@/components/ui/button'
 import { Logo } from '@/components/common/logo'
 import { SocialLinks } from '@/components/common/social-links'
+import { useSmoothScroll } from '@/components/common/smooth-scroll'
 import {
   FOOTER_QUICK_LINKS,
   FOOTER_SERVICE_LINKS,
@@ -210,7 +211,8 @@ function FooterWaterfallBackdrop() {
 }
 
 export function WebLayout() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
+  const { lenis, scrollTo, scrollToTop } = useSmoothScroll()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [showScrollTop, setShowScrollTop] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
@@ -227,8 +229,12 @@ export function WebLayout() {
 
   useEffect(() => {
     setMobileOpen(false)
-    window.scrollTo(0, 0)
-  }, [pathname])
+    if (hash) {
+      scrollTo(hash, { offset: -88 })
+      return
+    }
+    scrollTo(0, { immediate: true })
+  }, [pathname, hash, scrollTo])
 
   useEffect(() => {
     function handleScroll() {
@@ -248,13 +254,15 @@ export function WebLayout() {
     const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth
     document.body.style.overflow = 'hidden'
     if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`
+    lenis?.stop()
     document.addEventListener('keydown', handleKeyDown)
     return () => {
       document.body.style.overflow = previousOverflow
       document.body.style.paddingRight = previousPadding
+      lenis?.start()
       document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [mobileOpen])
+  }, [mobileOpen, lenis])
 
   useEffect(() => {
     if (!mobileOpen) return
@@ -564,8 +572,8 @@ export function WebLayout() {
         <button
           type="button"
           aria-label="Scroll back to top"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="ask-fade fixed bottom-4 right-4 z-40 grid size-11 place-items-center rounded-full border border-gold-300/60 bg-gold-500 text-brand-950 shadow-card transition hover:bg-gold-400 sm:bottom-5 sm:right-5"
+          onClick={() => scrollToTop()}
+          className="ask-fade fixed bottom-4 right-4 z-40 grid size-11 place-items-center rounded-full border border-gold-300/60 bg-gold-500 text-white shadow-card transition hover:bg-gold-400 sm:bottom-5 sm:right-5"
         >
           <ArrowUp className="size-5" />
         </button>

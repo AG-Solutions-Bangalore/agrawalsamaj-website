@@ -8,6 +8,7 @@ export interface HomeEventSummary {
   time?: string
   venue?: string
   image?: string
+  imageAlt?: string
   to: string
   featured?: boolean
 }
@@ -16,6 +17,7 @@ export interface GalleryPreview {
   id: string
   title: string
   image?: string
+  imageAlt?: string
   to: string
 }
 

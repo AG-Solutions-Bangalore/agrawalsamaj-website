@@ -18,14 +18,16 @@ export function UpcomingEvents({ events }: UpcomingEventsProps) {
 
   return (
     <section>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-2.5 rounded-full bg-brand-800 py-2 pl-3 pr-5 text-cream-50 shadow-soft">
-          <span className="grid size-6 place-items-center rounded-full bg-gold-400/20 text-gold-300">
+      <div className="mb-6 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="inline-flex min-w-0 items-center gap-2.5 rounded-full bg-brand-800 py-2 pl-3 pr-3 text-cream-50 shadow-soft sm:pr-5">
+          <span className="hidden size-6 shrink-0 place-items-center rounded-full bg-gold-400/20 text-gold-300 sm:grid">
             <Sparkles className="size-3.5" />
           </span>
-          <h2 className="font-display text-[17px] font-bold leading-none sm:text-xl">Upcoming Events &amp; Gatherings</h2>
+          <h2 className="font-display text-[clamp(13.5px,4.1vw,17px)] font-bold leading-none max-sm:whitespace-nowrap sm:text-xl">
+            Upcoming Events &amp; Gatherings
+          </h2>
         </div>
-        <ViewAllLink to={ROUTES.eventsSamaj}>View All Events</ViewAllLink>
+        <ViewAllLink to={ROUTES.eventsSamaj} compact>View All Events</ViewAllLink>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -33,7 +35,16 @@ export function UpcomingEvents({ events }: UpcomingEventsProps) {
           <div className="flex h-full flex-col gap-4 sm:flex-row lg:flex-col xl:flex-row">
             <div className="relative aspect-[16/10] shrink-0 overflow-hidden rounded-xl bg-cream-100 sm:aspect-auto sm:min-h-48 sm:w-[44%] lg:w-full xl:w-[46%]">
               {featured.image ? (
-                <img src={featured.image} alt={featured.title} loading="lazy" className="size-full object-cover object-center" />
+                <img
+                  src={featured.image}
+                  alt={featured.imageAlt ?? featured.title}
+                  title={featured.title}
+                  width={1152}
+                  height={864}
+                  loading="lazy"
+                  decoding="async"
+                  className="size-full object-cover object-center"
+                />
               ) : (
                 <div className="flex size-full min-h-48 items-center justify-center bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700">
                   <CalendarDays className="size-9 text-gold-300/85" />

@@ -15,7 +15,7 @@ export function QuickActions({ actions }: QuickActionsProps) {
     <div className="relative">
       <div className="mb-6 flex items-center gap-4">
         <span className="h-px flex-1 bg-gold-500/25" />
-        <h2 className="inline-flex shrink-0 items-center rounded-full bg-brand-800 px-6 py-2 font-display text-sm font-semibold tracking-wide text-cream-50 shadow-soft">
+        <h2 className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-brand-800 px-6 py-2 font-display text-sm font-semibold tracking-wide text-cream-50 shadow-soft">
           Member Quick Actions
         </h2>
         <span className="h-px flex-1 bg-gold-500/25" />

@@ -32,6 +32,10 @@ export function HeroSection({ slides, stats }: HeroSectionProps) {
         <img
           src={HERO_COPY.backgroundImage}
           alt=""
+          width={1920}
+          height={740}
+          decoding="async"
+          fetchPriority="low"
           className="h-full w-full object-cover object-center opacity-100"
         />
         <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-cream-100/40 to-transparent" />
@@ -44,6 +48,12 @@ export function HeroSection({ slides, stats }: HeroSectionProps) {
             key={slide.image}
             src={slide.image}
             alt={slide.alt}
+            title={slide.caption}
+            width={1152}
+            height={864}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
             className="ask-fade size-full object-cover object-top"
           />
         ) : (
@@ -172,7 +182,18 @@ export function HeroSection({ slides, stats }: HeroSectionProps) {
           />
           <div className="relative aspect-[4/3.15] overflow-hidden rounded-l-[11rem] rounded-r-[2rem] border-[5px] border-gold-400 bg-brand-900 shadow-card lg:rounded-l-[14rem]">
             {slide.image ? (
-              <img key={slide.image} src={slide.image} alt={slide.alt} className="ask-fade size-full object-cover" />
+              <img
+                key={slide.image}
+                src={slide.image}
+                alt={slide.alt}
+                title={slide.caption}
+                width={1152}
+                height={864}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                className="ask-fade size-full object-cover"
+              />
             ) : (
               <div
                 key={slide.caption}

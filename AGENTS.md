@@ -13,6 +13,8 @@ Guidance for anyone (human or AI) working in this repository.
    - Route paths live in `ROUTES`; organisation details in `ORGANIZATION`; navigation in the same constants file.
    - Never hardcode organisation literals outside `src/constants` (name, phone numbers, email/domain, office address, PIN, membership form path, copyright). Never hardcode internal route URL strings; use `ROUTES` / `toChildPath`.
    - CRM has no real APIs right now; do not add fake CRM API layers unless requested.
+3. **Backend-managed sitemap — Rule 3:**
+   - Do **NOT** create, generate, or emit `sitemap.xml` on the client side, in `public/`, in `vite.config.ts`, or via frontend build scripts. The sitemap is generated and managed exclusively by the backend via a webhook/hook.
 
 ## Centralised routing
 

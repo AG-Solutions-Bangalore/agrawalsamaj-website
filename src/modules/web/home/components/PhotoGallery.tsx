@@ -18,7 +18,7 @@ export function PhotoGallery({ items }: PhotoGalleryProps) {
       <SectionHeading
         title="Recent Photo Gallery"
         icon={<Camera className="size-4" />}
-        action={<ViewAllLink to={ROUTES.gallery}>View More Photos</ViewAllLink>}
+        action={<ViewAllLink to={ROUTES.gallery} compact>View More Photos</ViewAllLink>}
       />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {leadItems.map((item, index) => (
@@ -35,8 +35,12 @@ export function PhotoGallery({ items }: PhotoGalleryProps) {
             {item.image ? (
               <img
                 src={item.image}
-                alt={item.title}
+                alt={item.imageAlt ?? item.title}
+                title={item.title}
+                width={1152}
+                height={864}
                 loading="lazy"
+                decoding="async"
                 className="size-full object-cover object-center transition duration-500 group-hover:scale-105"
               />
             ) : (
@@ -63,7 +67,10 @@ export function PhotoGallery({ items }: PhotoGalleryProps) {
             <img
               src={backdropImage}
               alt=""
+              width={1152}
+              height={864}
               loading="lazy"
+              decoding="async"
               className="absolute inset-0 size-full scale-105 object-cover blur-[2px] transition duration-500 group-hover:scale-110"
               aria-hidden="true"
             />

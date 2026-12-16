@@ -18,9 +18,7 @@ function buildWingSection(wingId: WingId): WingSection {
   }
 }
 
-export async function getCommitteeMembersData(wingId?: WingId): Promise<CommitteeMembersData> {
-  await wait(80)
-
+export function getCommitteeMembersSnapshot(wingId?: WingId): CommitteeMembersData {
   const targetWings = wingId ? [getWing(wingId)] : COMMITTEE_WINGS
   const sections = targetWings.map((wing) => buildWingSection(wing.id))
 
@@ -30,4 +28,9 @@ export async function getCommitteeMembersData(wingId?: WingId): Promise<Committe
     sections,
     totalCount: COMMITTEE_MEMBERS.length,
   })
+}
+
+export async function getCommitteeMembersData(wingId?: WingId): Promise<CommitteeMembersData> {
+  await wait(80)
+  return getCommitteeMembersSnapshot(wingId)
 }

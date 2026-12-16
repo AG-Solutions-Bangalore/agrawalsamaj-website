@@ -30,9 +30,7 @@ function toEventSummary(event: CommunityEvent, featured = false): HomeEventSumma
   }
 }
 
-export async function getHomeContent(): Promise<HomeContent> {
-  await wait(120)
-
+export function getHomeContentSnapshot(): HomeContent {
   const featuredEvent = getHighlightedEvent()
   const secondaryEvents = HOME_SECONDARY_EVENT_IDS.map((id) => EVENTS.find((event) => event.id === id)).filter(
     (event): event is CommunityEvent => Boolean(event),
@@ -57,4 +55,9 @@ export async function getHomeContent(): Promise<HomeContent> {
     leaders: HOME_LEADERS,
     news: HOME_NEWS,
   })
+}
+
+export async function getHomeContent(): Promise<HomeContent> {
+  await wait(120)
+  return getHomeContentSnapshot()
 }

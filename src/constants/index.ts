@@ -63,6 +63,11 @@ export const ORGANIZATION = {
     'A representative institution for community development, upliftment, cultural awakening, and social unity.',
   address: 'No. 152/1, 1st Floor, K.S. Garden, 4th Cross Lalbagh Road, Bangalore – 560027, Karnataka',
   addressShort: 'K.S. Garden, 4th Cross Lalbagh Road, Bangalore – 560027',
+  addressStreet: 'No. 152/1, 1st Floor, K.S. Garden, 4th Cross Lalbagh Road',
+  addressLocality: 'Bangalore',
+  addressRegion: 'Karnataka',
+  postalCode: '560027',
+  addressCountry: 'IN',
   mobile: '+91 7892635602',
   mobileHref: 'tel:+917892635602',
   landline: '080-40949528',
@@ -79,6 +84,22 @@ export const ORGANIZATION = {
   websiteLabel: 'agrawalsamaj.co',
   membershipFormPath: '/assets/images/samajmembership_form.pdf',
   sourceUrl: 'https://www.agrawalsamaj.co',
+} as const
+
+/** Home page SEO defaults. Mirrored statically in index.html for crawlers. */
+export const HOME_SEO = {
+  title: 'Agrawal Samaj Karnataka, Bengaluru | Community, Seva & Heritage',
+  description:
+    'Agrawal Samaj (Karnataka) Regd., Bengaluru — a representative institution for community development, upliftment, cultural awakening and social unity.',
+  keywords:
+    'Agrawal Samaj Karnataka, Agrawal Samaj Bangalore, Agrawal community Karnataka, Maharaja Agrasen, Agra Seva, community development, cultural awakening, social unity, matrimony, scholarships, Bengaluru',
+  ogImage: '/images/hero-gathering.jpg',
+  ogImageAlt: 'Members celebrating together at an Agrawal Samaj cultural gathering',
+  ogImageWidth: 1152,
+  ogImageHeight: 864,
+  ogImageType: 'image/jpeg',
+  locale: 'en_IN',
+  themeColor: '#8e1b2e',
 } as const
 
 // ---------------------------------------------------------------------------
@@ -314,6 +335,7 @@ export interface CommunityEvent {
   date: string
   description: string
   image?: string
+  imageAlt?: string
   /** Upcoming highlight shown on the home page and events page. */
   highlight?: boolean
   venue?: string
@@ -349,6 +371,8 @@ export const EVENTS: CommunityEvent[] = [
     description: 'Annual Holi Milan celebration bringing together families across the community in the joy of colours.',
     highlight: true,
     image: '/images/event-holi-milan.jpg',
+    imageAlt:
+      'Holi Milan celebration at Princess Shrine, Palace Ground, Bengaluru, bringing Agrawal Samaj families together in the joy of colours',
     venue: 'Sunday All-Day Happy Hour — Princess Shrine, Gate No. 9, Palace Ground, Bengaluru',
     time: '11:00 AM – 5:00 PM',
   },
@@ -468,6 +492,7 @@ export interface GalleryItem {
   title: string
   category: EventCategory
   image?: string
+  imageAlt?: string
   date: string
 }
 
@@ -477,6 +502,8 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Holi Milan',
     category: 'samaj',
     image: '/images/event-holi-milan.jpg',
+    imageAlt:
+      'Holi Milan celebration at Princess Shrine, Palace Ground, Bengaluru, bringing Agrawal Samaj families together in the joy of colours',
     date: '2026-03-13',
   },
   {
@@ -484,6 +511,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Deepavali Sneha Milan',
     category: 'samaj',
     image: '/images/gallery-celebration.jpg',
+    imageAlt: 'Deepavali Sneha Milan festive gathering of Agrawal Samaj families celebrating lights and cultural performances',
     date: '2019-11-03',
   },
   {
@@ -491,6 +519,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: '1,11,111 Masks Handover to Karnataka CM',
     category: 'samaj',
     image: '/images/gallery-charity.jpg',
+    imageAlt: 'Agrawal Samaj volunteers handing over 1,11,111 protective masks to the Hon’ble Chief Minister of Karnataka',
     date: '2020-04-17',
   },
   {
@@ -504,6 +533,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Hello Zindagi',
     category: 'samaj',
     image: '/images/gallery-youth-sports.jpg',
+    imageAlt: 'Hello Zindagi community wellness and fellowship session for Agrawal Samaj members',
     date: '2020-11-20',
   },
   {
@@ -517,6 +547,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Women’s Day — Queens on Roll',
     category: 'mahila',
     image: '/images/gallery-felicitation.jpg',
+    imageAlt: 'Women’s Day Queens on Roll bowling tournament celebration by the Agrawal Mahila Mandal',
     date: '2022-03-08',
   },
   {
@@ -1284,6 +1315,7 @@ export interface HomeLeader {
   role: string
   wingName: string
   image?: string
+  imageAlt?: string
 }
 
 export interface HomeNewsItem {
@@ -1341,6 +1373,7 @@ function leaderFromMember(memberId: string): HomeLeader {
     role: member.role,
     wingName: wing.shortName,
     image: member.image,
+    imageAlt: `Portrait of ${member.name}, ${member.role} of the ${wing.shortName}`,
   }
 }
 

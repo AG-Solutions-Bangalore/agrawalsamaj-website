@@ -13,7 +13,7 @@ export function LeadershipSection({ leaders }: LeadershipSectionProps) {
       <SectionHeading
         title="Executive Committee & Leadership"
         icon={<Users className="size-4" />}
-        action={<ViewAllLink to={ROUTES.membersCommittee}>View Committee Members</ViewAllLink>}
+        action={<ViewAllLink to={ROUTES.membersCommittee} compact>View Committee Members</ViewAllLink>}
       />
       <div className="rounded-2xl border border-gold-500/20 bg-white/95 p-5 shadow-soft sm:px-6 sm:py-5">
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
@@ -22,8 +22,12 @@ export function LeadershipSection({ leaders }: LeadershipSectionProps) {
               {leader.image ? (
                 <img
                   src={leader.image}
-                  alt={leader.name}
+                  alt={leader.imageAlt ?? `${leader.name}, ${leader.role}, ${leader.wingName}`}
+                  title={`${leader.name} — ${leader.role}`}
+                  width={200}
+                  height={200}
                   loading="lazy"
+                  decoding="async"
                   className="size-14 shrink-0 rounded-full border-2 border-gold-300 bg-cream-100 object-cover object-top shadow-soft"
                 />
               ) : (

@@ -1,6 +1,7 @@
 {
-  "name": "MyWebSite",
-  "short_name": "MySite",
+  "name": "Agrawal Samaj (Karnataka) Regd.",
+  "short_name": "Agrawal Samaj",
+  "description": "A representative institution for community development, upliftment, cultural awakening, and social unity.",
   "icons": [
     {
       "src": "/favicon/web-app-manifest-192x192.png",
@@ -15,7 +16,7 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "theme_color": "#8e1b2e",
+  "background_color": "#fffdf8",
   "display": "standalone"
 }

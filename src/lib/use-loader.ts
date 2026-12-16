@@ -9,15 +9,24 @@ interface LoaderState<T> {
 /**
  * Generic async loader for module API calls.
  * `key` identifies parameter-driven loaders (for example a category or wing id).
+ * Optional `initialData` enables full HTML rendering during SSG prerendering while
+ * still refreshing asynchronously from the API on the client.
  */
-export function useLoader<T>(loader: () => Promise<T>, key: string | number = ''): LoaderState<T> {
-  const [data, setData] = useState<T | null>(null)
+export function useLoader<T>(
+  loader: () => Promise<T>,
+  key: string | number = '',
+  initialData?: () => T,
+): LoaderState<T> {
+  const [data, setData] = useState<T | null>(() => (initialData ? initialData() : null))
   const [error, setError] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let active = true
     setError(false)
+    if (initialData) {
+      setData(initialData())
+    }
     loader()
       .then((result) => {
         if (active) setData(result)

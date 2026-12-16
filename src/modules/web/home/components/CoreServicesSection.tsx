@@ -15,7 +15,7 @@ export function CoreServicesSection({ services }: CoreServicesSectionProps) {
         title="Core Services"
         eyebrow="How we serve the community"
         icon={<HandHeart className="size-4" />}
-        action={<ViewAllLink to={ROUTES.services}>Explore Services</ViewAllLink>}
+        action={<ViewAllLink to={ROUTES.services} compact>Explore Services</ViewAllLink>}
       />
       <div className="grid gap-4 md:grid-cols-3">
         {services.map((service) => {

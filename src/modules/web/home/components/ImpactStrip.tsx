@@ -12,7 +12,7 @@ export function ImpactStrip() {
             <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-gold-300">
               <Sparkles className="size-3.5" /> Agrawal Community Impact
             </p>
-            <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">A Legacy of Enterprise & Seva</h2>
+            <h2 className="mt-2 font-display text-[clamp(1rem,5vw,1.5rem)] font-bold max-sm:whitespace-nowrap sm:text-3xl">A Legacy of Enterprise & Seva</h2>
           </div>
           <p className="max-w-md text-xs leading-relaxed text-cream-100/75">
             Representing roughly 1% of India’s population, the Agrawal community contributes significantly to the
