@@ -3,7 +3,7 @@ import { NotFoundPage } from '@/components/common'
 import { WebLayout } from '@/components/layouts'
 import { ROUTES, toChildPath } from '@/constants'
 import { BlogDetailPage, BlogsPage } from '@/modules/web/blogs'
-import { CompanyProfilePage } from '@/modules/web/company'
+import { AboutPage } from '@/modules/web/company'
 import { ContactPage } from '@/modules/web/contact'
 import { EventsPage } from '@/modules/web/events'
 import { GalleryPage } from '@/modules/web/gallery'
@@ -16,7 +16,7 @@ export const webRoutes: RouteObject = {
   Component: WebLayout,
   children: [
     { index: true, Component: HomePage },
-    { path: toChildPath(ROUTES.about), Component: CompanyProfilePage },
+    { path: toChildPath(ROUTES.about), Component: AboutPage },
     { path: toChildPath(ROUTES.members), element: <CommitteeMembersPage /> },
     { path: toChildPath(ROUTES.membersCommittee), element: <CommitteeMembersPage wingId="main" /> },
     { path: toChildPath(ROUTES.membersYuva), element: <CommitteeMembersPage wingId="yuva" /> },

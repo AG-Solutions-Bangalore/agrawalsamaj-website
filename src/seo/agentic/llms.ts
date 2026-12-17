@@ -18,6 +18,10 @@ const DEFAULT_PUBLIC_PAGES: Record<string, { title: string; description: string 
     title: 'Home',
     description: HOME_SEO.description,
   },
+  [ROUTES.about]: {
+    title: 'About & Heritage',
+    description: `The story of Maharaja Agrasen, the origin of the Agrawal community, and the heritage and seva legacy of ${ORGANIZATION.displayName}.`,
+  },
   [ROUTES.members]: {
     title: 'All Committee Members',
     description: `Directory of committee members across Main Executive, Yuva, and Mahila wings.`,

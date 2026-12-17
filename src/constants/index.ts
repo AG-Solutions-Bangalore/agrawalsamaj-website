@@ -181,19 +181,124 @@ export const COMMITTEE_WING_COUNT = COMMITTEE_WINGS.length
 
 export const AGRAWAL_GOTRAS_COUNT = 18
 
+export const ABOUT_VISUAL = {
+  image: '/images/hero-ceremony.jpg',
+  alt: 'Community elders and leaders lighting the ceremonial lamp before the portrait of Maharaja Agrasen',
+  caption: 'Lighting the ceremonial lamp before Maharaja Agrasen',
+  label: 'Heritage in Every Ritual',
+} as const
+
 export const AGRASEN_HERITAGE = {
+  eyebrow: 'Our Heritage',
   title: 'Maharaja Agrasen & the Origin of Agrawals',
   summary:
-    'Maharaja Agrasen was a legendary Suryavanshi (Solar Dynasty) king of Agroha (present-day Haryana) and a contemporary of Lord Krishna.',
-  etymology: 'Agrawal means "children of Agrasen" — Agra (Agrasen) + wal (Balak / Son).',
-  paragraphs: [
-    'Maharaja Agrasen was born approximately 5,185 years ago to King Vallabh of Pratap Nagar. A legendary Suryavanshi (Solar Dynasty) king of Agroha (present-day Haryana), he was a contemporary of Lord Krishna and allied with the Pandavas in the Mahabharata war.',
-    'Following Lord Shiva’s guidance, Maharaja Agrasen performed penance (Tapas) to Goddess Lakshmi, who blessed him and his descendants with prosperity in trade and commerce. He married Princess Madhavi, daughter of Nagavanshi King Nagaraja Kumud, and their 18 children established the 18 Agrawal Gotras.',
+    'Maharaja Agrasen was a legendary Suryavanshi king of Agroha, revered as the founder of the Agrahari and Agrawal communities and remembered for his ideals of nationalism, socialism, equality and non-violence.',
+  intro:
+    'Maharaja Agrasen was a legendary Suryavanshi (Solar Dynasty) king who ruled over Agroha and is revered as the founder of the Agrahari and Agrawal communities in India. He was famous for his principles of nationalism, socialism, equality and non-violence, and was highly respected and admired by the people of his kingdom.',
+  etymology: {
+    word: 'AGRAWAL',
+    components: [
+      { term: 'Agra', meaning: 'Agrasen' },
+      { term: 'Wal', meaning: 'Balak (Son)' },
+    ],
+    meaning: 'Agrawal means “Son of Agrasen”.',
+    description:
+      'The word “AGRAWAL” combines “Agra” (Agrasen) and “wal” (Balak / son). Members of the Agrawal community therefore carry forward the legacy of Maharaja Agrasen.',
+  },
+  quickFacts: [
+    { id: 'lineage', label: 'Lineage', value: 'Suryavanshi' },
+    { id: 'born', label: 'Born', value: '~5,185 years ago' },
+    { id: 'kingdom', label: 'Kingdom', value: 'Agroha' },
+    { id: 'gotras', label: 'Agrawal Gotras', value: '18' },
+  ],
+  chapters: [
+    {
+      id: 'birth',
+      title: 'Birth & Suryavanshi Lineage',
+      description:
+        'A contemporary of Lord Krishna, Maharaja Agrasen was born about 5,185 years ago to King Vallabh of Pratap Nagar. As a Suryavanshi king who ruled over Agroha, he stood firmly for nationalism, socialism, equality and non-violence.',
+    },
+    {
+      id: 'swayamvara',
+      title: 'Swayamvara of Princess Madhavi',
+      description:
+        'Agrasen participated in the swayamvara of Princess Madhavi, daughter of King Nagaraja Kumud of the Naghavansh dynasty. Indra, the god of heaven and lord of storms and rains, also wanted to marry Madhavi, but she chose Agrasen as her husband.',
+    },
+    {
+      id: 'tapasya',
+      title: 'Tapasya & Goddess Lakshmi’s Blessing',
+      description:
+        'Guided by Lord Shiva, Maharaja Agrasen performed tapasya for Goddess Lakshmi. Pleased by his dedication, Goddess Lakshmi appeared and instructed him to begin business for the opulence of his people. From then on, the Agrawal community has followed the tradition of business.',
+    },
+    {
+      id: 'gotras',
+      title: '18 Gotras & the Mahabharata',
+      description:
+        'Maharaja Agrasen married Princess Madhavi and they had 18 children, from whom the 18 Agrawal gotras came into existence. He fought on the side of the Pandavas in the Mahabharata war.',
+    },
   ],
   philosophy: {
+    eyebrow: 'Pioneer of Socialism',
     title: 'One Brick and One Rupee',
     description:
-      'To ensure economic self-reliance without debt, every settled family in Agroha gifted one brick (to build a house) and one rupee (as business capital) to every newly arriving family.',
+      'Maharaja Agrasen announced the principle of “one brick and one rupee”. Every new family coming to the city was given one brick and one rupee on behalf of every family already living there — the bricks to build their house, and the money to begin business.',
+    pillars: [
+      {
+        title: 'One Brick',
+        description:
+          'Every new family received one brick from every settled family of the city, so they could build their house with dignity.',
+      },
+      {
+        title: 'One Rupee',
+        description:
+          'Every new family received one rupee from every settled family of the city, giving them the capital to start their business.',
+      },
+    ],
+    note: 'In this way, Maharaja Agrasen came to be recognised as the pioneer of socialism — a tradition of shared prosperity that continues to inspire the community.',
+  },
+} as const
+
+export const ABOUT_PAGE = {
+  eyebrow: 'About Us • Heritage & Identity',
+  title: 'Maharaja Agrasen & the Agrawal Legacy',
+  description: `The story of Maharaja Agrasen, the origin of the Agrawal community, and the timeless values of equality, enterprise and seva that guide ${ORGANIZATION.displayName}.`,
+  chaptersHeading: {
+    eyebrow: 'The Life of a Legend',
+    title: 'Milestones from the Agrasen Tradition',
+    description:
+      'From his birth in Pratap Nagar to the founding of the 18 gotras, the life of Maharaja Agrasen is a guiding light for generations.',
+  },
+  idealsHeading: {
+    eyebrow: 'His Enduring Vision',
+    title: 'Three Ideals of Maharaja Agrasen',
+    description:
+      'Maharaja Agrasen’s life was guided by three ideals that continue to shape the Agrawal community.',
+  },
+  honorsHeading: {
+    eyebrow: 'Recognition',
+    title: 'A Legacy Honoured by the Nation',
+    description:
+      'From a commemorative postage stamp to a national highway, India has honoured the memory and contribution of Maharaja Agrasen.',
+  },
+  impactHeading: {
+    eyebrow: 'Community Impact',
+    title: 'A Legacy of Enterprise & Seva',
+    description:
+      'Representing roughly 1% of India’s population, the Agrawal community contributes significantly to the nation’s economy and social welfare.',
+  },
+  profileHeading: {
+    eyebrow: 'Our Organization',
+    title: 'Serving the Community Today',
+    description: `Registered details and office contact for ${ORGANIZATION.displayName}.`,
+  },
+  cta: {
+    eyebrow: 'Join the Family',
+    title: 'Be a Part of Our Growing Community',
+    description:
+      'Become a member, volunteer with Agra Seva, or reach out to the Samaj office. Every hand strengthens our community.',
+    primary: { label: 'Become a Member', to: ROUTES.membership },
+    secondary: { label: 'Donate to Agra Seva', to: ROUTES.donate },
+    tertiary: { label: 'Contact Us', to: ROUTES.contact },
   },
 } as const
 
@@ -201,48 +306,81 @@ export const CORE_PRINCIPLES = [
   {
     id: 'democratic-governance',
     title: 'Democratic Governance',
-    description: 'Decisions for the community are taken collectively through elected committees and open participation.',
+    description:
+      'Decisions for the community are taken collectively through committees and open participation, with every voice respected.',
   },
   {
     id: 'economic-equality',
     title: 'Economic Equality and Symmetry',
-    description: 'Opportunity and prosperity are shared across families, following the One Brick and One Rupee tradition.',
+    description:
+      'Prosperity is shared across families and no one begins alone, following the One Brick and One Rupee tradition.',
   },
   {
     id: 'social-equality',
     title: 'Social Equality',
-    description: 'Every member of the community is treated with equal dignity, respect and access to support.',
+    description:
+      'Every member of the community is treated with equal dignity, respect and access to support.',
   },
 ] as const
 
 export const AGRASEN_JAYANTI = {
+  eyebrow: 'Festival of Devotion',
   title: 'Agrasen Jayanti',
-  description: 'Celebrated annually on Ekam (1st day) of Shukla Paksha in the Hindu month of Ashwin.',
+  description:
+    'Observed on Ekam (the 1st day) of Shukla Paksha in the Hindu month of Ashwin, marking the birth anniversary of Maharaja Agrasen.',
+  detail:
+    'Agrasen Jayanti is a renowned occasion observed with full gaiety and devotion by the Agrahari and Agrawal sects in honour of their revered forefather, Maharaja Agrasen, and to commemorate his birth anniversary.',
+  highlight: 'Ekam • Shukla Paksha • Ashwin',
 } as const
 
 export const IMPACT_FIGURES = [
-  { id: 'population', value: '~1%', label: 'Of India’s population' },
-  { id: 'income-tax', value: '25%+', label: 'Of India’s income tax' },
-  { id: 'donations', value: '82%', label: 'Of social & religious donations' },
-  { id: 'gaushalas', value: '12,000', label: 'Of 14,000 Gaushalas across India' },
+  {
+    id: 'population',
+    value: '~1%',
+    label: 'Of India’s population',
+    detail: 'The Agrawal community represents roughly 1% of India’s population.',
+  },
+  {
+    id: 'income-tax',
+    value: '25%+',
+    label: 'Of India’s income tax',
+    detail:
+      'According to a survey, more than 25% of the country’s total income tax comes from the descendants of Agrasen.',
+  },
+  {
+    id: 'donations',
+    value: '82%',
+    label: 'Of social & religious donations',
+    detail: '82% of the country’s total social and religious donations come from the community.',
+  },
+  {
+    id: 'gaushalas',
+    value: '12,000',
+    label: 'Of 14,000 Gaushalas across India',
+    detail: 'Out of 14,000 gaushalas in India, 12,000 are run by the Agrawanshi Vaishya community.',
+  },
 ] as const
 
 export const NATIONAL_HONORS = [
   {
     id: 'postage-stamp',
-    date: '24 September 1949',
+    meta: '24 September 1949',
     title: 'Commemorative Postage Stamp',
-    description: 'The Government of India issued a 24-paise commemorative postage stamp honouring Maharaja Agrasen.',
+    description:
+      'On 24th September 1949, the Government of India issued a 24-paise postage stamp in the name of Maharaja Agrasen.',
   },
   {
     id: 'merchant-vessel',
+    meta: 'Special Oil Carrier',
     title: 'Merchant Vessel “Maharaja Agrasen”',
-    description: 'An oil carrier ship purchased from South Korea for ₹360 crores was named “Maharaja Agrasen”.',
+    description:
+      'The Government of India purchased a special oil carrier (ship) from South Korea for ₹360 crores and named it “Maharaja Agrasen”.',
   },
   {
     id: 'national-highway',
+    meta: 'National Highway',
     title: 'National Highway 10',
-    description: 'National Highway 10 (NH-10) was officially named after Maharaja Agrasen.',
+    description: 'National Highway 10 (NH-10) is officially named after Maharaja Agrasen.',
   },
 ] as const
 
@@ -286,127 +424,6 @@ export const EVENT_CATEGORIES: Array<{
   },
 ]
 
-export const EVENTS: CommunityEvent[] = [
-  {
-    id: 'holi-milan',
-    title: 'Holi Milan',
-    category: 'samaj',
-    date: '2026-03-13',
-    description: 'Annual Holi Milan celebration bringing together families across the community in the joy of colours.',
-    highlight: true,
-    image: '/images/event-holi-milan.jpg',
-    imageAlt:
-      'Holi Milan celebration at Princess Shrine, Palace Ground, Bengaluru, bringing Agrawal Samaj families together in the joy of colours',
-    venue: 'Sunday All-Day Happy Hour — Princess Shrine, Gate No. 9, Palace Ground, Bengaluru',
-    time: '11:00 AM – 5:00 PM',
-  },
-  {
-    id: 'hello-zindagi',
-    title: 'Hello Zindagi',
-    category: 'samaj',
-    date: '2020-11-20',
-    description: 'Community wellness, positivity, and interactive fellowship session for Samaj members.',
-  },
-  {
-    id: 'covid-care-centre',
-    title: 'Covid Care Centre',
-    category: 'samaj',
-    date: '2020-08-29',
-    description: 'Dedicated medical isolation, oxygen support, and healthcare relief facility set up under Agra Seva.',
-  },
-  {
-    id: 'masks-handover',
-    title: '1,11,111 Masks Handover to Karnataka CM',
-    category: 'samaj',
-    date: '2020-04-17',
-    description:
-      'Philanthropic COVID-19 relief initiative donating 1,11,111 protective masks to the Hon’ble Chief Minister of Karnataka.',
-  },
-  {
-    id: 'deepavali-sneha-milan-2019',
-    title: 'Deepavali Sneha Milan',
-    category: 'samaj',
-    date: '2019-11-03',
-    description: 'Annual festive gathering celebrating lights, cultural performances, and family bonding across Bengaluru.',
-  },
-  {
-    id: 'devi-aparadha',
-    title: 'Devi Aparadha Kshamapana Stotram',
-    category: 'samaj',
-    date: '2019-10-07',
-    description: 'Spiritual discourse and devotional Navratri chanting evening for community members.',
-  },
-  {
-    id: 'happy-home',
-    title: 'Happy Home',
-    category: 'samaj',
-    date: '2019-05-12',
-    description: 'Family-centric social welfare and community bonding program.',
-  },
-  {
-    id: 'womens-day-2022',
-    title: 'Women’s Day — Queens on Roll',
-    category: 'mahila',
-    date: '2022-03-08',
-    description: 'Queens on Roll bowling tournament held on 8th March.',
-  },
-  {
-    id: 'dil-se-filmy',
-    title: 'Dil Se Filmy',
-    category: 'mahila',
-    date: '2021-12-24',
-    description: 'Cultural & entertainment event organized by Agrawal Mahila Mandal at The Bangalore Cafe.',
-  },
-  {
-    id: 'gopastami',
-    title: 'Gopastami',
-    category: 'mahila',
-    date: '2021-11-12',
-    description: 'Traditional Gopastami celebration and Gau Seva held on 12th November.',
-  },
-  {
-    id: 'diwali-sneh-milan-2021',
-    title: 'Diwali Sneh Milan',
-    category: 'mahila',
-    date: '2021-11-08',
-    description: 'Joint Diwali Sneh Milan celebrated on 8th November by all 3 committee wings.',
-  },
-  {
-    id: 'surila-sawan',
-    title: 'Surila Sawan',
-    category: 'mahila',
-    date: '2021-08-19',
-    description: 'Monsoon musical and cultural celebration organized on 19th August.',
-  },
-]
-
-/** Local image choices available for new event records in the CRM. */
-export const EVENT_IMAGE_CHOICES: string[] = Array.from(
-  new Set(EVENTS.map((event) => event.image).filter((image): image is string => Boolean(image))),
-)
-
-export const EVENT_VENUE_SPOTLIGHT = {
-  title: 'Event Venue Spotlight',
-  event: 'Sunday All-Day Happy Hour',
-  venue: 'Princess Shrine, Gate No. 9, Palace Ground',
-  time: '11:00 AM to 5:00 PM',
-} as const
-
-export function getEventsByCategory(category: EventCategory): CommunityEvent[] {
-  return EVENTS.filter((event) => event.category === category)
-}
-
-export function getHighlightedEvent(): CommunityEvent {
-  return EVENTS.find((event) => event.highlight) ?? EVENTS[0]
-}
-
-export function getRecentEvents(limit = 3): CommunityEvent[] {
-  return EVENTS.filter((event) => !event.highlight)
-    .slice()
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, limit)
-}
-
 // ---------------------------------------------------------------------------
 // Gallery
 // ---------------------------------------------------------------------------
@@ -418,90 +435,6 @@ export interface GalleryItem {
   image?: string
   imageAlt?: string
   date: string
-}
-
-export const GALLERY_ITEMS: GalleryItem[] = [
-  {
-    id: 'holi-milan',
-    title: 'Holi Milan',
-    category: 'samaj',
-    image: '/images/event-holi-milan.jpg',
-    imageAlt:
-      'Holi Milan celebration at Princess Shrine, Palace Ground, Bengaluru, bringing Agrawal Samaj families together in the joy of colours',
-    date: '2026-03-13',
-  },
-  {
-    id: 'deepavali-sneha-milan',
-    title: 'Deepavali Sneha Milan',
-    category: 'samaj',
-    image: '/images/gallery-celebration.jpg',
-    imageAlt: 'Deepavali Sneha Milan festive gathering of Agrawal Samaj families celebrating lights and cultural performances',
-    date: '2019-11-03',
-  },
-  {
-    id: 'masks-handover',
-    title: '1,11,111 Masks Handover to Karnataka CM',
-    category: 'samaj',
-    image: '/images/gallery-charity.jpg',
-    imageAlt: 'Agrawal Samaj volunteers handing over 1,11,111 protective masks to the Hon’ble Chief Minister of Karnataka',
-    date: '2020-04-17',
-  },
-  {
-    id: 'covid-care-centre',
-    title: 'Covid Care Centre',
-    category: 'samaj',
-    date: '2020-08-29',
-  },
-  {
-    id: 'hello-zindagi',
-    title: 'Hello Zindagi',
-    category: 'samaj',
-    image: '/images/gallery-youth-sports.jpg',
-    imageAlt: 'Hello Zindagi community wellness and fellowship session for Agrawal Samaj members',
-    date: '2020-11-20',
-  },
-  {
-    id: 'happy-home',
-    title: 'Happy Home',
-    category: 'samaj',
-    date: '2019-05-12',
-  },
-  {
-    id: 'womens-day',
-    title: 'Women’s Day — Queens on Roll',
-    category: 'mahila',
-    image: '/images/gallery-felicitation.jpg',
-    imageAlt: 'Women’s Day Queens on Roll bowling tournament celebration by the Agrawal Mahila Mandal',
-    date: '2022-03-08',
-  },
-  {
-    id: 'dil-se-filmy',
-    title: 'Dil Se Filmy',
-    category: 'mahila',
-    date: '2021-12-24',
-  },
-  {
-    id: 'gopastami',
-    title: 'Gopastami & Gau Seva',
-    category: 'mahila',
-    date: '2021-11-12',
-  },
-  {
-    id: 'surila-sawan',
-    title: 'Surila Sawan',
-    category: 'mahila',
-    date: '2021-08-19',
-  },
-]
-
-/** Local image choices available for new gallery records in the CRM. */
-export const GALLERY_IMAGE_CHOICES: string[] = Array.from(
-  new Set(GALLERY_ITEMS.map((item) => item.image).filter((image): image is string => Boolean(image))),
-)
-
-export function getGalleryItems(category?: EventCategory): GalleryItem[] {
-  if (!category) return GALLERY_ITEMS
-  return GALLERY_ITEMS.filter((item) => item.category === category)
 }
 
 // ---------------------------------------------------------------------------
@@ -1254,8 +1187,8 @@ export interface HomeNewsItem {
 
 export const HERO_SLIDES: HeroSlide[] = [
   {
-    image: '/images/hero-ceremony.jpg',
-    alt: 'Community elders and leaders lighting the ceremonial lamp before Maharaja Agrasen portrait',
+    image: ABOUT_VISUAL.image,
+    alt: ABOUT_VISUAL.alt,
     caption: 'Together for a Better Tomorrow',
   },
   {
@@ -1277,6 +1210,45 @@ export const HERO_STATS: HeroStat[] = [
   { id: 'members', value: '0', label: 'Committee Members', icon: 'members' },
   { id: 'wings', value: String(COMMITTEE_WING_COUNT), label: 'Committee Wings', icon: 'wings' },
   { id: 'tax', value: '25%+', label: 'Of India’s Income Tax', icon: 'tax' },
+]
+
+/**
+ * Curated home leadership strip shown when the CRM committee API returns no
+ * members, preserving the community leadership showcase with portraits.
+ */
+export const HOME_LEADERS: HomeLeader[] = [
+  {
+    id: 'main-01',
+    name: 'Subhash Bansal',
+    role: 'President',
+    wingName: 'Executive Committee',
+    image: '/images/home/Subhash_Bansal.png',
+    imageAlt: 'Portrait of Subhash Bansal, President of the Executive Committee',
+  },
+  {
+    id: 'main-02',
+    name: 'Satish Goyal',
+    role: 'Secretary',
+    wingName: 'Executive Committee',
+    image: '/images/home/Satish_Goyal.png',
+    imageAlt: 'Portrait of Satish Goyal, Secretary of the Executive Committee',
+  },
+  {
+    id: 'mahila-01',
+    name: 'Neeru Tayal',
+    role: 'President',
+    wingName: 'Mahila Committee',
+    image: '/images/home/Neeru_Tayal.png',
+    imageAlt: 'Portrait of Neeru Tayal, President of the Mahila Committee',
+  },
+  {
+    id: 'yuva-01',
+    name: 'Rohit Kedia',
+    role: 'President',
+    wingName: 'Yuva Committee',
+    image: '/images/home/Rohit_Kedia.png',
+    imageAlt: 'Portrait of Rohit Kedia, President of the Yuva Committee',
+  },
 ]
 
 export const HERO_COPY = {

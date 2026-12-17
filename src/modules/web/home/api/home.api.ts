@@ -9,6 +9,7 @@ import {
   CORE_SERVICES,
   HERO_SLIDES,
   HERO_STATS,
+  HOME_LEADERS,
   QUICK_ACTIONS,
   ROUTES,
   getWing,
@@ -289,12 +290,13 @@ export function getHomeContentSnapshot(): HomeContent {
     // The committee member count is added from the live committee API.
     heroStats: HERO_STATS.filter((stat) => stat.id !== 'members'),
     quickActions: QUICK_ACTIONS,
-    // Events, gallery, leadership, blogs and news are API-only — empty until
-    // the CRM responds, never replaced with mock/static seed data.
+    // Events, gallery, blogs and news are API-only — empty until the CRM
+    // responds, never replaced with mock/static seed data. The leadership
+    // strip keeps its curated home fallback when the committee API is empty.
     events: [],
     gallery: [],
     services: CORE_SERVICES,
-    leaders: [],
+    leaders: HOME_LEADERS,
     featuredBlogs: [],
     frontBlogs: [],
     news: [],
@@ -413,7 +415,7 @@ export async function getHomeContent(): Promise<HomeContent> {
     ...snapshot,
     events: liveEvents,
     gallery: liveGallery,
-    leaders,
+    leaders: leaders.length > 0 ? leaders : HOME_LEADERS,
     heroStats,
     featuredBlogs,
     frontBlogs,

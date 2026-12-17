@@ -6,6 +6,7 @@ import { ROUTES } from '../constants/index.ts'
  */
 export const PRERENDER_ROUTES = [
   ROUTES.home,
+  ROUTES.about,
   ROUTES.members,
   ROUTES.membersCommittee,
   ROUTES.membersYuva,

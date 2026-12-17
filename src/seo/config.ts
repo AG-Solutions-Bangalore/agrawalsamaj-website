@@ -1,4 +1,6 @@
 import {
+  ABOUT_PAGE,
+  ABOUT_VISUAL,
   AGRASEN_HERITAGE,
   COMMITTEE_WINGS,
   CORE_SERVICES,
@@ -101,7 +103,7 @@ export const ROUTE_SEO: Record<string, RouteSeoConfig> = {
       wingByPath[ROUTES.membersYuva]?.description ??
       `Youth wing leadership and members of ${ORGANIZATION.displayName}.`,
     schemaType: 'CollectionPage',
-    ogImage: '/images/gallery-youth-sports.jpg',
+    ogImage: '/images/hero-gathering.jpg',
     ogImageAlt: `Yuva Committee of ${ORGANIZATION.displayName}`,
   },
   [ROUTES.membersMahila]: {
@@ -110,32 +112,33 @@ export const ROUTE_SEO: Record<string, RouteSeoConfig> = {
       wingByPath[ROUTES.membersMahila]?.description ??
       `Women's wing leadership and members of ${ORGANIZATION.displayName}.`,
     schemaType: 'CollectionPage',
-    ogImage: '/images/gallery-felicitation.jpg',
+    ogImage: '/images/hero-seva.jpg',
     ogImageAlt: `Mahila Committee of ${ORGANIZATION.displayName}`,
   },
   [ROUTES.about]: {
-    title: 'About & Heritage',
-    description: `${AGRASEN_HERITAGE.summary} ${ORGANIZATION.mottoEnglish}`,
+    title: ABOUT_PAGE.title,
+    description: `${AGRASEN_HERITAGE.summary} ${ABOUT_PAGE.description}`,
     schemaType: 'AboutPage',
-    ogImage: '/images/hero-ceremony.jpg',
+    ogImage: ABOUT_VISUAL.image,
+    ogImageAlt: ABOUT_VISUAL.alt,
   },
   [ROUTES.eventsSamaj]: {
     title: 'Samaj Events & Gatherings',
     description: `Upcoming cultural celebrations, Holi Milan, Deepavali Sneha Milan, and seva gatherings organised by ${ORGANIZATION.displayName}.`,
     schemaType: 'CollectionPage',
-    ogImage: '/images/event-holi-milan.jpg',
+    ogImage: '/images/hero-gathering.jpg',
   },
   [ROUTES.eventsMahila]: {
     title: 'Mahila Mandal Events',
     description: `Cultural, devotional, and welfare programmes organised by the Mahila Committee of ${ORGANIZATION.displayName}.`,
     schemaType: 'CollectionPage',
-    ogImage: '/images/gallery-felicitation.jpg',
+    ogImage: '/images/hero-seva.jpg',
   },
   [ROUTES.gallery]: {
     title: 'Photo Gallery',
     description: `Moments from cultural festivals, Agra Seva relief drives, youth sports, and community gatherings across Karnataka.`,
     schemaType: 'CollectionPage',
-    ogImage: '/images/gallery-celebration.jpg',
+    ogImage: '/images/hero-ceremony.jpg',
   },
   [ROUTES.blogs]: {
     title: 'News & Community Blogs',
@@ -163,7 +166,7 @@ export const ROUTE_SEO: Record<string, RouteSeoConfig> = {
     title: 'Donate to Agra Seva',
     description: `Support healthcare relief, education scholarships, annadanam, and community welfare initiatives through Agra Seva.`,
     schemaType: 'WebPage',
-    ogImage: '/images/gallery-charity.jpg',
+    ogImage: '/images/hero-seva.jpg',
   },
   [ROUTES.help]: {
     title: '24/7 Welfare Helpdesk',
