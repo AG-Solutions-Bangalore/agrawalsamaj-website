@@ -68,6 +68,19 @@ export function buildRoutePath(route: AppRoute, params: Record<string, string | 
 }
 
 // ---------------------------------------------------------------------------
+// Images
+// ---------------------------------------------------------------------------
+
+/** Base URL for website images served from the CRM public assets directory. */
+export const IMAGE_BASE_URL =
+  'https://agrawalsamaj.co/crmapi/public/assets/images/web_images/'
+
+/** Resolves an image filename or nested folder path against the remote image base URL. */
+export function imageAsset(path: string): string {
+  return `${IMAGE_BASE_URL}${path.replace(/^\/+/, '')}`
+}
+
+// ---------------------------------------------------------------------------
 // Organization
 // ---------------------------------------------------------------------------
 
@@ -78,8 +91,8 @@ export const ORGANIZATION = {
   logoLine1: 'AGRAWAL SAMAJ',
   logoLine2: 'Karnataka • Regd.',
   logoTagline: 'Seva • Heritage • Unity',
-  logoPath: '/images/logo.webp',
-  footerLogoPath: '/images/footer_logo.webp',
+  logoPath: imageAsset('logo.webp'),
+  footerLogoPath: imageAsset('footer_logo.webp'),
   mottoHindi:
     'जातीय विकास, उन्नयन तथा सांस्कृतिक जागरण और सामाजिक ऐक्य की प्रतिनिधि संस्था',
   mottoEnglish:
@@ -134,7 +147,7 @@ export const HOME_SEO = {
     'Agrawal Samaj (Karnataka) Regd., Bengaluru — a representative institution for community development, upliftment, cultural awakening and social unity.',
   keywords:
     'Agrawal Samaj Karnataka, Agrawal Samaj Bangalore, Agrawal community Karnataka, Maharaja Agrasen, Agra Seva, community development, cultural awakening, social unity, matrimony, scholarships, Bengaluru',
-  ogImage: '/images/hero-gathering.webp',
+  ogImage: imageAsset('hero-gathering.webp'),
   ogImageAlt: 'Members celebrating together at an Agrawal Samaj cultural gathering',
   ogImageWidth: 1152,
   ogImageHeight: 864,
@@ -208,7 +221,7 @@ export const COMMITTEE_WING_COUNT = COMMITTEE_WINGS.length
 export const AGRAWAL_GOTRAS_COUNT = 18
 
 export const ABOUT_VISUAL = {
-  image: '/images/hero-ceremony.webp',
+  image: imageAsset('hero-ceremony.webp'),
   alt: 'Community elders and leaders lighting the ceremonial lamp before the portrait of Maharaja Agrasen',
   caption: 'Lighting the ceremonial lamp before Maharaja Agrasen',
   label: 'Heritage in Every Ritual',
@@ -1251,12 +1264,12 @@ export const HERO_SLIDES: HeroSlide[] = [
     caption: 'Together for a Better Tomorrow',
   },
   {
-    image: '/images/hero-gathering.webp',
+    image: imageAsset('hero-gathering.webp'),
     alt: 'Members celebrating together at an Agrawal Samaj cultural gathering',
     caption: 'Cultural Awakening • Rooted in Heritage',
   },
   {
-    image: '/images/hero-seva.webp',
+    image: imageAsset('hero-seva.webp'),
     alt: 'Volunteers packing relief kits for Agra Seva initiatives',
     caption: 'Community Development • Seva in Action',
   },
@@ -1281,7 +1294,7 @@ export const HOME_LEADERS: HomeLeader[] = [
     name: 'Subhash Bansal',
     role: 'President',
     wingName: 'Executive Committee',
-    image: '/images/home/Subhash_Bansal.webp',
+    image: imageAsset('home/Subhash_Bansal.webp'),
     imageAlt: 'Portrait of Subhash Bansal, President of the Executive Committee',
   },
   {
@@ -1289,7 +1302,7 @@ export const HOME_LEADERS: HomeLeader[] = [
     name: 'Satish Goyal',
     role: 'Secretary',
     wingName: 'Executive Committee',
-    image: '/images/home/Satish_Goyal.webp',
+    image: imageAsset('home/Satish_Goyal.webp'),
     imageAlt: 'Portrait of Satish Goyal, Secretary of the Executive Committee',
   },
   {
@@ -1297,7 +1310,7 @@ export const HOME_LEADERS: HomeLeader[] = [
     name: 'Neeru Tayal',
     role: 'President',
     wingName: 'Mahila Committee',
-    image: '/images/home/Neeru_Tayal.webp',
+    image: imageAsset('home/Neeru_Tayal.webp'),
     imageAlt: 'Portrait of Neeru Tayal, President of the Mahila Committee',
   },
   {
@@ -1305,13 +1318,13 @@ export const HOME_LEADERS: HomeLeader[] = [
     name: 'Rohit Kedia',
     role: 'President',
     wingName: 'Yuva Committee',
-    image: '/images/home/Rohit_Kedia.webp',
+    image: imageAsset('home/Rohit_Kedia.webp'),
     imageAlt: 'Portrait of Rohit Kedia, President of the Yuva Committee',
   },
 ]
 
 export const HERO_COPY = {
-  backgroundImage: '/images/home/hero-bg.webp',
+  backgroundImage: imageAsset('home/hero-bg.webp'),
   eyebrow: 'Community Development • Upliftment • Cultural Awakening • Social Unity',
   titleLine1: 'Empowering Our Community',
   titleLine2: 'Honoring Our Heritage',
@@ -1615,7 +1628,7 @@ export const TRADE_FAIR: TradeFairContent = {
       'https://www.google.com/maps/search/?api=1&query=Princess+Shrine%2C+Palace+Ground%2C+Gate+No.+9%2C+Bengaluru',
   },
   links: {
-    brochure: '/assets/trade-fair/Agrawal-Trade-Fair-2027-Brochure.pdf',
+    brochure: imageAsset('trade-fair/Agrawal-Trade-Fair-2027-Brochure.pdf'),
     galleryDrive: 'https://drive.google.com/drive/folders/1Hdh3EOtwYpFjivGgYHcANn6_XipWlLvI',
     stallBooking: atfWhatsApp(
       'Hello, I am interested in booking a stall at Agrawal Trade Fair 2.0 (23-24 January 2027). Please share the availability and details.',
@@ -1629,19 +1642,19 @@ export const TRADE_FAIR: TradeFairContent = {
     email: 'info@agrawalsamaj.co',
   },
   hero: {
-    image: '/images/trade-fair/hero-banner-bg.webp',
+    image: imageAsset('trade-fair/hero-banner-bg.webp'),
     imageAlt: 'Agrawal Trade Fair 2.0 exhibition banner backdrop with Bengaluru Palace heritage skyline and indoor trade booths',
-    showcaseImage: '/images/trade-fair/hero-expo-hall.webp',
+    showcaseImage: imageAsset('trade-fair/hero-expo-hall.webp'),
     showcaseAlt: 'Bustling indoor B2B and B2C exhibition hall corridor at Agrawal Trade Fair 2.0 in Bengaluru',
-    badgeImage: '/images/trade-fair/edition-seal-2027.webp',
+    badgeImage: imageAsset('trade-fair/edition-seal-2027.webp'),
     badgeAlt: '2nd Edition 2027 official emblem',
     sideImages: [
       {
-        image: '/images/trade-fair/hero-side-1.webp',
+        image: imageAsset('trade-fair/hero-side-1.webp'),
         alt: 'Visitors walking through a bustling indoor exhibition aisle at Agrawal Trade Fair 2025',
       },
       {
-        image: '/images/trade-fair/hero-side-2.webp',
+        image: imageAsset('trade-fair/hero-side-2.webp'),
         alt: 'Exhibitors and buyers interacting at a stall during Agrawal Trade Fair 2025',
       },
     ],
@@ -1679,7 +1692,7 @@ export const TRADE_FAIR: TradeFairContent = {
       ],
     },
   ],
-  pillarsAccentImage: '/images/trade-fair/pillar-sunrise.webp',
+  pillarsAccentImage: imageAsset('trade-fair/pillar-sunrise.webp'),
   pillarsNote:
     "Rooted in Maharaja Agrasen's Ideals — Building a Stronger, Connected Community",
   lookingFor: {
@@ -1772,7 +1785,7 @@ export const TRADE_FAIR: TradeFairContent = {
         size: '6 m × 3 m Onwards',
         description: 'Ideal for leading brands with high visibility.',
         inclusions: 'Custom Food Coupons, Tables, Chairs, Plug Point for Laptop & TV',
-        image: '/images/trade-fair/stall-premium-card.webp',
+        image: imageAsset('trade-fair/stall-premium-card.webp'),
         imageAlt: 'Premium 6 m × 3 m custom-built exhibition pavilion for Agrawal Trade Fair 2.0',
         variants: [
           { size: '6 m × 3 m', price: 150000 },
@@ -1792,7 +1805,7 @@ export const TRADE_FAIR: TradeFairContent = {
         size: '10 ft × 10 ft',
         description: 'Perfect for business networking and lead generation.',
         inclusions: '2 Food Coupons, 3 Tables, 2 Chairs, Plug Point for Laptop & TV',
-        image: '/images/trade-fair/stall-b2b-card.webp',
+        image: imageAsset('trade-fair/stall-b2b-card.webp'),
         imageAlt: 'Modular 10 ft × 10 ft B2B exhibition stall inside the Agrawal Trade Fair 2.0 hall',
         ctaLabel: 'Book B2B Stall',
         whatsappUrl: atfWhatsApp(
@@ -1807,7 +1820,7 @@ export const TRADE_FAIR: TradeFairContent = {
         size: '20 ft × 20 ft',
         description: 'Be part of the curated Food Zone.',
         inclusions: 'Tables, Chairs, Plug Point & Food Counter Setup',
-        image: '/images/trade-fair/stall-food-card.webp',
+        image: imageAsset('trade-fair/stall-food-card.webp'),
         imageAlt: 'Curated 20 ft × 20 ft Food Zone canopy pavilion at Agrawal Trade Fair 2.0',
         ctaLabel: 'Book Food Stall',
         whatsappUrl: atfWhatsApp(
@@ -1991,7 +2004,7 @@ export const TRADE_FAIR: TradeFairContent = {
           {
             id: 'sattva',
             name: 'SATTVA',
-            logo: '/images/trade-fair/sattva-logo.webp',
+            logo: imageAsset('trade-fair/sattva-logo.webp'),
             wordmark: 'sattva',
           },
         ],
@@ -2021,7 +2034,7 @@ export const TRADE_FAIR: TradeFairContent = {
     title: 'Event Impact & Highlights',
     subtitle:
       'A grand success that created valuable business opportunities and lasting partnerships.',
-    backgroundImage: '/images/trade-fair/impact-banner-bg.webp',
+    backgroundImage: imageAsset('trade-fair/impact-banner-bg.webp'),
     stats: [
       {
         id: 'footfalls',
@@ -2048,68 +2061,68 @@ export const TRADE_FAIR: TradeFairContent = {
       'Glimpses from our last Trade Fair – stalls, visitors, business interactions and memorable moments.',
     featured: {
       id: 'featured',
-      image: '/images/trade-fair/gallery-01.webp',
+      image: imageAsset('trade-fair/gallery-01.webp'),
       alt: 'Visitors and exhibitors at the indoor exhibition aisles of Agrawal Trade Fair 2025',
       caption: 'Event Highlights – 2025',
     },
     items: [
       {
         id: 'aisles',
-        image: '/images/trade-fair/gallery-01.webp',
+        image: imageAsset('trade-fair/gallery-01.webp'),
         alt: 'Bustling indoor exhibition aisles at Agrawal Trade Fair 2025',
         caption: 'Bustling indoor exhibition aisles',
       },
       {
         id: 'buyers',
-        image: '/images/trade-fair/gallery-02.webp',
+        image: imageAsset('trade-fair/gallery-02.webp'),
         alt: 'Exhibitors and buyers interacting at Agrawal Trade Fair 2025',
         caption: 'Direct exhibitor & buyer interactions',
       },
       {
         id: 'ribbon',
-        image: '/images/trade-fair/gallery-03.webp',
+        image: imageAsset('trade-fair/gallery-03.webp'),
         alt: 'Inaugural ribbon-cutting ceremony at Agrawal Trade Fair 2025',
         caption: 'Inaugural ribbon-cutting ceremony',
       },
       {
         id: 'pavilions',
-        image: '/images/trade-fair/gallery-04.webp',
+        image: imageAsset('trade-fair/gallery-04.webp'),
         alt: 'Custom-built corporate brand pavilions at Agrawal Trade Fair 2025',
         caption: 'Custom-built corporate pavilions',
       },
       {
         id: 'food',
-        image: '/images/trade-fair/gallery-05.webp',
+        image: imageAsset('trade-fair/gallery-05.webp'),
         alt: 'Outdoor food court and community lawn at Agrawal Trade Fair 2025',
         caption: 'Outdoor food court & community lawn',
       },
       {
         id: 'twilight',
-        image: '/images/trade-fair/gallery-06.webp',
+        image: imageAsset('trade-fair/gallery-06.webp'),
         alt: 'Illuminated twilight panorama of the Agrawal Trade Fair 2025 grounds',
         caption: 'Illuminated twilight expo panorama',
       },
       {
         id: 'lamp',
-        image: '/images/trade-fair/gallery-07.webp',
+        image: imageAsset('trade-fair/gallery-07.webp'),
         alt: 'Dignitaries lighting the ceremonial lamp at the Agrawal Trade Fair 2025 opening',
         caption: 'Opening ceremony — lighting of the lamp',
       },
       {
         id: 'gate',
-        image: '/images/trade-fair/gallery-08.webp',
+        image: imageAsset('trade-fair/gallery-08.webp'),
         alt: 'Royal entrance gate of Palace Ground, Bengaluru, dressed for Agrawal Trade Fair 2025',
         caption: 'Palace Ground royal entrance gate',
       },
       {
         id: 'outdoor',
-        image: '/images/trade-fair/gallery-09.webp',
+        image: imageAsset('trade-fair/gallery-09.webp'),
         alt: 'Vibrant outdoor exhibition stalls plaza at Agrawal Trade Fair 2025',
         caption: 'Vibrant outdoor exhibition stalls plaza',
       },
       {
         id: 'stage',
-        image: '/images/trade-fair/gallery-10.webp',
+        image: imageAsset('trade-fair/gallery-10.webp'),
         alt: 'Organising committee and volunteers at the Agrawal Trade Fair 2025 stage finale',
         caption: 'Organising committee & stage finale',
       },
@@ -2164,7 +2177,7 @@ export const TRADE_FAIR: TradeFairContent = {
     title: 'Event Venue & Timings',
     subtitle:
       'Join us at the prime venue in Bengaluru for two days of business, networking and opportunities.',
-    image: '/images/trade-fair/venue-palace.webp',
+    image: imageAsset('trade-fair/venue-palace.webp'),
     imageAlt: 'Bengaluru Palace at Palace Ground, the landmark near the Agrawal Trade Fair 2.0 venue',
     datesLabel: 'Event Dates',
     datesValue: '23rd & 24th January, 2027',
