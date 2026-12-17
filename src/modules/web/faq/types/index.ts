@@ -6,9 +6,3 @@ export interface FaqItem {
   question: string
   answer: string
 }
-
-export interface FaqGroup {
-  key: string
-  heading?: string
-  items: FaqItem[]
-}
