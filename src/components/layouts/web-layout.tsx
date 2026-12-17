@@ -240,12 +240,23 @@ export function WebLayout() {
     resolvedCompany?.address || resolvedCompany?.mobile || resolvedCompany?.landline || resolvedCompany?.email,
   )
 
+  function measureNavTop() {
+    const header = headerRef.current
+    if (!header) return 0
+    const rect = header.getBoundingClientRect()
+    // The header is sticky: at page top it sits below the contact bar, while
+    // when scrolled it sticks at y=0. Clamp the top so the menu panel can
+    // never be positioned above the viewport (which used to hide the first
+    // nav items and made the list unscrollable).
+    return Math.max(0, rect.top) + rect.height
+  }
+
   function toggleMobileNav() {
     if (mobileOpen) {
       setMobileOpen(false)
       return
     }
-    setNavTop(headerRef.current?.getBoundingClientRect().bottom ?? 0)
+    setNavTop(measureNavTop())
     setMobileOpen(true)
   }
 
@@ -271,15 +282,18 @@ export function WebLayout() {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') setMobileOpen(false)
     }
-    const previousOverflow = document.body.style.overflow
+    const previousOverflow = document.documentElement.style.overflow
     const previousPadding = document.body.style.paddingRight
     const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth
-    document.body.style.overflow = 'hidden'
+    // Lock scrolling on <html> instead of <body>. Setting body overflow to
+    // hidden turns the body into a scroll container and un-sticks the header
+    // on a scrolled page, which made the panel's top offset negative.
+    document.documentElement.style.overflow = 'hidden'
     if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`
     lenis?.stop()
     document.addEventListener('keydown', handleKeyDown)
     return () => {
-      document.body.style.overflow = previousOverflow
+      document.documentElement.style.overflow = previousOverflow
       document.body.style.paddingRight = previousPadding
       lenis?.start()
       document.removeEventListener('keydown', handleKeyDown)
@@ -299,11 +313,17 @@ export function WebLayout() {
   useEffect(() => {
     if (!mobileOpen) return
     function syncNavTop() {
-      setNavTop(headerRef.current?.getBoundingClientRect().bottom ?? 0)
+      setNavTop(measureNavTop())
     }
     syncNavTop()
     window.addEventListener('resize', syncNavTop)
-    return () => window.removeEventListener('resize', syncNavTop)
+    window.addEventListener('scroll', syncNavTop, { passive: true })
+    window.visualViewport?.addEventListener('resize', syncNavTop)
+    return () => {
+      window.removeEventListener('resize', syncNavTop)
+      window.removeEventListener('scroll', syncNavTop)
+      window.visualViewport?.removeEventListener('resize', syncNavTop)
+    }
   }, [mobileOpen])
 
   const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -446,10 +466,11 @@ export function WebLayout() {
       {mobileOpen ? (
         <div
           id="mobile-navigation"
+          data-lenis-prevent
           style={{ top: navTop }}
           className="ask-fade fixed inset-x-0 bottom-0 z-30 flex flex-col border-t border-gold-500/20 bg-cream-50 shadow-card xl:hidden"
         >
-          <div className="flex-1 overflow-y-auto overscroll-contain">
+          <div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain" data-lenis-prevent>
             <nav className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6" aria-label="Mobile navigation">
               {WEB_NAV.map((item) => {
                 if (item.children) {
