@@ -8,8 +8,8 @@ export function AboutStorySection() {
   return (
     <section className="py-12 sm:py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
-          <div className="order-1 min-w-0 lg:order-2">
+        <div className="grid items-stretch gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14">
+          <div className="order-1 flex min-w-0 flex-col justify-center lg:order-2">
             <AboutHeading
               eyebrow={AGRASEN_HERITAGE.eyebrow}
               title={AGRASEN_HERITAGE.title}
@@ -55,13 +55,13 @@ export function AboutStorySection() {
           </div>
 
           <div className="order-2 mx-auto w-full max-w-md lg:order-1 lg:max-w-none">
-            <div className="relative">
+            <div className="relative h-full">
               <div
                 className="pointer-events-none absolute -left-4 -top-4 hidden h-full w-full rounded-[2rem] border border-gold-400/45 sm:block"
                 aria-hidden="true"
               />
-              <figure className="relative overflow-hidden rounded-[2rem] border-[5px] border-gold-400/85 bg-brand-900 shadow-card">
-                <div className="aspect-[4/5] overflow-hidden sm:aspect-[5/5.4]">
+              <figure className="relative h-full overflow-hidden rounded-[2rem] border-[5px] border-gold-400/85 bg-brand-900 shadow-card">
+                <div className="aspect-[4/5] overflow-hidden sm:aspect-[5/5.4] lg:absolute lg:inset-0 lg:aspect-auto">
                   <img
                     src={ABOUT_VISUAL.image}
                     alt={ABOUT_VISUAL.alt}
