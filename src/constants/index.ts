@@ -95,6 +95,10 @@ export const API_CONFIG = {
   // GET responses are cached in-memory for this long (ms) per endpoint so
   // page navigations / StrictMode double-effects don't burn the CRM rate limit.
   cacheTtlMs: 60000,
+  // `getEventGalleryById/{id}` returns `events_images1..12` filenames whose
+  // files are served from this legacy public directory (the API `image_url`
+  // entry points at `crmapi/.../event_images/`, which 404s for these photos).
+  eventGalleryImagesUrl: 'https://www.agrawalsamaj.co/public/app_images/multiple_images/',
 } as const
 
 /** Home page SEO defaults. Mirrored statically in index.html for crawlers. */
@@ -163,103 +167,12 @@ export const COMMITTEE_WINGS: CommitteeWing[] = [
   },
 ]
 
-export const COMMITTEE_MEMBERS: CommitteeMember[] = [
-  // Wing 1: Main Executive Committee (21 Members)
-  { id: 'main-01', wing: 'main', name: 'Subhash Bansal', role: 'President', isOfficeBearer: true, image: '/images/home/Subhash_Bansal.png' },
-  { id: 'main-02', wing: 'main', name: 'Satish Goyal', role: 'Secretary', isOfficeBearer: true, image: '/images/home/Satish_Goyal.png' },
-  { id: 'main-03', wing: 'main', name: 'Sanjay Kumar Jallan', role: 'Vice-President I', isOfficeBearer: true, image: '/images/commitee-member/Sanjay_Kumar_Jallan.jpg' },
-  { id: 'main-04', wing: 'main', name: 'Lalith Gupta', role: 'Vice-President II', isOfficeBearer: true, image: '/images/commitee-member/Lalith_Gupta.jpg' },
-  { id: 'main-05', wing: 'main', name: 'Vikram Agarwal', role: 'Jt. Secretary', isOfficeBearer: true, image: '/images/commitee-member/Vikram_Agarwal.jpg' },
-  { id: 'main-06', wing: 'main', name: 'Ashish Gupta', role: 'Asst. Secretary', isOfficeBearer: true, image: '/images/commitee-member/Ashish_Gupta.jpg' },
-  { id: 'main-07', wing: 'main', name: 'Ankit Kumar Modi', role: 'Treasurer', isOfficeBearer: true, image: '/images/commitee-member/Ankit_Kumar_Modi.jpg' },
-  { id: 'main-08', wing: 'main', name: 'Ratan Lal Singhal', role: 'Immediate Past President (IPP)', isOfficeBearer: true, image: '/images/commitee-member/Ratan_Lal_Singhal.jpg' },
-  { id: 'main-09', wing: 'main', name: 'Ganesh Mittal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Ganesh_Mittal.jpg' },
-  { id: 'main-10', wing: 'main', name: 'Gowri Shankar Gupta', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Gowri_Shankar_Gupta.jpg' },
-  { id: 'main-11', wing: 'main', name: 'Jai Prakash Agarwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Jai_Prakash_Agarwal.jpg' },
-  { id: 'main-12', wing: 'main', name: 'Om Prakash Poddar', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Om_Prakash_Poddar.jpg' },
-  { id: 'main-13', wing: 'main', name: 'Pankaj Goel', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Pankaj_Goel.jpg' },
-  { id: 'main-14', wing: 'main', name: 'Prashant Goyal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Prashant_Goyal.jpg' },
-  { id: 'main-15', wing: 'main', name: 'Sanjay Kumar Agarwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Sanjay_Kumar_Agarwal.jpg' },
-  { id: 'main-16', wing: 'main', name: 'Sanjay Kumar Tayal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Sanjay_Kumar_Tayal.jpg' },
-  { id: 'main-17', wing: 'main', name: 'Sanjeev Agarwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Sanjeev_Agarwal.jpg' },
-  { id: 'main-18', wing: 'main', name: 'Suresh Agarwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Suresh_Agarwal.jpg' },
-  { id: 'main-19', wing: 'main', name: 'Naresh Kumar Gupta', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Naresh_Kumar_Gupta.jpg' },
-  { id: 'main-20', wing: 'main', name: 'Madan Lal Agarwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Madan_Lal_Agarwal.jpg' },
-  { id: 'main-21', wing: 'main', name: 'Manish Agarwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Manish_Agarwal.jpg' },
-
-  // Wing 2: Yuva Committee (21 Members)
-  { id: 'yuva-01', wing: 'yuva', name: 'Rohit Kedia', role: 'President', isOfficeBearer: true, image: '/images/home/Rohit_Kedia.png' },
-  { id: 'yuva-02', wing: 'yuva', name: 'Ankit Goel', role: 'Secretary', isOfficeBearer: true, image: '/images/commitee-member/Ankit_Goel.jpg' },
-  { id: 'yuva-03', wing: 'yuva', name: 'Akash Agarawal', role: 'Treasurer', isOfficeBearer: true, image: '/images/commitee-member/Akash_Agarawal.jpg' },
-  { id: 'yuva-04', wing: 'yuva', name: 'Vinod Garg', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Vinod_Garg.jpg' },
-  { id: 'yuva-05', wing: 'yuva', name: 'Himanshu Chaharia', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Himanshu_Chaharia.jpg' },
-  { id: 'yuva-06', wing: 'yuva', name: 'Kaushal Tulsyan', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Kaushal_Tulsyan.jpg' },
-  { id: 'yuva-07', wing: 'yuva', name: 'Pawan Kumar Kejriwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Pawan_Kumar_Kejriwal.jpg' },
-  { id: 'yuva-08', wing: 'yuva', name: 'Vivek Goel', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Vivek_Goel.jpg' },
-  { id: 'yuva-09', wing: 'yuva', name: 'Roshan Sulthania', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Roshan_Sulthania.jpg' },
-  { id: 'yuva-10', wing: 'yuva', name: 'Ganesh Mittal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Ganesh_Mittal.jpg' },
-  { id: 'yuva-11', wing: 'yuva', name: 'Ravi Shankar Khiroria', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Ravi_Shankar_Khiroria.jpg' },
-  { id: 'yuva-12', wing: 'yuva', name: 'Ashish Fitkariwala', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Ashish_Fitkariwala.jpg' },
-  { id: 'yuva-13', wing: 'yuva', name: 'Gaurav Agarwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Gaurav_Agarwal.jpg' },
-  { id: 'yuva-14', wing: 'yuva', name: 'Hitesh Poddar', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Hitesh_Poddar.jpg' },
-  { id: 'yuva-15', wing: 'yuva', name: 'Vinayak Bajaj', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Vinayak_Bajaj.jpg' },
-  { id: 'yuva-16', wing: 'yuva', name: 'Rohit Agarwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Rohit_Agarwal.jpg' },
-  { id: 'yuva-17', wing: 'yuva', name: 'Yogesh Agarwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Yogesh_Agarwal.jpg' },
-  { id: 'yuva-18', wing: 'yuva', name: 'Pritosh Garg', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Pritosh_Garg.jpg' },
-  { id: 'yuva-19', wing: 'yuva', name: 'Sidartha Nopany', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Sidartha_Nopany.jpg' },
-  { id: 'yuva-20', wing: 'yuva', name: 'Dr. Rahul Bansal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Dr_Rahul_Bansal.jpg' },
-  { id: 'yuva-21', wing: 'yuva', name: 'Ritik Bansal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Ritik_Bansal.jpg' },
-
-  // Wing 3: Mahila Committee (30 Members)
-  { id: 'mahila-01', wing: 'mahila', name: 'Neeru Tayal', role: 'President', isOfficeBearer: true, image: '/images/home/Neeru_Tayal.png' },
-  { id: 'mahila-02', wing: 'mahila', name: 'Sunithi Agarwal', role: 'Secretary', isOfficeBearer: true, image: '/images/commitee-member/Sunithi_Agarwal.png' },
-  { id: 'mahila-03', wing: 'mahila', name: 'Meera Agarwal', role: 'Vice President', isOfficeBearer: true, image: '/images/commitee-member/Meera_Agarwal.jpg' },
-  { id: 'mahila-04', wing: 'mahila', name: 'Pooja Jallan', role: 'Vice President II', isOfficeBearer: true, image: '/images/commitee-member/Pooja_Jallan.jpg' },
-  { id: 'mahila-05', wing: 'mahila', name: 'Rakhi Goyal', role: 'Jt. Secretary', isOfficeBearer: true, image: '/images/commitee-member/Rakhi_Goyal.jpg' },
-  { id: 'mahila-06', wing: 'mahila', name: 'Sunita Gupta', role: 'Asst. Secretary', isOfficeBearer: true, image: '/images/commitee-member/Sunita_Gupta.jpg' },
-  { id: 'mahila-07', wing: 'mahila', name: 'Kavita Tayal', role: 'Treasurer', isOfficeBearer: true, image: '/images/commitee-member/Kavita_Tayal.png' },
-  { id: 'mahila-08', wing: 'mahila', name: 'Jyoti Modi', role: 'Jt. Treasurer', isOfficeBearer: true, image: '/images/commitee-member/Jyoti_Modi.jpg' },
-  { id: 'mahila-09', wing: 'mahila', name: 'Anju Agarwal', role: 'Immediate Past President (IPP)', isOfficeBearer: true, image: '/images/commitee-member/Anju_Agarwal.jpg' },
-  { id: 'mahila-10', wing: 'mahila', name: 'Jyoti Choudhary', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Jyoti_Choudhary.jpg' },
-  { id: 'mahila-11', wing: 'mahila', name: 'Nidhi Mittal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Nidhi_Mittal.jpg' },
-  { id: 'mahila-12', wing: 'mahila', name: 'Nupur Agarwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Nupur_Agarwal.jpg' },
-  { id: 'mahila-13', wing: 'mahila', name: 'Reema Singhal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Reema_Singhal.jpg' },
-  { id: 'mahila-14', wing: 'mahila', name: 'Anju Jindal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Anju_Jindal.jpg' },
-  { id: 'mahila-15', wing: 'mahila', name: 'Sarika Goyal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Sarika_Goyal.jpg' },
-  { id: 'mahila-16', wing: 'mahila', name: 'Akansha Tayal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Akansha_Tayal.jpg' },
-  { id: 'mahila-17', wing: 'mahila', name: 'Arpita Agarwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Arpita_Agarwal.jpg' },
-  { id: 'mahila-18', wing: 'mahila', name: 'Asha Jindal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Asha_Jindal.jpg' },
-  { id: 'mahila-19', wing: 'mahila', name: 'Khushboo Agarwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Khushboo_Agarwal.jpg' },
-  { id: 'mahila-20', wing: 'mahila', name: 'Mamta Agarwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Mamta_Agarwal.jpg' },
-  { id: 'mahila-21', wing: 'mahila', name: 'Meenu Gupta', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Meenu_Gupta.jpg' },
-  { id: 'mahila-22', wing: 'mahila', name: 'Milee Dhanuka', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Milee_Dhanuka.jpg' },
-  { id: 'mahila-23', wing: 'mahila', name: 'Neha Agarwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Neha_Agarwal.jpg' },
-  { id: 'mahila-24', wing: 'mahila', name: 'Niru Mittal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Niru_Mittal.jpg' },
-  { id: 'mahila-25', wing: 'mahila', name: 'Pinky Agarwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Pinky_Agarwal.jpg' },
-  { id: 'mahila-26', wing: 'mahila', name: 'Reenu Goyal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Reenu_Goyal.jpg' },
-  { id: 'mahila-27', wing: 'mahila', name: 'Richa Tainwala', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Richa_Tainwala.jpg' },
-  { id: 'mahila-28', wing: 'mahila', name: 'Saakshi Chanani', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Saakshi_Chanani.jpg' },
-  { id: 'mahila-29', wing: 'mahila', name: 'Shilpa Agarwal', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Shilpa_Agarwal.jpg' },
-  { id: 'mahila-30', wing: 'mahila', name: 'Swati Gupta', role: 'Member', isOfficeBearer: false, image: '/images/commitee-member/Swati_Gupta.jpg' },
-]
-
 export function getWing(wingId: WingId): CommitteeWing {
   const wing = COMMITTEE_WINGS.find((item) => item.id === wingId)
   if (!wing) throw new Error(`Unknown committee wing: ${wingId}`)
   return wing
 }
 
-export function getMembersByWing(wingId: WingId): CommitteeMember[] {
-  return COMMITTEE_MEMBERS.filter((member) => member.wing === wingId)
-}
-
-export function getMemberById(memberId: string): CommitteeMember {
-  const member = COMMITTEE_MEMBERS.find((item) => item.id === memberId)
-  if (!member) throw new Error(`Unknown committee member: ${memberId}`)
-  return member
-}
-
-export const COMMITTEE_MEMBER_COUNT = COMMITTEE_MEMBERS.length
 export const COMMITTEE_WING_COUNT = COMMITTEE_WINGS.length
 
 // ---------------------------------------------------------------------------
@@ -1359,7 +1272,9 @@ export const HERO_SLIDES: HeroSlide[] = [
 
 export const HERO_STATS: HeroStat[] = [
   { id: 'gotras', value: String(AGRAWAL_GOTRAS_COUNT), label: 'Agrawal Gotras', icon: 'gotras' },
-  { id: 'members', value: String(COMMITTEE_MEMBER_COUNT), label: 'Committee Members', icon: 'members' },
+  // Live count comes from `getCommitteByType/{type}`; hidden when the CRM has
+  // no committee members so the hero never advertises stale static numbers.
+  { id: 'members', value: '0', label: 'Committee Members', icon: 'members' },
   { id: 'wings', value: String(COMMITTEE_WING_COUNT), label: 'Committee Wings', icon: 'wings' },
   { id: 'tax', value: '25%+', label: 'Of India’s Income Tax', icon: 'tax' },
 ]
@@ -1374,67 +1289,6 @@ export const HERO_COPY = {
   primaryCta: 'Register as a Member',
   secondaryCta: 'Donate to Agra Seva',
 } as const
-
-function leaderFromMember(memberId: string): HomeLeader {
-  const member = getMemberById(memberId)
-  const wing = getWing(member.wing)
-  return {
-    id: member.id,
-    name: member.name,
-    role: member.role,
-    wingName: wing.shortName,
-    image: member.image,
-    imageAlt: `Portrait of ${member.name}, ${member.role} of the ${wing.shortName}`,
-  }
-}
-
-export const HOME_LEADERS: HomeLeader[] = [
-  leaderFromMember('main-01'),
-  leaderFromMember('main-02'),
-  leaderFromMember('mahila-01'),
-  leaderFromMember('yuva-01'),
-]
-
-/** Gallery items featured in the home page preview strip. */
-export const HOME_GALLERY_IDS = [
-  'deepavali-sneha-milan',
-  'masks-handover',
-  'hello-zindagi',
-  'womens-day',
-] as const
-
-/** Archive events shown beside the highlighted upcoming event on the home page. */
-export const HOME_SECONDARY_EVENT_IDS = ['deepavali-sneha-milan-2019', 'womens-day-2022'] as const
-
-export const HOME_NEWS: HomeNewsItem[] = [
-  {
-    id: 'scholarship-2026',
-    badge: 'Newsletter',
-    tone: 'newsletter',
-    title: 'Scholarship Applications Open for 2026-27',
-    summary: 'Applications are open for merit and need-based Samaj education scholarships across Karnataka.',
-    date: '2026-12-10',
-    to: ROUTES.help,
-  },
-  {
-    id: 'directory-update-2026',
-    badge: 'Newsletter',
-    tone: 'newsletter',
-    title: 'Annual Family Directory Update',
-    summary: 'Update your family member registration and residential details for the upcoming Samaj directory.',
-    date: '2026-12-05',
-    to: ROUTES.membership,
-  },
-  {
-    id: 'blood-donation-drive',
-    badge: 'Critical',
-    tone: 'critical',
-    title: 'Community Blood Donation Drive',
-    summary: 'Join our upcoming Agra Seva blood donation camp and support emergency hospital reserves.',
-    date: '2026-11-28',
-    to: ROUTES.donate,
-  },
-]
 
 // ---------------------------------------------------------------------------
 // Navigation
@@ -1478,7 +1332,7 @@ export const WEB_NAV: NavItem[] = [
       {
         label: 'All Committee Members',
         to: ROUTES.members,
-        description: 'View all 72 members across Executive, Yuva & Mahila wings',
+        description: 'View all committee members across Executive, Yuva & Mahila wings',
       },
       {
         label: 'Committee Members',

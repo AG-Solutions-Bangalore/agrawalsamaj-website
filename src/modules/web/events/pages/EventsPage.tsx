@@ -46,11 +46,23 @@ export function EventsPage({ category }: EventsPageProps) {
               title={`${data.title} (${data.events.length})`}
               icon={<CalendarDays className="size-4" />}
             />
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {data.events.map((event) => (
-                <EventCard key={event.id} event={event} />
-              ))}
-            </div>
+            {data.events.length === 0 ? (
+              <div className="rounded-2xl border border-gold-500/20 bg-white px-6 py-14 text-center shadow-soft">
+                <span className="mx-auto grid size-12 place-items-center rounded-full bg-cream-100 text-brand-700">
+                  <CalendarDays className="size-5" aria-hidden="true" />
+                </span>
+                <p className="mt-4 font-display text-xl font-bold text-brand-900">No events available</p>
+                <p className="mt-1.5 text-sm text-muted">
+                  Upcoming and past events will appear here once added to the CRM.
+                </p>
+              </div>
+            ) : (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {data.events.map((event) => (
+                  <EventCard key={event.id} event={event} />
+                ))}
+              </div>
+            )}
           </section>
         </div>
       </div>

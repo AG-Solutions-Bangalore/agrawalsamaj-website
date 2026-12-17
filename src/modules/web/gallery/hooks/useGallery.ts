@@ -1,13 +1,9 @@
 import type { EventCategory } from '@/constants'
 import { useLoader } from '@/lib/use-loader'
-import { getEventGalleryByIdData, getGalleryData, getGallerySnapshot } from '../api/gallery.api'
+import { getEventGalleryByIdData, getGalleryData } from '../api/gallery.api'
 
 export function useGallery(category?: EventCategory) {
-  return useLoader(
-    () => getGalleryData(category),
-    category ?? 'all',
-    () => getGallerySnapshot(category),
-  )
+  return useLoader(() => getGalleryData(category), category ?? 'all')
 }
 
 export function useEventGallery(eventId: string | number | null) {

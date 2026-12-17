@@ -1,4 +1,3 @@
-import { HOME_NEWS } from '@/constants'
 import { apiGet, resolveApiImageUrl, type ApiItemResponse, type ApiListResponse, type ImageUrlEntry } from '@/lib/http-client'
 import { clone } from '@/lib/local-store'
 import type { BlogPost, BlogsPageData } from '../types'
@@ -89,26 +88,14 @@ function mapApiBlog(record: ApiBlogRecord, imageUrls?: ImageUrlEntry[], forceFea
 }
 
 export function getBlogsSnapshot(): BlogsPageData {
-  const seeded: BlogPost[] = HOME_NEWS.map((item) => ({
-    id: item.id,
-    slug: item.id,
-    title: item.title,
-    summary: item.summary,
-    content: item.summary,
-    category: item.badge,
-    featured: item.tone === 'critical',
-    date: item.date,
-  }))
-  return clone({
-    featured: seeded.filter((post) => post.featured),
-    posts: seeded,
-  })
+  // Blogs are API-only — empty until `getBlogs` / `getFrontBlogs` /
+  // `getFeaturedBlogs` respond, never filled with static mock announcements.
+  return clone({ featured: [], posts: [] })
 }
 
 export async function getBlogsData(): Promise<BlogsPageData> {
-  const snapshot = getBlogsSnapshot()
   if (typeof window === 'undefined') {
-    return snapshot
+    return getBlogsSnapshot()
   }
 
   const [blogsRes, frontRes, featuredRes] = await Promise.allSettled([
@@ -116,6 +103,14 @@ export async function getBlogsData(): Promise<BlogsPageData> {
     apiGet<ApiListResponse<ApiBlogRecord>>(BLOGS_ENDPOINTS.frontBlogs),
     apiGet<ApiListResponse<ApiBlogRecord>>(BLOGS_ENDPOINTS.featuredBlogs),
   ])
+
+  if (
+    blogsRes.status === 'rejected' &&
+    frontRes.status === 'rejected' &&
+    featuredRes.status === 'rejected'
+  ) {
+    throw new Error('Could not load blogs.')
+  }
 
   const featured =
     featuredRes.status === 'fulfilled'
@@ -132,8 +127,6 @@ export async function getBlogsData(): Promise<BlogsPageData> {
       : []),
   ]
 
-  if (allPosts.length === 0) return snapshot
-
   const deduped: BlogPost[] = []
   const seen = new Set<string>()
   for (const post of allPosts) {
@@ -149,16 +142,13 @@ export async function getBlogsData(): Promise<BlogsPageData> {
 }
 
 export async function getBlogBySlugData(slug: string): Promise<BlogPost | null> {
-  const snapshotMatch = getBlogsSnapshot().posts.find((p) => p.slug === slug) ?? null
   if (typeof window === 'undefined') {
-    return snapshotMatch
+    return null
   }
 
-  try {
-    const response = await apiGet<ApiItemResponse<ApiBlogRecord>>(BLOGS_ENDPOINTS.blogBySlug(slug))
-    if (!response.data) return snapshotMatch
-    return mapApiBlog(response.data, response.image_url)
-  } catch {
-    return snapshotMatch
+  const response = await apiGet<ApiItemResponse<ApiBlogRecord>>(BLOGS_ENDPOINTS.blogBySlug(slug))
+  if (!response.data) {
+    throw new Error('Article not found.')
   }
+  return mapApiBlog(response.data, response.image_url)
 }

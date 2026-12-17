@@ -45,6 +45,7 @@ export function CommitteeMembersPage({ wingId }: CommitteeMembersPageProps) {
   const heroDescription = data.activeWing
     ? data.activeWing.description
     : 'Meet the office bearers and members across the Main Executive Committee, Yuva Committee, and Mahila Committee serving Agrawal Samaj Karnataka.'
+  const hasMembers = data.totalCount > 0
 
   return (
     <>
@@ -61,11 +62,25 @@ export function CommitteeMembersPage({ wingId }: CommitteeMembersPageProps) {
 
           {filteredSections.length === 0 ? (
             <div className="rounded-2xl border border-gold-500/20 bg-white px-6 py-14 text-center shadow-soft">
-              <p className="font-display text-xl font-bold text-brand-900">No matching members found</p>
-              <p className="mt-1.5 text-sm text-muted">Try clearing your search or switching committee wings.</p>
-              <Button variant="outline" size="sm" className="mt-4" onClick={() => setQuery('')}>
-                Clear search
-              </Button>
+              {hasMembers ? (
+                <>
+                  <p className="font-display text-xl font-bold text-brand-900">No matching members found</p>
+                  <p className="mt-1.5 text-sm text-muted">Try clearing your search or switching committee wings.</p>
+                  <Button variant="outline" size="sm" className="mt-4" onClick={() => setQuery('')}>
+                    Clear search
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <span className="mx-auto grid size-12 place-items-center rounded-full bg-cream-100 text-brand-700">
+                    <Users className="size-5" aria-hidden="true" />
+                  </span>
+                  <p className="mt-4 font-display text-xl font-bold text-brand-900">No committee members available</p>
+                  <p className="mt-1.5 text-sm text-muted">
+                    Committee members haven’t been added to the CRM yet. Please check back soon.
+                  </p>
+                </>
+              )}
             </div>
           ) : (
             filteredSections.map((section) => {

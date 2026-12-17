@@ -1,4 +1,4 @@
-import { getGalleryItems, type EventCategory, type GalleryItem } from '@/constants'
+import { API_CONFIG, type EventCategory, type GalleryItem } from '@/constants'
 import { apiGet, resolveApiImageUrl, type ApiListResponse, type ImageUrlEntry } from '@/lib/http-client'
 import { clone } from '@/lib/local-store'
 import type { EventGalleryDetail, GalleryPageData, GalleryPhoto } from '../types'
@@ -61,9 +61,14 @@ const EVENT_SUB_IMAGE_KEYS: Array<keyof ApiEventSubRow> = [
   'events_images12',
 ]
 
+// Sub-gallery photos (`events_images1..12`) are hosted on the legacy public
+// image directory rather than the `crmapi` Event image path returned by the API.
+const EVENT_SUB_IMAGE_BASE: ImageUrlEntry[] = [
+  { image_for: 'Event', image_url: API_CONFIG.eventGalleryImagesUrl },
+]
+
 function flattenEventSubPhotos(
   eventSub: ApiEventSubRow[] | undefined,
-  imageUrls: ImageUrlEntry[] | undefined,
   eventName: string,
   eventId: string | number,
 ): GalleryPhoto[] {
@@ -77,7 +82,7 @@ function flattenEventSubPhotos(
     ]
 
     filenames.forEach((filename, position) => {
-      const image = resolveApiImageUrl(imageUrls, 'Event', filename)
+      const image = resolveApiImageUrl(EVENT_SUB_IMAGE_BASE, 'Event', filename)
       if (!image) return
       photos.push({
         id: `${eventId}-${entry.id ?? 'sub'}-${position + 1}`,
@@ -90,16 +95,11 @@ function flattenEventSubPhotos(
   return photos
 }
 
-export function getGallerySnapshot(category?: EventCategory): GalleryPageData {
-  return clone({
-    items: getGalleryItems(category),
-  })
-}
-
 export async function getGalleryData(category?: EventCategory): Promise<GalleryPageData> {
-  const snapshot = getGallerySnapshot(category)
+  // Gallery photos are API-only; prerender/SSR shows an empty collection and
+  // the browser fills it from `getEventByType` + `getEventGalleryById`.
   if (typeof window === 'undefined') {
-    return snapshot
+    return { items: [] }
   }
 
   const targetCategories: EventCategory[] = category ? [category] : ['samaj', 'mahila']
@@ -151,10 +151,14 @@ export async function getGalleryData(category?: EventCategory): Promise<GalleryP
     }),
   )
 
-  const liveItems = settled.flatMap((res) => (res.status === 'fulfilled' ? res.value : []))
-  if (liveItems.length === 0) return snapshot
+  const fulfilled = settled.filter(
+    (result): result is PromiseFulfilledResult<GalleryItem[]> => result.status === 'fulfilled',
+  )
+  if (fulfilled.length === 0) {
+    throw new Error('Could not load photo gallery.')
+  }
 
-  // API data exists -> show API gallery photos only (no mock/static images).
+  const liveItems = fulfilled.flatMap((result) => result.value)
   const seenImages = new Set<string>()
   const deduped = liveItems
     .slice()
@@ -164,6 +168,7 @@ export async function getGalleryData(category?: EventCategory): Promise<GalleryP
       seenImages.add(item.image)
       return true
     })
+
   return clone({ items: deduped })
 }
 
@@ -172,7 +177,7 @@ export async function getEventGalleryByIdData(
 ): Promise<EventGalleryDetail> {
   const response = await apiGet<ApiEventSubResponse>(GALLERY_ENDPOINTS.eventGalleryById(id))
   const eventName = response.data?.event_name?.trim() || 'Event Gallery'
-  const photos = flattenEventSubPhotos(response.eventSub, response.image_url, eventName, id)
+  const photos = flattenEventSubPhotos(response.eventSub, eventName, id)
 
   return { eventName, photos }
 }

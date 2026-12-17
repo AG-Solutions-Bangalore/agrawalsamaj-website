@@ -7,23 +7,20 @@ import {
 import { clone } from '@/lib/local-store'
 import {
   CORE_SERVICES,
-  EVENTS,
-  GALLERY_ITEMS,
   HERO_SLIDES,
   HERO_STATS,
-  HOME_GALLERY_IDS,
-  HOME_LEADERS,
-  HOME_SECONDARY_EVENT_IDS,
   QUICK_ACTIONS,
   ROUTES,
-  getHighlightedEvent,
-  type CommunityEvent,
+  getWing,
+  type HomeLeader,
   type HomeNewsItem,
+  type WingId,
 } from '@/constants'
 import type { GalleryPreview, HomeBlogItem, HomeContent, HomeEventSummary } from '../types'
 
 const HOME_ENDPOINTS = {
   eventByType: (type: string) => `getEventByType/${encodeURIComponent(type)}`,
+  committeeByType: (type: string) => `getCommitteByType/${encodeURIComponent(type)}`,
   blogs: 'getBlogs',
   frontBlogs: 'getFrontBlogs',
   featuredBlogs: 'getFeaturedBlogs',
@@ -67,6 +64,43 @@ interface ApiHomeBlog {
   published_at?: string | null
 }
 
+interface ApiHomeCommitteeMember {
+  id?: number
+  name?: string
+  member_name?: string
+  committee_member_name?: string
+  committe_member_name?: string
+  committe_name?: string
+  designation?: string
+  committee_designation?: string
+  committe_designation?: string
+  member_designation?: string
+  role?: string
+  image?: string | null
+  committee_image?: string | null
+  committe_image?: string | null
+  member_image?: string | null
+}
+
+interface ApiHomeCommitteeResponse {
+  committes1?: ApiHomeCommitteeMember[]
+  committes2?: ApiHomeCommitteeMember[]
+  committes3?: ApiHomeCommitteeMember[]
+  committes4?: ApiHomeCommitteeMember[]
+  committes5?: ApiHomeCommitteeMember[]
+  committes6?: ApiHomeCommitteeMember[]
+  committes7?: ApiHomeCommitteeMember[]
+  image_url?: ImageUrlEntry[]
+}
+
+interface MappedCommitteeMember {
+  id: string
+  name: string
+  role: string
+  wing: WingId
+  image?: string
+}
+
 function homeBlogShortText(blog: ApiHomeBlog): string {
   return (
     blog.short_description ??
@@ -102,18 +136,96 @@ function homeBlogDate(blog: ApiHomeBlog): string {
     .trim()
 }
 
-function toEventSummary(event: CommunityEvent, featured = false): HomeEventSummary {
-  return {
-    id: event.id,
-    title: event.title,
-    category: event.highlight ? 'Upcoming' : event.category === 'mahila' ? 'Mahila Mandal' : 'Samaj Events',
-    date: event.date,
-    time: event.time,
-    venue: event.venue,
-    image: event.image,
-    to: event.category === 'mahila' ? ROUTES.eventsMahila : ROUTES.eventsSamaj,
-    featured,
+function mapApiCommitteeMembers(
+  wingId: WingId,
+  response: ApiHomeCommitteeResponse,
+): MappedCommitteeMember[] {
+  const buckets: Array<ApiHomeCommitteeMember[] | undefined> = [
+    response.committes1,
+    response.committes2,
+    response.committes3,
+    response.committes4,
+    response.committes5,
+    response.committes6,
+    response.committes7,
+  ]
+
+  return buckets
+    .flatMap((group) => group ?? [])
+    .map((item, index): MappedCommitteeMember | null => {
+      const name = (
+        item.name ??
+        item.member_name ??
+        item.committee_member_name ??
+        item.committe_member_name ??
+        item.committe_name ??
+        ''
+      ).trim()
+      if (!name) return null
+      const role =
+        (
+          item.designation ??
+          item.committee_designation ??
+          item.committe_designation ??
+          item.member_designation ??
+          item.role ??
+          'Member'
+        ).trim() || 'Member'
+      const image = resolveApiImageUrl(
+        response.image_url,
+        'Committee',
+        item.image ?? item.committee_image ?? item.committe_image ?? item.member_image,
+      )
+      return {
+        id: `${wingId}-crm-${item.id ?? index + 1}`,
+        wing: wingId,
+        name,
+        role,
+        image,
+      }
+    })
+    .filter((member): member is MappedCommitteeMember => Boolean(member))
+}
+
+const HOME_LEADER_ROLES: Record<WingId, string[]> = {
+  main: ['president', 'secretary'],
+  mahila: ['president'],
+  yuva: ['president'],
+}
+
+function pickWingLeaders(wingId: WingId, members: MappedCommitteeMember[]): HomeLeader[] {
+  const selected: MappedCommitteeMember[] = []
+  for (const keyword of HOME_LEADER_ROLES[wingId]) {
+    const exact = members.find(
+      (member) =>
+        member.role.trim().toLowerCase() === keyword && !selected.some((item) => item.id === member.id),
+    )
+    const partial =
+      exact ??
+      members.find(
+        (member) =>
+          member.role.toLowerCase().includes(keyword) &&
+          !selected.some((item) => item.id === member.id),
+      )
+    if (partial) selected.push(partial)
   }
+
+  // If the CRM hasn't assigned those designations yet, prefer the first
+  // office bearer so the leadership strip still reflects live committee data.
+  if (selected.length === 0) {
+    const officeBearer = members.find((member) => member.role.trim().toLowerCase() !== 'member')
+    if (officeBearer) selected.push(officeBearer)
+  }
+
+  const wing = getWing(wingId)
+  return selected.map((member) => ({
+    id: member.id,
+    name: member.name,
+    role: member.role,
+    wingName: wing.shortName,
+    image: member.image,
+    imageAlt: `Portrait of ${member.name}, ${member.role} of the ${wing.shortName}`,
+  }))
 }
 
 function mapApiEventToSummary(
@@ -172,32 +284,19 @@ function mapApiBlogToNews(blog: ApiHomeBlog, isFeatured = false): HomeNewsItem {
 }
 
 export function getHomeContentSnapshot(): HomeContent {
-  const featuredEvent = getHighlightedEvent()
-  const secondaryEvents = HOME_SECONDARY_EVENT_IDS.map((id) => EVENTS.find((event) => event.id === id)).filter(
-    (event): event is CommunityEvent => Boolean(event),
-  )
-
-  const gallery = HOME_GALLERY_IDS.map((id) => GALLERY_ITEMS.find((item) => item.id === id))
-    .filter((item): item is (typeof GALLERY_ITEMS)[number] => Boolean(item))
-    .map((item) => ({
-      id: item.id,
-      title: item.title,
-      image: item.image,
-      to: ROUTES.gallery,
-    }))
-
   return clone({
     heroSlides: HERO_SLIDES,
-    heroStats: HERO_STATS,
+    // The committee member count is added from the live committee API.
+    heroStats: HERO_STATS.filter((stat) => stat.id !== 'members'),
     quickActions: QUICK_ACTIONS,
-    events: [toEventSummary(featuredEvent, true), ...secondaryEvents.map((event) => toEventSummary(event))],
-    gallery,
+    // Events, gallery, leadership, blogs and news are API-only — empty until
+    // the CRM responds, never replaced with mock/static seed data.
+    events: [],
+    gallery: [],
     services: CORE_SERVICES,
-    leaders: HOME_LEADERS,
+    leaders: [],
     featuredBlogs: [],
     frontBlogs: [],
-    // News is API-only (blogs endpoints): empty until blogs are published
-    // in the CRM — no mock/static news on the home page.
     news: [],
   })
 }
@@ -208,14 +307,25 @@ export async function getHomeContent(): Promise<HomeContent> {
     return snapshot
   }
 
-  const [samajRes, mahilaRes, frontBlogsRes, featuredBlogsRes, blogsRes] =
-    await Promise.allSettled([
-      apiGet<ApiListResponse<ApiHomeEvent>>(HOME_ENDPOINTS.eventByType('samaj')),
-      apiGet<ApiListResponse<ApiHomeEvent>>(HOME_ENDPOINTS.eventByType('mahila')),
-      apiGet<ApiListResponse<ApiHomeBlog>>(HOME_ENDPOINTS.frontBlogs),
-      apiGet<ApiListResponse<ApiHomeBlog>>(HOME_ENDPOINTS.featuredBlogs),
-      apiGet<ApiListResponse<ApiHomeBlog>>(HOME_ENDPOINTS.blogs),
-    ])
+  const [
+    samajRes,
+    mahilaRes,
+    frontBlogsRes,
+    featuredBlogsRes,
+    blogsRes,
+    mainCommitteeRes,
+    yuvaCommitteeRes,
+    mahilaCommitteeRes,
+  ] = await Promise.allSettled([
+    apiGet<ApiListResponse<ApiHomeEvent>>(HOME_ENDPOINTS.eventByType('samaj')),
+    apiGet<ApiListResponse<ApiHomeEvent>>(HOME_ENDPOINTS.eventByType('mahila')),
+    apiGet<ApiListResponse<ApiHomeBlog>>(HOME_ENDPOINTS.frontBlogs),
+    apiGet<ApiListResponse<ApiHomeBlog>>(HOME_ENDPOINTS.featuredBlogs),
+    apiGet<ApiListResponse<ApiHomeBlog>>(HOME_ENDPOINTS.blogs),
+    apiGet<ApiHomeCommitteeResponse>(HOME_ENDPOINTS.committeeByType('main')),
+    apiGet<ApiHomeCommitteeResponse>(HOME_ENDPOINTS.committeeByType('yuva')),
+    apiGet<ApiHomeCommitteeResponse>(HOME_ENDPOINTS.committeeByType('mahila')),
+  ])
 
   // API events exist -> home shows API data (latest first), not mock events.
   const liveEventItems: Array<{ item: ApiHomeEvent; imageUrls: ImageUrlEntry[] | undefined }> = []
@@ -245,6 +355,28 @@ export async function getHomeContent(): Promise<HomeContent> {
     })
     if (liveGallery.length >= 4) break
   }
+
+  const committeeResults: Array<{
+    wingId: WingId
+    result: PromiseSettledResult<ApiHomeCommitteeResponse>
+  }> = [
+    { wingId: 'main', result: mainCommitteeRes },
+    { wingId: 'mahila', result: mahilaCommitteeRes },
+    { wingId: 'yuva', result: yuvaCommitteeRes },
+  ]
+  let committeeCount = 0
+  let committeeLoaded = false
+  const leaders: HomeLeader[] = []
+  for (const { wingId, result } of committeeResults) {
+    if (result.status !== 'fulfilled') continue
+    committeeLoaded = true
+    const members = mapApiCommitteeMembers(wingId, result.value)
+    committeeCount += members.length
+    leaders.push(...pickWingLeaders(wingId, members))
+  }
+  const heroStats = HERO_STATS.map((stat) =>
+    stat.id === 'members' ? { ...stat, value: String(committeeCount) } : stat,
+  ).filter((stat) => stat.id !== 'members' || (committeeLoaded && committeeCount > 0))
 
   const featuredData = featuredBlogsRes.status === 'fulfilled' ? featuredBlogsRes.value : null
   const frontData = frontBlogsRes.status === 'fulfilled' ? frontBlogsRes.value : null
@@ -279,8 +411,10 @@ export async function getHomeContent(): Promise<HomeContent> {
 
   return clone({
     ...snapshot,
-    ...(liveEvents.length > 0 ? { events: liveEvents } : {}),
-    ...(liveGallery.length > 0 ? { gallery: liveGallery } : {}),
+    events: liveEvents,
+    gallery: liveGallery,
+    leaders,
+    heroStats,
     featuredBlogs,
     frontBlogs,
     news: uniqueLiveNews,

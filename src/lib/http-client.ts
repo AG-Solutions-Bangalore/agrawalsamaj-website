@@ -43,6 +43,8 @@ function buildUrl(endpoint: string): string {
   return `${getApiBaseUrl()}/${endpoint.replace(/^\/+/, '')}`
 }
 
+const NON_IMAGE_FILE_PATTERN = /\.(zip|rar|7z|tar|gz|pdf|docx?|xlsx?|pptx?|mp4|mov|avi|mkv)$/i
+
 export function resolveApiImageUrl(
   imageUrls: ImageUrlEntry[] | undefined,
   imageFor: string,
@@ -50,6 +52,9 @@ export function resolveApiImageUrl(
 ): string | undefined {
   const trimmed = filename?.trim()
   if (!trimmed) return undefined
+  // The CRM occasionally stores archival files (for example a `.zip`) in
+  // image columns; never render those as broken `<img>` sources.
+  if (NON_IMAGE_FILE_PATTERN.test(trimmed.split(/[?#]/)[0])) return undefined
   if (/^https?:\/\//i.test(trimmed)) return encodeURI(trimmed)
 
   const entry = imageUrls?.find(

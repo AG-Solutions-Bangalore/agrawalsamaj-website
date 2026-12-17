@@ -1,10 +1,9 @@
 import {
-  COMMITTEE_MEMBERS,
   COMMITTEE_WINGS,
   CORE_SERVICES,
   HOME_SEO,
   ORGANIZATION,
-  type WingId,
+  ROUTES,
 } from '@/constants'
 import { PRERENDER_ROUTES, ROUTE_SEO, toCanonicalUrl } from '../../config'
 import type {
@@ -83,46 +82,27 @@ export function createSiteWebMcpTools(
     },
     {
       name: 'list_committee_wings',
-      title: 'List Committee Wings & Members',
+      title: 'List Committee Wings & Directory',
       description:
-        'List the committee wings (Main Executive, Yuva, Mahila) and optionally filter committee members by wing.',
+        'List the committee wings (Main Executive, Yuva, Mahila) and the live committee members directory page. Member records are served from the CRM directory.',
       inputSchema: {
         type: 'object',
-        properties: {
-          wing: {
-            type: 'string',
-            description: 'Optional wing identifier ("main", "yuva", or "mahila").',
-            enum: ['main', 'yuva', 'mahila'],
-          },
-        },
+        properties: {},
         additionalProperties: false,
       },
       annotations: {
         readOnlyHint: true,
         idempotentHint: true,
       },
-      execute: (input) => {
-        const wingFilter = typeof input.wing === 'string' ? (input.wing as WingId) : undefined
-        const members = wingFilter
-          ? COMMITTEE_MEMBERS.filter((m) => m.wing === wingFilter)
-          : COMMITTEE_MEMBERS
-
-        return {
-          wings: COMMITTEE_WINGS.map((w) => ({
-            id: w.id,
-            name: w.name,
-            path: w.path,
-            description: w.description,
-          })),
-          memberCount: members.length,
-          members: members.map((m) => ({
-            name: m.name,
-            role: m.role,
-            wing: m.wing,
-            isOfficeBearer: m.isOfficeBearer,
-          })),
-        }
-      },
+      execute: () => ({
+        wings: COMMITTEE_WINGS.map((w) => ({
+          id: w.id,
+          name: w.name,
+          path: w.path,
+          description: w.description,
+        })),
+        membersDirectory: ROUTES.members,
+      }),
     },
     {
       name: 'list_core_services',

@@ -1,11 +1,4 @@
-import {
-  COMMITTEE_MEMBERS,
-  COMMITTEE_WINGS,
-  getMembersByWing,
-  getWing,
-  type CommitteeMember,
-  type WingId,
-} from '@/constants'
+import { COMMITTEE_WINGS, getWing, type CommitteeMember, type WingId } from '@/constants'
 import { apiGet, resolveApiImageUrl, type ImageUrlEntry } from '@/lib/http-client'
 import { clone } from '@/lib/local-store'
 import type { CommitteeMembersData, WingSection } from '../types'
@@ -51,13 +44,12 @@ const WING_API_TYPE: Record<WingId, string> = {
   mahila: 'mahila',
 }
 
-function buildWingSection(wingId: WingId, overrideMembers?: CommitteeMember[]): WingSection {
+function buildWingSection(wingId: WingId, members: CommitteeMember[]): WingSection {
   const wing = getWing(wingId)
-  const list = overrideMembers && overrideMembers.length > 0 ? overrideMembers : getMembersByWing(wingId)
   return {
     wing,
-    officeBearers: list.filter((member) => member.isOfficeBearer),
-    members: list.filter((member) => !member.isOfficeBearer),
+    officeBearers: members.filter((member) => member.isOfficeBearer),
+    members: members.filter((member) => !member.isOfficeBearer),
   }
 }
 
@@ -113,22 +105,24 @@ function mapApiCommitteeResponse(
     .filter((member): member is CommitteeMember => Boolean(member))
 }
 
+/**
+ * Empty structure used for SSR/prerendering. Committee members are rendered
+ * only from live `getCommitteByType/{type}` responses — never from static
+ * mock data.
+ */
 export function getCommitteeMembersSnapshot(wingId?: WingId): CommitteeMembersData {
   const targetWings = wingId ? [getWing(wingId)] : COMMITTEE_WINGS
-  const sections = targetWings.map((wing) => buildWingSection(wing.id))
-
   return clone({
     wings: COMMITTEE_WINGS,
     activeWing: wingId ? getWing(wingId) : null,
-    sections,
-    totalCount: COMMITTEE_MEMBERS.length,
+    sections: targetWings.map((wing) => buildWingSection(wing.id, [])),
+    totalCount: 0,
   })
 }
 
 export async function getCommitteeMembersData(wingId?: WingId): Promise<CommitteeMembersData> {
-  const snapshot = getCommitteeMembersSnapshot(wingId)
   if (typeof window === 'undefined') {
-    return snapshot
+    return getCommitteeMembersSnapshot(wingId)
   }
 
   const targetWings = wingId ? [getWing(wingId)] : COMMITTEE_WINGS
@@ -141,24 +135,27 @@ export async function getCommitteeMembersData(wingId?: WingId): Promise<Committe
     }),
   )
 
-  const overrides = new Map<WingId, CommitteeMember[]>()
-  for (const result of settled) {
-    if (result.status === 'fulfilled' && result.value.members.length > 0) {
-      overrides.set(result.value.wingId, result.value.members)
-    }
-  }
-
-  if (overrides.size === 0) {
-    return snapshot
-  }
-
-  const sections = targetWings.map((wing) =>
-    buildWingSection(wing.id, overrides.get(wing.id)),
+  const fulfilled = settled.filter(
+    (result): result is PromiseFulfilledResult<{ wingId: WingId; members: CommitteeMember[] }> =>
+      result.status === 'fulfilled',
   )
-  const totalCount =
-    wingId === undefined
-      ? sections.reduce((sum, s) => sum + s.officeBearers.length + s.members.length, 0)
-      : snapshot.totalCount
+  // Only surface an error when every wing request failed; a successful empty
+  // response means the CRM has no committee members yet and must show an
+  // honest empty state instead of static seed data.
+  if (fulfilled.length === 0) {
+    throw new Error('Could not load committee members.')
+  }
+
+  const membersByWing = new Map<WingId, CommitteeMember[]>(
+    fulfilled.map((result) => [result.value.wingId, result.value.members]),
+  )
+  const sections = targetWings.map((wing) =>
+    buildWingSection(wing.id, membersByWing.get(wing.id) ?? []),
+  )
+  const totalCount = sections.reduce(
+    (sum, section) => sum + section.officeBearers.length + section.members.length,
+    0,
+  )
 
   return clone({
     wings: COMMITTEE_WINGS,

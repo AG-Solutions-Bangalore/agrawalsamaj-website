@@ -1,5 +1,4 @@
 import {
-  COMMITTEE_MEMBER_COUNT,
   COMMITTEE_WINGS,
   CORE_SERVICES,
   HOME_SEO,
@@ -21,7 +20,7 @@ const DEFAULT_PUBLIC_PAGES: Record<string, { title: string; description: string 
   },
   [ROUTES.members]: {
     title: 'All Committee Members',
-    description: `Directory of all ${COMMITTEE_MEMBER_COUNT} committee members across Main Executive, Yuva, and Mahila wings.`,
+    description: `Directory of committee members across Main Executive, Yuva, and Mahila wings.`,
   },
   [ROUTES.membersCommittee]: {
     title: COMMITTEE_WINGS[0]?.name ?? 'Main Executive Committee',
@@ -95,7 +94,7 @@ export function generateLlmsTxt(
     `- Registered Name: ${ORGANIZATION.name}`,
     `- Motto: ${ORGANIZATION.logoTagline}`,
     `- Location: ${ORGANIZATION.addressLocality}, ${ORGANIZATION.addressRegion}, ${ORGANIZATION.addressCountry}`,
-    `- Committee Wings: ${COMMITTEE_WINGS.length} (${COMMITTEE_MEMBER_COUNT} committee members)`,
+    `- Committee Wings: ${COMMITTEE_WINGS.length}`,
     `- Website: ${siteUrl}/`,
     '',
     '## Public Pages',
@@ -154,7 +153,7 @@ export function generateAiCatalogJson(): string {
         displayName: 'Committee Members Directory',
         type: 'text/html',
         url: toCanonicalUrl(siteUrl, ROUTES.members),
-        description: `Directory of all ${COMMITTEE_MEMBER_COUNT} committee members across Main Executive, Yuva, and Mahila committees.`,
+        description: `Directory of committee members across Main Executive, Yuva, and Mahila committees.`,
         representativeQueries: [
           `List executive committee members of ${ORGANIZATION.displayName}`,
           `Who is the president of ${ORGANIZATION.displayName}?`,

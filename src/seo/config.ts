@@ -1,6 +1,5 @@
 import {
   AGRASEN_HERITAGE,
-  COMMITTEE_MEMBER_COUNT,
   COMMITTEE_WINGS,
   CORE_SERVICES,
   HOME_SEO,
@@ -82,7 +81,7 @@ export const ROUTE_SEO: Record<string, RouteSeoConfig> = {
   },
   [ROUTES.members]: {
     title: 'Committee Members',
-    description: `Directory of all ${COMMITTEE_MEMBER_COUNT} committee members across the Main Executive Committee, Yuva Committee, and Mahila Committee of ${ORGANIZATION.displayName}.`,
+    description: `Directory of committee members across the Main Executive Committee, Yuva Committee, and Mahila Committee of ${ORGANIZATION.displayName}.`,
     schemaType: 'CollectionPage',
     ogImage: '/images/hero-ceremony.jpg',
     ogImageAlt: `Leadership and committee members of ${ORGANIZATION.displayName}`,

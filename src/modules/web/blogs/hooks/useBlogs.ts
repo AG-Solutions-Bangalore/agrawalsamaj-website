@@ -1,14 +1,10 @@
 import { useLoader } from '@/lib/use-loader'
-import { getBlogBySlugData, getBlogsData, getBlogsSnapshot } from '../api/blogs.api'
+import { getBlogBySlugData, getBlogsData } from '../api/blogs.api'
 
 export function useBlogs() {
-  return useLoader(getBlogsData, 'blogs', getBlogsSnapshot)
+  return useLoader(getBlogsData, 'blogs')
 }
 
 export function useBlogDetail(slug: string) {
-  return useLoader(
-    () => getBlogBySlugData(slug),
-    slug,
-    () => getBlogsSnapshot().posts.find((item) => item.slug === slug) ?? null,
-  )
+  return useLoader(() => getBlogBySlugData(slug), slug)
 }
