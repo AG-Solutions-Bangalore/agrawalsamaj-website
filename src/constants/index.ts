@@ -17,6 +17,7 @@ export const ROUTES = {
   gallery: '/gallery',
   blogs: '/blogs',
   blogDetail: '/blogs/:slug',
+  members: '/members',
   membersCommittee: '/members/committee',
   membersYuva: '/members/yuva',
   membersMahila: '/members/mahila',
@@ -28,14 +29,20 @@ export const ROUTES = {
   matrimony: '/matrimony',
   help: '/help',
   crm: '/crm',
-  crmMembers: '/crm/members',
-  crmCommittees: '/crm/committees',
-  crmEvents: '/crm/events',
-  crmGallery: '/crm/gallery',
-  crmDonations: '/crm/donations',
-  crmMessages: '/crm/messages',
-  crmMatrimony: '/crm/matrimony',
-  crmHelpdesk: '/crm/helpdesk',
+  crmLifeTimeMembers: '/crm/life-time-members',
+  crmPatronMembers: '/crm/patron-members',
+  crmNewRegistrations: '/crm/new-registrations',
+  crmPendingMid: '/crm/pending-mid',
+  crmMemberView: '/crm/members/:id',
+  crmMemberEdit: '/crm/members/:id/edit',
+  crmAssignMid: '/crm/members/:id/assign-mid',
+  crmFamilyMembers: '/crm/family-members',
+  crmFamilyMemberNew: '/crm/family-members/new',
+  crmFamilyMemberEdit: '/crm/family-members/:id/edit',
+  crmProfile: '/crm/profile',
+  crmReports: '/crm/reports',
+  crmMahilaEvents: '/crm/events/mahila',
+  crmSamajEvents: '/crm/events/samaj',
 } as const
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES]
@@ -43,6 +50,19 @@ export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES]
 /** Converts an absolute ROUTES value into a child route segment for React Router. */
 export function toChildPath(route: AppRoute): string {
   return route === ROUTES.home ? '' : route.replace(/^\//, '')
+}
+
+/** Converts a CRM ROUTES value into a child segment under the `/crm` parent route. */
+export function toCrmChildPath(route: AppRoute): string {
+  return route.replace(`${ROUTES.crm}/`, '')
+}
+
+/** Replaces a `:param` segment in a ROUTES template with an encoded value. */
+export function buildRoutePath(route: AppRoute, params: Record<string, string | number>): string {
+  return Object.entries(params).reduce(
+    (path, [key, value]) => path.replace(`:${key}`, encodeURIComponent(String(value))),
+    route as string,
+  )
 }
 
 // ---------------------------------------------------------------------------
@@ -98,6 +118,11 @@ export const API_CONFIG = {
   // files are served from this legacy public directory (the API `image_url`
   // entry points at `crmapi/.../event_images/`, which 404s for these photos).
   eventGalleryImagesUrl: 'https://www.agrawalsamaj.co/public/app_images/multiple_images/',
+  // Member photo / ID-proof document directories used by the CRM member screens.
+  memberImagesUrl: 'https://agrawalsamaj.co/public/app_images/members/',
+  documentImagesUrl: 'https://agrawalsamaj.co/public/app_images/documents/',
+  // Event thumbnails returned by the CRM `fetch-web-events` endpoints.
+  crmEventImagesUrl: 'https://agrawalsamaj.co/crmapi/public/app_images/event/',
 } as const
 
 /** Home page SEO defaults. Mirrored statically in index.html for crawlers. */
@@ -644,6 +669,39 @@ export function getMembershipTier(tierId: MembershipTierId): MembershipTier {
   if (!tier) throw new Error(`Unknown membership tier: ${tierId}`)
   return tier
 }
+
+/**
+ * Option lists mirroring the reference CRM register form (`Register.jsx`).
+ * Values are the exact strings the CRM API expects.
+ */
+export const GENDER_OPTIONS = ['Male', 'Female'] as const
+export const BLOOD_GROUP_OPTIONS = [
+  'A +',
+  'A -',
+  'B +',
+  'B -',
+  'O +',
+  'O -',
+  'AB +',
+  'AB -',
+] as const
+export const ID_PROOF_OPTIONS = ['Aadhar Card', 'PassPort', 'Pan Card'] as const
+export const YES_NO_OPTIONS = ['Yes', 'No'] as const
+export const MAIL_ADDRESS_OPTIONS = ['Residence', 'Office'] as const
+export const MARITAL_OPTIONS = ['Yes', 'No'] as const
+export const OTHER_ORG_OPTIONS = ['Yes', 'No'] as const
+
+/** Fee options for the `priceaga` field, derived from MEMBERSHIP_TIERS. */
+export const MEMBERSHIP_FEE_OPTIONS = MEMBERSHIP_TIERS.map((tier) => ({
+  value: String(tier.total),
+  tierId: tier.id,
+  label: tier.name,
+  breakdown: `Entry Fee: ${tier.entryFee} | Membership: ${tier.membershipFee.toLocaleString('en-IN')}`,
+  amount: tier.total,
+}))
+
+/** Default membership fee value submitted by the register form. */
+export const DEFAULT_MEMBERSHIP_FEE = String(getMembershipTier('life').total)
 
 // ---------------------------------------------------------------------------
 // Donate
@@ -1369,14 +1427,15 @@ export const SOCIAL_LINKS: SocialLink[] = [
 
 export type CrmNavIconKey =
   | 'dashboard'
-  | 'members'
-  | 'committees'
-  | 'events'
-  | 'gallery'
-  | 'donations'
-  | 'messages'
-  | 'matrimony'
-  | 'helpdesk'
+  | 'lifetime'
+  | 'patron'
+  | 'newRegistrations'
+  | 'pendingMid'
+  | 'family'
+  | 'profile'
+  | 'reports'
+  | 'mahila'
+  | 'samaj'
 
 export interface CrmNavItem {
   label: string
@@ -1396,27 +1455,27 @@ export const CRM_NAV_GROUPS: CrmNavGroup[] = [
     items: [{ label: 'Dashboard', to: ROUTES.crm, icon: 'dashboard', end: true }],
   },
   {
-    label: 'Community',
+    label: 'Membership',
     items: [
-      { label: 'Members', to: ROUTES.crmMembers, icon: 'members' },
-      { label: 'Committees', to: ROUTES.crmCommittees, icon: 'committees' },
-      { label: 'Matrimony', to: ROUTES.crmMatrimony, icon: 'matrimony' },
-      { label: 'Helpdesk', to: ROUTES.crmHelpdesk, icon: 'helpdesk' },
+      { label: 'Life Time Members', to: ROUTES.crmLifeTimeMembers, icon: 'lifetime' },
+      { label: 'Patron Members', to: ROUTES.crmPatronMembers, icon: 'patron' },
+      { label: 'New Registrations', to: ROUTES.crmNewRegistrations, icon: 'newRegistrations' },
+      { label: 'Pending MID', to: ROUTES.crmPendingMid, icon: 'pendingMid' },
+      { label: 'Family Members', to: ROUTES.crmFamilyMembers, icon: 'family' },
     ],
   },
   {
-    label: 'Content',
+    label: 'Account',
     items: [
-      { label: 'Events', to: ROUTES.crmEvents, icon: 'events' },
-      { label: 'Gallery', to: ROUTES.crmGallery, icon: 'gallery' },
+      { label: 'My Profile', to: ROUTES.crmProfile, icon: 'profile' },
+      { label: 'Reports & Downloads', to: ROUTES.crmReports, icon: 'reports' },
     ],
   },
   {
-    label: 'Finance',
-    items: [{ label: 'Donations', to: ROUTES.crmDonations, icon: 'donations' }],
-  },
-  {
-    label: 'Inbox',
-    items: [{ label: 'Messages', to: ROUTES.crmMessages, icon: 'messages' }],
+    label: 'Events',
+    items: [
+      { label: 'Mahila Events', to: ROUTES.crmMahilaEvents, icon: 'mahila' },
+      { label: 'Samaj Events', to: ROUTES.crmSamajEvents, icon: 'samaj' },
+    ],
   },
 ]

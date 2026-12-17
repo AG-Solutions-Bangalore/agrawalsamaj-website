@@ -1,0 +1,533 @@
+import {
+  apiBlob,
+  apiPost,
+  apiRequest,
+  ApiError,
+} from '@/lib/http-client'
+import { createJsonStore } from '@/lib/local-store'
+import { API_CONFIG, ROUTES } from '@/constants'
+import type {
+  CrmApiMessage,
+  CrmEvent,
+  CrmFamilyMember,
+  CrmFiles,
+  CrmListKind,
+  CrmLoginResponse,
+  CrmMember,
+  CrmMemberView,
+  CrmMidData,
+  CrmSession,
+  FamilyMemberDraft,
+  MemberFieldErrors,
+} from '../types'
+
+/** Endpoints copied verbatim from the reference CRM `WEB_API` constants. */
+export const CRM_ENDPOINTS = {
+  checkStatus: 'web-check-status',
+  checkMobileNo: 'web-check-mobile-no',
+  login: 'web-login',
+  fetchGotra: 'fetch-web-gotra',
+  fetchState: 'fetch-web-state',
+  fetchFamilyMember: 'fetch-web-family-member',
+  fetchFamilyMemberView: (id: string | number) => `fetch-web-family-member-view/${id}`,
+  fetchPatronMembers: 'fetch-web-patron-members',
+  fetchLifeTimeMembers: 'fetch-web-life-time-members',
+  fetchNewRegister: 'fetch-web-new-register',
+  fetchPendingMid: 'fetch-web-pending-mid',
+  updateRegisterAdmin: (id: string | number) => `update-web-register-admin/${id}`,
+  updateMemberAdmin: (id: string | number) => `update-web-register-admin/${id}?_method=PUT`,
+  fetchMemberData: (id: string | number) => `fetch-web-member-data/${id}`,
+  updateMid: (id: string | number) => `update-web-mid/${id}`,
+  createFamilyMember: 'create-web-family-member',
+  fetchFamilyMemberData: (id: string | number) => `fetch-web-family-member-data/${id}`,
+  updateFamilyMember: (id: string | number) => `update-web-family-member/${id}`,
+  downloadSummaryReport: 'download-summary-report',
+  downloadFullReport: 'download-full-report',
+  fetchProfile: 'fetch-web-register-user-edit',
+  updateProfile: 'update-web-register?_method=PUT',
+  fetchMahilaEvents: 'fetch-web-events/mahila',
+  fetchSamajEvents: 'fetch-web-events/samaj',
+} as const
+
+const LIST_CONFIG: Record<
+  CrmListKind,
+  { endpoint: string; key: string }
+> = {
+  life: { endpoint: CRM_ENDPOINTS.fetchLifeTimeMembers, key: 'life_member' },
+  patron: { endpoint: CRM_ENDPOINTS.fetchPatronMembers, key: 'patron_member' },
+  new: { endpoint: CRM_ENDPOINTS.fetchNewRegister, key: 'new_register' },
+  pending: { endpoint: CRM_ENDPOINTS.fetchPendingMid, key: 'pending_mid' },
+}
+
+// ---------------------------------------------------------------------------
+// Session (persisted through this module's own `ask:` key)
+// ---------------------------------------------------------------------------
+
+const sessionStore = createJsonStore<CrmSession | null>('crm/session', null)
+
+let cachedSession: CrmSession | null | undefined
+
+export function getCrmSession(): CrmSession | null {
+  if (cachedSession === undefined) cachedSession = sessionStore.read()
+  return cachedSession
+}
+
+function setCrmSession(session: CrmSession): void {
+  cachedSession = session
+  sessionStore.write(session)
+}
+
+export function clearCrmSession(): void {
+  cachedSession = null
+  sessionStore.reset()
+}
+
+/** `user_type_id` 2/3 are admin roles in the reference CRM; 3 can assign MIDs. */
+export function isCrmAdmin(session: CrmSession | null): boolean {
+  return session?.user.user_type_id === '2' || session?.user.user_type_id === '3'
+}
+
+export function isCrmSuperAdmin(session: CrmSession | null): boolean {
+  return session?.user.user_type_id === '3'
+}
+
+// ---------------------------------------------------------------------------
+// Request helpers
+// ---------------------------------------------------------------------------
+
+function isSuccessCode(code: unknown): boolean {
+  return code === 200 || code === '200'
+}
+
+function readMessage(body: CrmApiMessage | null | undefined, fallback: string): string {
+  if (!body) return fallback
+  if (typeof body.msg === 'string' && body.msg.trim()) return body.msg.trim()
+  if (typeof body.message === 'string' && body.message.trim()) return body.message.trim()
+  return fallback
+}
+
+async function crmRequest<T>(endpoint: string, init: RequestInit = {}): Promise<T> {
+  const session = getCrmSession()
+  if (!session) {
+    throw new ApiError('Please log in to continue.', 401, endpoint)
+  }
+
+  try {
+    return await apiRequest<T>(endpoint, {
+      ...init,
+      headers: {
+        ...init.headers,
+        Authorization: `Bearer ${session.token}`,
+      },
+    })
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      clearCrmSession()
+      if (
+        typeof window !== 'undefined' &&
+        window.location.pathname !== ROUTES.login
+      ) {
+        window.location.assign(ROUTES.login)
+      }
+    }
+    throw error
+  }
+}
+
+function crmPut<T>(endpoint: string, payload: unknown): Promise<T> {
+  return crmRequest<T>(endpoint, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+}
+
+function unwrap<T extends Record<string, unknown>>(response: T): T & { data?: T } {
+  return response as T & { data?: T }
+}
+
+// ---------------------------------------------------------------------------
+// Auth (public)
+// ---------------------------------------------------------------------------
+
+export async function checkRegisteredMobile(username: string): Promise<void> {
+  const body = await apiPost<CrmApiMessage, { username: string }>(
+    CRM_ENDPOINTS.checkMobileNo,
+    { username },
+  )
+  if (body?.code === 400 || body?.code === '400') {
+    throw new ApiError('Mobile No is not Registered', 400, CRM_ENDPOINTS.checkMobileNo)
+  }
+}
+
+export async function crmLogin(username: string, password: string): Promise<CrmSession> {
+  const body = await apiPost<CrmLoginResponse, { username: string; password: string }>(
+    CRM_ENDPOINTS.login,
+    { username, password },
+  )
+  const info = body?.UserInfo
+  if (!info?.token) {
+    throw new ApiError(readMessage(body, 'Invalid OTP'), 400, CRM_ENDPOINTS.login)
+  }
+  const session: CrmSession = {
+    token: info.token,
+    user: {
+      name: info.user?.name ?? '',
+      user_type_id: String(info.user?.user_type_id ?? ''),
+      agrawal_image: info.user?.agrawal_image,
+    },
+  }
+  setCrmSession(session)
+  return session
+}
+
+// ---------------------------------------------------------------------------
+// Shared option lists
+// ---------------------------------------------------------------------------
+
+export async function fetchCrmGotras(): Promise<string[]> {
+  const response = await crmRequest<
+    { gotradata?: Array<{ gotra_name?: string }>; data?: Array<{ gotra_name?: string }> }
+  >(CRM_ENDPOINTS.fetchGotra, { method: 'GET' })
+  const list = response.gotradata ?? response.data ?? []
+  return list
+    .map((item) => item?.gotra_name)
+    .filter((name): name is string => Boolean(name))
+}
+
+export async function fetchCrmStates(): Promise<string[]> {
+  const response = await crmRequest<
+    { statedata?: Array<{ state_name?: string }>; data?: Array<{ state_name?: string }> }
+  >(CRM_ENDPOINTS.fetchState, { method: 'GET' })
+  const list = response.statedata ?? response.data ?? []
+  return list
+    .map((item) => item?.state_name)
+    .filter((name): name is string => Boolean(name))
+}
+
+// ---------------------------------------------------------------------------
+// Member lists + member view
+// ---------------------------------------------------------------------------
+
+type ListResponse = Record<string, unknown> & { data?: Record<string, unknown> }
+
+export async function fetchCrmMemberList(kind: CrmListKind): Promise<CrmMember[]> {
+  const { endpoint, key } = LIST_CONFIG[kind]
+  const response = await crmRequest<ListResponse>(endpoint, { method: 'GET' })
+  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
+  const list = scope?.[key]
+  return Array.isArray(list) ? (list as CrmMember[]) : []
+}
+
+export async function fetchCrmMemberView(
+  id: string | number,
+): Promise<CrmMemberView> {
+  const response = await crmRequest<ListResponse>(
+    CRM_ENDPOINTS.fetchFamilyMemberView(id),
+    { method: 'GET' },
+  )
+  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
+  const member = (scope?.userdata ?? scope?.member_data ?? {}) as CrmMember
+  const familyRaw = scope?.familydata
+  return {
+    member,
+    family: Array.isArray(familyRaw) ? (familyRaw as CrmFamilyMember[]) : [],
+  }
+}
+
+export async function updateCrmMember(
+  id: string | number,
+  member: CrmMember,
+  files: CrmFiles,
+): Promise<void> {
+  const data = new FormData()
+  const skipped = new Set(['id', 'agrawal_image', 'user_proof_doc'])
+  Object.entries(member).forEach(([key, rawValue]) => {
+    if (skipped.has(key)) return
+    if (rawValue === null || rawValue === undefined || rawValue === '') return
+    if (typeof rawValue === 'object') return
+    data.append(key, String(rawValue))
+  })
+  if (files.profileImage) data.append('agrawal_image', files.profileImage)
+  if (files.documentProof) data.append('user_proof_doc', files.documentProof)
+
+  const response = await crmRequest<CrmApiMessage>(CRM_ENDPOINTS.updateMemberAdmin(id), {
+    method: 'POST',
+    body: data,
+  })
+  if (!isSuccessCode(response?.code)) {
+    throw new ApiError(readMessage(response, 'Update failed'), 400, CRM_ENDPOINTS.updateMemberAdmin(id))
+  }
+}
+
+// ---------------------------------------------------------------------------
+// MID assignment
+// ---------------------------------------------------------------------------
+
+export async function fetchCrmMidData(id: string | number): Promise<CrmMidData> {
+  const response = await crmRequest<ListResponse>(CRM_ENDPOINTS.fetchMemberData(id), {
+    method: 'GET',
+  })
+  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
+  const member = (scope?.member_data ?? scope?.userdata ?? null) as CrmMember | null
+  const newMid = scope?.new_mid as { numid?: string | number } | undefined
+  return {
+    member,
+    suggestedMid: String(parseInt(String(newMid?.numid ?? 0), 10) + 1),
+  }
+}
+
+export interface AssignMidPayload {
+  user_mid: string
+  mtype: string | undefined
+  amount_num: string
+}
+
+export async function assignCrmMid(
+  id: string | number,
+  payload: AssignMidPayload,
+): Promise<void> {
+  const response = await crmPut<CrmApiMessage>(CRM_ENDPOINTS.updateMid(id), payload)
+  if (!isSuccessCode(response?.code)) {
+    throw new ApiError(readMessage(response, 'Assignment failed'), 400, CRM_ENDPOINTS.updateMid(id))
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Family members
+// ---------------------------------------------------------------------------
+
+export async function fetchCrmFamilyMembers(): Promise<CrmFamilyMember[]> {
+  const response = await crmRequest<ListResponse>(CRM_ENDPOINTS.fetchFamilyMember, {
+    method: 'GET',
+  })
+  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
+  const list = scope?.familydata
+  return Array.isArray(list) ? (list as CrmFamilyMember[]) : []
+}
+
+export async function fetchCrmFamilyMember(
+  id: string | number,
+): Promise<CrmFamilyMember> {
+  const response = await crmRequest<ListResponse>(
+    CRM_ENDPOINTS.fetchFamilyMemberData(id),
+    { method: 'GET' },
+  )
+  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
+  return (scope?.familydata ?? {}) as CrmFamilyMember
+}
+
+export async function createCrmFamilyMembers(
+  members: FamilyMemberDraft[],
+): Promise<void> {
+  const response = await crmRequest<CrmApiMessage>(CRM_ENDPOINTS.createFamilyMember, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      no_of_family: members.length,
+      userfamily_sub_data: members,
+    }),
+  })
+  if (!isSuccessCode(response?.code)) {
+    throw new ApiError(
+      readMessage(response, 'Failed to add family member(s)'),
+      400,
+      CRM_ENDPOINTS.createFamilyMember,
+    )
+  }
+}
+
+export async function updateCrmFamilyMember(
+  id: string | number,
+  member: FamilyMemberDraft,
+): Promise<void> {
+  const response = await crmPut<CrmApiMessage>(CRM_ENDPOINTS.updateFamilyMember(id), member)
+  if (!isSuccessCode(response?.code)) {
+    throw new ApiError(readMessage(response, 'Update failed'), 400, CRM_ENDPOINTS.updateFamilyMember(id))
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Profile
+// ---------------------------------------------------------------------------
+
+export async function fetchCrmProfile(): Promise<CrmMember> {
+  const response = await crmRequest<ListResponse>(CRM_ENDPOINTS.fetchProfile, {
+    method: 'GET',
+  })
+  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
+  return (scope?.userdata ?? {}) as CrmMember
+}
+
+export async function updateCrmProfile(
+  member: CrmMember,
+  files: CrmFiles,
+): Promise<void> {
+  const data = new FormData()
+  const append = (key: string, value: unknown) => {
+    data.append(key, value === null || value === undefined ? '' : String(value))
+  }
+
+  // Explicit mapping mirroring the reference Profile.jsx update payload.
+  append('appli_name', member.name)
+  append('user_gender', member.user_gender)
+  append('user_mobile_number', member.user_mobile_number)
+  append('user_qualification', member.user_qualification)
+  append('user_proof_identification', member.user_proof_identification)
+  append('email', member.email)
+  append('f_mgotra', member.gotra)
+  append('f_mdob', member.user_dob)
+  append('f_mblood', member.user_blood)
+  append('f_mstate', member.state)
+  if (files.profileImage) data.append('agrawal_images', files.profileImage)
+  if (files.documentProof) data.append('user_proof_docs', files.documentProof)
+  append('married', member.married)
+  append('f_mannidate', member.f_mannidate)
+  append('spouse_name', member.spouse_name)
+  append('user_pan_no', member.user_pan_no)
+  append('spouse_mobile', member.spouse_mobile)
+  append('spouse_dob', member.spouse_dob)
+  append('spouse_blood_group', member.spouse_blood_group)
+  append('spouse_qualification', member.spouse_qualification)
+  append('father_name', member.father_name)
+  append('father_mobile', member.father_mobile)
+  append('father_dob', member.father_dob)
+  append('native_place', member.native_place)
+  append('residential_add', member.residential_add)
+  append('residential_landmark', member.residential_landmark)
+  append('residential_city', member.residential_city)
+  append('residential_pin', member.residential_pin)
+  append('office_add', member.office_add)
+  append('office_landmark', member.office_landmark)
+  append('office_city', member.office_city)
+  append('office_pin', member.office_pin)
+  append('office_phone', member.office_phone)
+  append('mailaddress', member.mailaddress)
+  append('user_resident_to_bang_since', member.user_resident_to_bang_since)
+  append('donate_blood', member.donate_blood)
+  append('whats_app', member.whats_app)
+  append('f_mintroby', member.f_mintroby)
+  append('f_mmemno', member.f_mmemno)
+  append('f_mintrophone', member.f_mintrophone)
+  append('f_mintroadd', member.f_mintroadd)
+  append('f_motherorga', member.f_motherorga)
+  append('org_name', member.org_name)
+  append('org_type', member.org_type)
+  append('org_product', member.org_product)
+
+  const response = await crmRequest<CrmApiMessage>(CRM_ENDPOINTS.updateProfile, {
+    method: 'POST',
+    body: data,
+  })
+  if (!isSuccessCode(response?.code)) {
+    throw new ApiError(readMessage(response, 'Update failed'), 400, CRM_ENDPOINTS.updateProfile)
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Reports + events
+// ---------------------------------------------------------------------------
+
+export async function downloadCrmReport(
+  kind: 'summary' | 'full',
+  fileName: string,
+): Promise<void> {
+  const session = getCrmSession()
+  if (!session) {
+    throw new ApiError('Please log in to continue.', 401, CRM_ENDPOINTS.downloadSummaryReport)
+  }
+  const endpoint =
+    kind === 'summary' ? CRM_ENDPOINTS.downloadSummaryReport : CRM_ENDPOINTS.downloadFullReport
+  try {
+    const blob = await apiBlob(endpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${session.token}`,
+        'Content-Type': 'application/json',
+      },
+      body: '{}',
+    })
+    if (typeof window === 'undefined') return
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', fileName)
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    window.URL.revokeObjectURL(url)
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      clearCrmSession()
+      if (window.location.pathname !== ROUTES.login) window.location.assign(ROUTES.login)
+    }
+    throw error
+  }
+}
+
+export async function fetchCrmEvents(category: 'mahila' | 'samaj'): Promise<CrmEvent[]> {
+  const endpoint =
+    category === 'mahila' ? CRM_ENDPOINTS.fetchMahilaEvents : CRM_ENDPOINTS.fetchSamajEvents
+  const response = await crmRequest<ListResponse>(endpoint, { method: 'GET' })
+  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
+  const list = scope?.eventsdata
+  return Array.isArray(list) ? (list as CrmEvent[]) : []
+}
+
+export function crmEventImageUrl(fileName: string | undefined): string | undefined {
+  const trimmed = fileName?.trim()
+  if (!trimmed) return undefined
+  if (/^https?:\/\//i.test(trimmed)) return encodeURI(trimmed)
+  return `${API_CONFIG.crmEventImagesUrl}${encodeURIComponent(trimmed)}`
+}
+
+// ---------------------------------------------------------------------------
+// Form helpers
+// ---------------------------------------------------------------------------
+
+/** Normalizes API date strings into the `YYYY-MM-DD` value a date input needs. */
+export function toDateInput(value: unknown): string {
+  if (typeof value !== 'string') return ''
+  const trimmed = value.trim()
+  if (!trimmed) return ''
+  return trimmed.length >= 10 ? trimmed.slice(0, 10) : trimmed
+}
+
+export function normalizeMemberForForm(member: CrmMember): CrmMember {
+  return {
+    ...member,
+    user_dob: toDateInput(member.user_dob),
+    spouse_dob: toDateInput(member.spouse_dob),
+    father_dob: toDateInput(member.father_dob),
+    f_mannidate: toDateInput(member.f_mannidate ?? member.anniversary_date),
+  }
+}
+
+export function validateMemberDraft(member: CrmMember): MemberFieldErrors {
+  const errors: MemberFieldErrors = {}
+  const mobile = member.user_mobile_number ?? ''
+  if (!/^\d{10}$/.test(mobile)) errors.user_mobile_number = 'Invalid mobile number'
+
+  const pan = member.user_pan_no ?? ''
+  if (pan && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(pan)) {
+    errors.user_pan_no = 'Invalid PAN number'
+  }
+  const email = member.email ?? ''
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errors.email = 'Enter a valid email address'
+  }
+  const pin = member.residential_pin ?? ''
+  if (pin && !/^[1-9][0-9]{5}$/.test(pin)) errors.residential_pin = 'Enter a valid 6-digit pincode'
+  const officePin = member.office_pin ?? ''
+  if (officePin && !/^[1-9][0-9]{5}$/.test(officePin)) errors.office_pin = 'Enter a valid 6-digit pincode'
+  const whatsapp = member.whats_app ?? ''
+  if (whatsapp && !/^\d{10}$/.test(whatsapp)) errors.whats_app = 'Enter a 10-digit number'
+  const spouseMobile = member.spouse_mobile ?? ''
+  if (spouseMobile && !/^[6-9]\d{9}$/.test(spouseMobile)) {
+    errors.spouse_mobile = 'Enter a 10-digit mobile number'
+  }
+  if (member.married === 'Yes' && !(member.spouse_name ?? '').trim()) {
+    errors.spouse_name = 'Spouse Name is required'
+  }
+  return errors
+}

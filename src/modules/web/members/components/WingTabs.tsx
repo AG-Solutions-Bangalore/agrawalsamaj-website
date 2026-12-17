@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom'
-import { Search, Users } from 'lucide-react'
-import { ROUTES, type CommitteeWing } from '@/constants'
+import { Search } from 'lucide-react'
+import type { CommitteeWing } from '@/constants'
 import { cn } from '@/lib/utils'
 
 interface WingTabsProps {
@@ -10,7 +10,7 @@ interface WingTabsProps {
   onQueryChange: (value: string) => void
 }
 
-export function WingTabs({ wings, totalCount, query, onQueryChange }: WingTabsProps) {
+export function WingTabs({ wings, query, onQueryChange }: WingTabsProps) {
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
       'inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition',

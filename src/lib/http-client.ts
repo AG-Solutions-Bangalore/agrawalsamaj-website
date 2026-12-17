@@ -66,11 +66,11 @@ export function resolveApiImageUrl(
   return `${base}${encodeURIComponent(trimmed)}`
 }
 
-async function request<T>(
+async function send(
   endpoint: string,
   init: RequestInit = {},
   timeoutMs: number = API_CONFIG.timeoutMs,
-): Promise<T> {
+): Promise<Response> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
 
@@ -90,9 +90,15 @@ async function request<T>(
       // 5xx server/trace messages into the UI.
       if (response.status < 500) {
         try {
-          const body = (await response.clone().json()) as { message?: unknown }
-          if (typeof body.message === 'string' && body.message.trim() && body.message.length <= 200) {
-            message = body.message.trim()
+          const body = (await response.clone().json()) as { message?: unknown; msg?: unknown }
+          const text =
+            typeof body.message === 'string'
+              ? body.message
+              : typeof body.msg === 'string'
+                ? body.msg
+                : ''
+          if (text.trim() && text.length <= 200) {
+            message = text.trim()
           }
         } catch {
           // Non-JSON error body — keep the generic message.
@@ -101,10 +107,45 @@ async function request<T>(
       throw new ApiError(message, response.status, endpoint)
     }
 
-    return (await response.json()) as T
+    return response
   } finally {
     clearTimeout(timer)
   }
+}
+
+/**
+ * Low-level request used by module API layers that need custom headers
+ * (for example the CRM bearer token) or HTTP verbs beyond GET/POST.
+ */
+export async function apiRequest<T>(
+  endpoint: string,
+  init: RequestInit = {},
+  timeoutMs: number = API_CONFIG.timeoutMs,
+): Promise<T> {
+  const response = await send(endpoint, init, timeoutMs)
+  return (await response.json()) as T
+}
+
+/** Fetches a binary response (CSV reports, downloads). */
+export async function apiBlob(
+  endpoint: string,
+  init: RequestInit = {},
+  timeoutMs: number = API_CONFIG.timeoutMs,
+): Promise<Blob> {
+  const response = await send(
+    endpoint,
+    { ...init, headers: { ...init.headers, Accept: '*/*' } },
+    timeoutMs,
+  )
+  return response.blob()
+}
+
+function request<T>(
+  endpoint: string,
+  init: RequestInit = {},
+  timeoutMs: number = API_CONFIG.timeoutMs,
+): Promise<T> {
+  return apiRequest<T>(endpoint, init, timeoutMs)
 }
 
 interface GetCacheEntry {
@@ -137,5 +178,13 @@ export function apiPost<T, P extends object>(endpoint: string, payload: P): Prom
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(payload),
+  })
+}
+
+/** Posts `multipart/form-data` (file uploads). The browser sets the boundary header. */
+export function apiPostMultipart<T>(endpoint: string, formData: FormData): Promise<T> {
+  return request<T>(endpoint, {
+    method: 'POST',
+    body: formData,
   })
 }
