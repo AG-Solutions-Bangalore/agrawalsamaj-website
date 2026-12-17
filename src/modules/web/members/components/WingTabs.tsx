@@ -22,10 +22,7 @@ export function WingTabs({ wings, totalCount, query, onQueryChange }: WingTabsPr
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-gold-500/20 bg-white/90 p-4 shadow-soft lg:flex-row lg:items-center lg:justify-between">
       <nav className="flex flex-wrap items-center gap-2" aria-label="Committee wings">
-        <NavLink to={ROUTES.members} end className={linkClass}>
-          <Users className="size-3.5" />
-          All Members ({totalCount})
-        </NavLink>
+     
         {wings.map((wing) => (
           <NavLink key={wing.id} to={wing.path} className={linkClass}>
             {wing.shortName}

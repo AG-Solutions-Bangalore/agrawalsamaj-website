@@ -22,10 +22,6 @@ const DEFAULT_PUBLIC_PAGES: Record<string, { title: string; description: string 
     title: 'About & Heritage',
     description: `The story of Maharaja Agrasen, the origin of the Agrawal community, and the heritage and seva legacy of ${ORGANIZATION.displayName}.`,
   },
-  [ROUTES.members]: {
-    title: 'All Committee Members',
-    description: `Directory of committee members across Main Executive, Yuva, and Mahila wings.`,
-  },
   [ROUTES.membersCommittee]: {
     title: COMMITTEE_WINGS[0]?.name ?? 'Main Executive Committee',
     description: COMMITTEE_WINGS[0]?.description ?? ORGANIZATION.mottoEnglish,
@@ -156,7 +152,7 @@ export function generateAiCatalogJson(): string {
         identifier: `urn:ard:${hostname}:web:members`,
         displayName: 'Committee Members Directory',
         type: 'text/html',
-        url: toCanonicalUrl(siteUrl, ROUTES.members),
+        url: toCanonicalUrl(siteUrl, ROUTES.membersCommittee),
         description: `Directory of committee members across Main Executive, Yuva, and Mahila committees.`,
         representativeQueries: [
           `List executive committee members of ${ORGANIZATION.displayName}`,

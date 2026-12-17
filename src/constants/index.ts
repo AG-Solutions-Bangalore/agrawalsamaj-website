@@ -17,7 +17,6 @@ export const ROUTES = {
   gallery: '/gallery',
   blogs: '/blogs',
   blogDetail: '/blogs/:slug',
-  members: '/members',
   membersCommittee: '/members/committee',
   membersYuva: '/members/yuva',
   membersMahila: '/members/mahila',
@@ -1301,11 +1300,6 @@ export const WEB_NAV: NavItem[] = [
   {
     label: 'Members',
     children: [
-      {
-        label: 'All Committee Members',
-        to: ROUTES.members,
-        description: 'View all committee members across Executive, Yuva & Mahila wings',
-      },
       {
         label: 'Committee Members',
         to: ROUTES.membersCommittee,

@@ -17,7 +17,6 @@ export const webRoutes: RouteObject = {
   children: [
     { index: true, Component: HomePage },
     { path: toChildPath(ROUTES.about), Component: AboutPage },
-    { path: toChildPath(ROUTES.members), element: <CommitteeMembersPage /> },
     { path: toChildPath(ROUTES.membersCommittee), element: <CommitteeMembersPage wingId="main" /> },
     { path: toChildPath(ROUTES.membersYuva), element: <CommitteeMembersPage wingId="yuva" /> },
     { path: toChildPath(ROUTES.membersMahila), element: <CommitteeMembersPage wingId="mahila" /> },
