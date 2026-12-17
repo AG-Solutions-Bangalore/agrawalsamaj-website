@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Loader2, RefreshCw } from 'lucide-react'
 import { Button, Modal } from '@/components/ui'
+import { validateOtp } from '@/lib/validation'
 
 interface OtpDialogProps {
   open: boolean
@@ -40,16 +41,50 @@ export function OtpDialog({ open, mobile, onClose, onResend, onVerify }: OtpDial
     return () => window.clearInterval(interval)
   }, [open])
 
-  function handleChange(index: number, raw: string) {
-    const value = raw.replace(/\D/g, '').slice(-1)
+  function fillDigits(startIndex: number, rawDigits: string) {
+    const cleaned = rawDigits.replace(/\D/g, '')
+    if (!cleaned) return
     const next = [...digits]
-    next[index] = value
+    let cursor = startIndex
+    for (const char of cleaned) {
+      if (cursor >= OTP_LENGTH) break
+      next[cursor] = char
+      cursor += 1
+    }
     setDigits(next)
     setError(null)
-    if (value && index < OTP_LENGTH - 1) inputsRef.current[index + 1]?.focus()
+    const focusIndex = Math.min(cursor, OTP_LENGTH - 1)
+    inputsRef.current[focusIndex]?.focus()
+  }
+
+  function handleChange(index: number, raw: string) {
+    const cleaned = raw.replace(/\D/g, '')
+    if (cleaned.length > 1) {
+      // Autofill / bulk typing: spread the digits across the boxes.
+      fillDigits(index, cleaned)
+      return
+    }
+    const next = [...digits]
+    next[index] = cleaned
+    setDigits(next)
+    setError(null)
+    if (cleaned && index < OTP_LENGTH - 1) inputsRef.current[index + 1]?.focus()
+  }
+
+  function handlePaste(index: number, event: React.ClipboardEvent<HTMLInputElement>) {
+    const pasted = event.clipboardData.getData('text')
+    const cleaned = pasted.replace(/\D/g, '')
+    if (!cleaned) return
+    event.preventDefault()
+    fillDigits(cleaned.length >= OTP_LENGTH ? 0 : index, cleaned)
   }
 
   function handleKeyDown(index: number, event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      void handleVerify()
+      return
+    }
     if (event.key === 'Backspace' && !digits[index] && index > 0) {
       inputsRef.current[index - 1]?.focus()
     }
@@ -77,8 +112,9 @@ export function OtpDialog({ open, mobile, onClose, onResend, onVerify }: OtpDial
 
   async function handleVerify() {
     const otp = digits.join('')
-    if (otp.length !== OTP_LENGTH) {
-      setError('Please enter the complete 4-digit OTP')
+    const otpError = validateOtp(otp, { length: OTP_LENGTH })
+    if (otpError) {
+      setError(otpError)
       return
     }
     setVerifying(true)
@@ -115,6 +151,8 @@ export function OtpDialog({ open, mobile, onClose, onResend, onVerify }: OtpDial
             aria-label={`OTP digit ${index + 1}`}
             value={digit}
             onChange={(event) => handleChange(index, event.target.value)}
+            onPaste={(event) => handlePaste(index, event)}
+            onFocus={(event) => event.target.select()}
             onKeyDown={(event) => handleKeyDown(index, event)}
             className="size-12 rounded-xl border-2 border-brand-900/15 bg-white text-center text-2xl font-bold text-brand-900 transition focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-400/30 sm:size-14"
           />
@@ -141,7 +179,7 @@ export function OtpDialog({ open, mobile, onClose, onResend, onVerify }: OtpDial
           )}
           {timer > 0 ? `Resend OTP in ${timer}s` : 'Resend OTP'}
         </Button>
-        <Button size="sm" onClick={handleVerify} disabled={verifying || digits.join('').length !== OTP_LENGTH}>
+        <Button size="sm" onClick={handleVerify} disabled={verifying}>
           {verifying ? <Loader2 className="size-3.5 animate-spin" /> : null}
           {verifying ? 'Verifying...' : 'Verify & Register'}
         </Button>

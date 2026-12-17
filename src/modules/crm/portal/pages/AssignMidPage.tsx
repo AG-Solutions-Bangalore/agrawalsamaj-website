@@ -5,6 +5,7 @@ import { PageError, PageLoading } from '@/components/common'
 import { Button, Card, Field, Input } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import { ApiError } from '@/lib/http-client'
+import { validateDigits } from '@/lib/validation'
 import { formatINR } from '@/lib/utils'
 import { useLoader } from '@/lib/use-loader'
 import {
@@ -63,8 +64,13 @@ export function AssignMidPage() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!/^\d{4}$/.test(userMid)) {
-      setError('New MID must be 4 digits')
+    const midError = validateDigits(userMid, {
+      length: 4,
+      requiredMessage: 'New MID is required',
+      lengthMessage: 'New MID must be 4 digits',
+    })
+    if (midError) {
+      setError(midError)
       return
     }
     if (!amountNum.trim()) {
@@ -138,7 +144,15 @@ export function AssignMidPage() {
 
           <form id="assign-mid-form" onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field label="New MID (4 Digits)" required error={error && !/^\d{4}$/.test(userMid) ? error : undefined}>
+              <Field
+                label="New MID (4 Digits)"
+                required
+                error={
+                  error && /MID/i.test(error)
+                    ? error
+                    : undefined
+                }
+              >
                 <Input
                   id="user_mid"
                   name="user_mid"

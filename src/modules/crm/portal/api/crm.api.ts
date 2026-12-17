@@ -5,6 +5,7 @@ import {
   ApiError,
 } from '@/lib/http-client'
 import { createJsonStore } from '@/lib/local-store'
+import { validateDigits, validatePattern, validateTextRule } from '@/lib/validation'
 import { API_CONFIG, ROUTES } from '@/constants'
 import type {
   CrmApiMessage,
@@ -505,29 +506,69 @@ export function normalizeMemberForForm(member: CrmMember): CrmMember {
 
 export function validateMemberDraft(member: CrmMember): MemberFieldErrors {
   const errors: MemberFieldErrors = {}
-  const mobile = member.user_mobile_number ?? ''
-  if (!/^\d{10}$/.test(mobile)) errors.user_mobile_number = 'Invalid mobile number'
 
-  const pan = member.user_pan_no ?? ''
-  if (pan && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(pan)) {
-    errors.user_pan_no = 'Invalid PAN number'
+  const mobileError = validateDigits(member.user_mobile_number ?? '', {
+    length: 10,
+    requiredMessage: 'Mobile number is required',
+    lengthMessage: 'Invalid mobile number',
+  })
+  if (mobileError) errors.user_mobile_number = mobileError
+
+  const panError = validatePattern(member.user_pan_no ?? '', {
+    pattern: /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/,
+    required: false,
+    message: 'Invalid PAN number',
+  })
+  if (panError) errors.user_pan_no = panError
+
+  const emailError = validatePattern(member.email ?? '', {
+    pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+    required: false,
+    message: 'Enter a valid email address',
+  })
+  if (emailError) errors.email = emailError
+
+  const pinMessage = 'Enter a valid 6-digit pincode'
+  const pinError = validatePattern(member.residential_pin ?? '', {
+    pattern: /^[1-9][0-9]{5}$/,
+    required: false,
+    message: pinMessage,
+  })
+  if (pinError) errors.residential_pin = pinError
+
+  const officePinError = validatePattern(member.office_pin ?? '', {
+    pattern: /^[1-9][0-9]{5}$/,
+    required: false,
+    message: pinMessage,
+  })
+  if (officePinError) errors.office_pin = officePinError
+
+  const whatsappError = validateDigits(member.whats_app ?? '', {
+    length: 10,
+    requiredMessage: undefined,
+    lengthMessage: 'Enter a 10-digit number',
+  })
+  // Optional field: only validate when the user typed something.
+  if ((member.whats_app ?? '').trim() && whatsappError) {
+    errors.whats_app = whatsappError
   }
-  const email = member.email ?? ''
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    errors.email = 'Enter a valid email address'
+
+  const spouseMobileError = validateDigits(member.spouse_mobile ?? '', {
+    length: 10,
+    requiredMessage: undefined,
+    lengthMessage: 'Enter a 10-digit mobile number',
+    pattern: /^[6-9]\d{9}$/,
+    patternMessage: 'Enter a 10-digit mobile number',
+  })
+  if ((member.spouse_mobile ?? '').trim() && spouseMobileError) {
+    errors.spouse_mobile = spouseMobileError
   }
-  const pin = member.residential_pin ?? ''
-  if (pin && !/^[1-9][0-9]{5}$/.test(pin)) errors.residential_pin = 'Enter a valid 6-digit pincode'
-  const officePin = member.office_pin ?? ''
-  if (officePin && !/^[1-9][0-9]{5}$/.test(officePin)) errors.office_pin = 'Enter a valid 6-digit pincode'
-  const whatsapp = member.whats_app ?? ''
-  if (whatsapp && !/^\d{10}$/.test(whatsapp)) errors.whats_app = 'Enter a 10-digit number'
-  const spouseMobile = member.spouse_mobile ?? ''
-  if (spouseMobile && !/^[6-9]\d{9}$/.test(spouseMobile)) {
-    errors.spouse_mobile = 'Enter a 10-digit mobile number'
-  }
-  if (member.married === 'Yes' && !(member.spouse_name ?? '').trim()) {
-    errors.spouse_name = 'Spouse Name is required'
+
+  if (member.married === 'Yes') {
+    const spouseNameError = validateTextRule(member.spouse_name ?? '', {
+      label: 'Spouse Name',
+    })
+    if (spouseNameError) errors.spouse_name = spouseNameError
   }
   return errors
 }

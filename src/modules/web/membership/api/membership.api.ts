@@ -4,6 +4,13 @@ import {
   apiPostMultipart,
   type ApiMutationResponse,
 } from '@/lib/http-client'
+import {
+  validateDateRule,
+  validateDigits,
+  validatePattern,
+  validateTextRule,
+  validateYear,
+} from '@/lib/validation'
 import type {
   GotraOption,
   OtpRequestPayload,
@@ -157,6 +164,66 @@ export function createEmptyRegisterForm(priceaga: string): RegisterFormValues {
   }
 }
 
+export interface ProofNumberConfig {
+  label: string
+  placeholder: string
+  hint: string
+  maxLength: number
+  numericOnly: boolean
+  alphanumericOnly: boolean
+  uppercase: boolean
+}
+
+/**
+ * The proof number stored in `user_pan_no` adapts to the selected proof
+ * identification type, so an Aadhaar card asks for an Aadhaar number instead
+ * of "PAN No".
+ */
+export function getProofNumberConfig(proofType: string): ProofNumberConfig {
+  switch (proofType) {
+    case 'Aadhar Card':
+      return {
+        label: 'Aadhaar Number',
+        placeholder: '12-digit Aadhaar number',
+        hint: 'Enter the 12-digit Aadhaar number printed on your card.',
+        maxLength: 12,
+        numericOnly: true,
+        alphanumericOnly: false,
+        uppercase: false,
+      }
+    case 'Pan Card':
+      return {
+        label: 'PAN Number',
+        placeholder: 'ABCDE1234F',
+        hint: '10-character PAN, for example ABCDE1234F.',
+        maxLength: 10,
+        numericOnly: false,
+        alphanumericOnly: true,
+        uppercase: true,
+      }
+    case 'PassPort':
+      return {
+        label: 'Passport Number',
+        placeholder: 'e.g. A1234567',
+        hint: '6 to 12 letters and numbers as printed on your passport.',
+        maxLength: 12,
+        numericOnly: false,
+        alphanumericOnly: true,
+        uppercase: true,
+      }
+    default:
+      return {
+        label: 'Proof Number',
+        placeholder: 'Select a proof type first',
+        hint: 'Choose a proof identification type above to enable this field.',
+        maxLength: 12,
+        numericOnly: false,
+        alphanumericOnly: false,
+        uppercase: false,
+      }
+  }
+}
+
 export function isRegisterSuccess(response: RegisterApiResponse | null | undefined): boolean {
   if (!response) return false
   return response.code === 200 || response.code === '200'
@@ -204,130 +271,235 @@ export function validateRegisterField(
 
   switch (field) {
     case 'appli_name':
-      if (!value) return 'Name is required'
-      if (value.length < 2) return 'Name must be at least 2 characters'
-      return undefined
+      return validateTextRule(value, {
+        label: 'Name',
+        minLength: 2,
+        messages: { required: 'Name is required' },
+      })
     case 'user_gender':
-      return value ? undefined : 'Gender is required'
+      return validateTextRule(value, {
+        label: 'Gender',
+        messages: { required: 'Gender is required' },
+      })
     case 'f_mgotra':
-      return value ? undefined : 'Gotra is required'
+      return validateTextRule(value, {
+        label: 'Gotra',
+        messages: { required: 'Gotra is required' },
+      })
     case 'f_mstate':
-      return value ? undefined : 'State is required'
+      return validateTextRule(value, {
+        label: 'State',
+        messages: { required: 'State is required' },
+      })
     case 'user_mobile_number':
-      if (!value) return 'Mobile Number is required'
-      if (!/^\d{10}$/.test(value)) return 'Mobile Number must be exactly 10 digits'
-      if (/^(\d)\1{9}$/.test(value)) return 'Invalid mobile number (repeated digits)'
-      return undefined
+      return validateDigits(value, {
+        length: 10,
+        requiredMessage: 'Mobile Number is required',
+        lengthMessage: 'Mobile Number must be exactly 10 digits',
+        rejectRepeated: true,
+        repeatedMessage: 'Invalid mobile number (repeated digits)',
+      })
     case 'appli_email':
-      if (!value) return 'Email Address is required'
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'Enter a valid email address'
-      return undefined
+      return validatePattern(value, {
+        pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+        required: true,
+        requiredMessage: 'Email Address is required',
+        message: 'Enter a valid email address',
+      })
     case 'f_mdob':
-      if (!value) return 'Date of Birth is required'
-      if (new Date(value) > new Date()) return 'Date of Birth cannot be in the future'
-      return undefined
+      return validateDateRule(value, {
+        label: 'Date of Birth',
+        futureMessage: 'Date of Birth cannot be in the future',
+      })
     case 'user_qualification':
-      return value ? undefined : 'Qualification is required'
+      return validateTextRule(value, {
+        label: 'Qualification',
+        messages: { required: 'Qualification is required' },
+      })
     case 'user_proof_identification':
-      return value ? undefined : 'Proof Identification is required'
-    case 'user_pan_no':
-      if (!value) return 'PAN No is required'
-      if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(value)) return 'Enter a valid PAN (e.g., ABCDE1234F)'
-      return undefined
-    case 'father_name':
-      if (!value) return 'Father Name is required'
-      if (value.length < 2) return 'Father name must be at least 2 characters'
-      return undefined
-    case 'f_mfdob':
-      if (!value) return undefined
-      if (Number.isNaN(new Date(value).getTime())) return 'Invalid date'
-      if (new Date(value) > new Date()) return "Father's Date of Birth cannot be in the future"
-      return undefined
-    case 'father_mobile':
-      if (!value) return "Father's Mobile No is required"
-      if (!/^[6-9]\d{9}$/.test(value)) return 'Enter a 10-digit mobile number'
-      if (/^(\d)\1{9}$/.test(value)) return 'Invalid mobile number (repeated digits)'
-      return undefined
-    case 'native_place':
-      if (!value) return 'Native Place is required'
-      if (value.length < 2) return 'Native Place must be at least 2 characters'
-      return undefined
-    case 'residential_add':
-      if (!value) return 'Residential Address is required'
-      if (value.length < 3) return 'Address must be at least 3 characters'
-      return undefined
-    case 'residential_landmark':
-      if (!value) return 'Residential Landmark is required'
-      if (value.length < 2) return 'Landmark must be at least 2 characters'
-      return undefined
-    case 'residential_city':
-      if (!value) return 'Residential City is required'
-      if (value.length < 2) return 'City must be at least 2 characters'
-      return undefined
-    case 'residential_pin':
-      if (!value) return 'Residential Pincode is required'
-      if (!/^[1-9][0-9]{5}$/.test(value)) {
-        return 'Enter a valid 6-digit pincode (first digit cannot be 0)'
+      return validateTextRule(value, {
+        label: 'Proof Identification',
+        messages: { required: 'Proof Identification is required' },
+      })
+    case 'user_pan_no': {
+      const proofType = values.user_proof_identification
+      // The proof number only becomes active after a proof type is chosen.
+      if (!proofType) return undefined
+      const config = getProofNumberConfig(proofType)
+      if (proofType === 'Aadhar Card') {
+        return validatePattern(value, {
+          pattern: /^\d{12}$/,
+          requiredMessage: `${config.label} is required`,
+          message: 'Enter a valid 12-digit Aadhaar number',
+        })
       }
-      return undefined
-    case 'whats_app':
-      if (!value) return 'WhatsApp number is required'
-      if (value.length !== 10) return 'WhatsApp number must be 10 digits'
-      return undefined
-    case 'user_resident_to_bang_since': {
-      if (!value) return 'Resident in Bangalore since (Year) is required'
-      const year = parseInt(value, 10)
-      if (!/^\d{4}$/.test(value) || year < 1900 || year > currentYear) {
-        return `Enter a valid year (1900 - ${currentYear})`
+      if (proofType === 'Pan Card') {
+        return validatePattern(value, {
+          pattern: /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/,
+          requiredMessage: `${config.label} is required`,
+          message: 'Enter a valid PAN (e.g., ABCDE1234F)',
+        })
       }
-      return undefined
+      return validatePattern(value, {
+        pattern: /^[A-Z0-9]{6,12}$/,
+        requiredMessage: `${config.label} is required`,
+        message: 'Enter a valid passport number (6 to 12 letters/numbers)',
+      })
     }
+    case 'father_name':
+      return validateTextRule(value, {
+        label: 'Father Name',
+        minLength: 2,
+        messages: {
+          required: 'Father Name is required',
+          min: 'Father name must be at least 2 characters',
+        },
+      })
+    case 'f_mfdob':
+      return validateDateRule(value, {
+        label: "Father's Date of Birth",
+        required: false,
+        invalidMessage: 'Invalid date',
+        futureMessage: "Father's Date of Birth cannot be in the future",
+      })
+    case 'father_mobile':
+      return validateDigits(value, {
+        length: 10,
+        requiredMessage: "Father's Mobile No is required",
+        lengthMessage: 'Enter a 10-digit mobile number',
+        pattern: /^[6-9]\d{9}$/,
+        patternMessage: 'Enter a 10-digit mobile number',
+        rejectRepeated: true,
+        repeatedMessage: 'Invalid mobile number (repeated digits)',
+      })
+    case 'native_place':
+      return validateTextRule(value, {
+        label: 'Native Place',
+        minLength: 2,
+        messages: { required: 'Native Place is required' },
+      })
+    case 'residential_add':
+      return validateTextRule(value, {
+        label: 'Residential Address',
+        minLength: 3,
+        messages: {
+          required: 'Residential Address is required',
+          min: 'Address must be at least 3 characters',
+        },
+      })
+    case 'residential_landmark':
+      return validateTextRule(value, {
+        label: 'Residential Landmark',
+        minLength: 2,
+        messages: { min: 'Landmark must be at least 2 characters' },
+      })
+    case 'residential_city':
+      return validateTextRule(value, {
+        label: 'Residential City',
+        minLength: 2,
+        messages: { min: 'City must be at least 2 characters' },
+      })
+    case 'residential_pin':
+      return validatePattern(value, {
+        pattern: /^[1-9][0-9]{5}$/,
+        requiredMessage: 'Residential Pincode is required',
+        message: 'Enter a valid 6-digit pincode (first digit cannot be 0)',
+      })
+    case 'whats_app':
+      return validateDigits(value, {
+        length: 10,
+        requiredMessage: 'WhatsApp number is required',
+        lengthMessage: 'WhatsApp number must be 10 digits',
+      })
+    case 'user_resident_to_bang_since':
+      return validateYear(value, {
+        min: 1900,
+        max: currentYear,
+        requiredMessage: 'Resident in Bangalore since (Year) is required',
+        rangeMessage: `Enter a valid year (1900 - ${currentYear})`,
+      })
     case 'f_mintroby':
-      if (!value) return 'Introduced By (Member Name) is required'
-      if (value.length < 2) return 'Introducer name must be at least 2 characters'
-      return undefined
+      return validateTextRule(value, {
+        label: 'Introduced By (Member Name)',
+        minLength: 2,
+        messages: { min: 'Introducer name must be at least 2 characters' },
+      })
     case 'f_mmemno':
-      return value ? undefined : 'Membership No. of Introducer is required'
+      if (!values.f_mintroby.trim()) return undefined
+      return validateTextRule(value, {
+        label: 'Membership No. of Introducer',
+      })
     case 'f_mintrophone':
-      if (!value) return 'Phone No. of Introducer is required'
-      if (value.length !== 10) return 'Phone No. of Introducer must be 10 digits'
-      return undefined
+      if (!values.f_mintroby.trim()) return undefined
+      return validateDigits(value, {
+        length: 10,
+        requiredMessage: 'Phone No. of Introducer is required',
+        lengthMessage: 'Phone No. of Introducer must be 10 digits',
+      })
     case 'f_mintroadd':
-      if (!value) return 'Address of Introducer is required'
-      if (value.length < 3) return 'Address must be at least 3 characters'
-      return undefined
+      if (!values.f_mintroby.trim()) return undefined
+      return validateTextRule(value, {
+        label: 'Address of Introducer',
+        minLength: 3,
+        messages: { min: 'Address must be at least 3 characters' },
+      })
     case 'married':
-      return value ? undefined : 'Marital status is required'
+      return validateTextRule(value, {
+        label: 'Marital status',
+        messages: { required: 'Marital status is required' },
+      })
     case 'donate_blood':
-      return value ? undefined : 'Please select whether you can donate blood'
+      return validateTextRule(value, {
+        label: 'Blood donation preference',
+        messages: { required: 'Please select whether you can donate blood' },
+      })
     case 'mailaddress':
-      return value ? undefined : 'Mail Address is required'
+      return validateTextRule(value, {
+        label: 'Mail Address',
+        messages: { required: 'Mail Address is required' },
+      })
     case 'f_motherorga':
-      return value ? undefined : 'Please select an option'
+      return validateTextRule(value, {
+        label: 'Other organization membership',
+        messages: { required: 'Please select an option' },
+      })
     case 'spouse_name':
       if (values.married !== 'Yes') return undefined
-      return value.trim() ? undefined : 'Spouse Name is required'
+      return validateTextRule(value, { label: 'Spouse Name' })
     case 'spouse_mobile':
       if (values.married !== 'Yes') return undefined
-      if (!value) return 'Spouse Mobile No is required'
-      if (!/^[6-9]\d{9}$/.test(value)) return 'Enter a 10-digit mobile number starting with 6-9'
-      return undefined
+      return validateDigits(value, {
+        length: 10,
+        requiredMessage: 'Spouse Mobile No is required',
+        lengthMessage: 'Enter a 10-digit mobile number starting with 6-9',
+        pattern: /^[6-9]\d{9}$/,
+        patternMessage: 'Enter a 10-digit mobile number starting with 6-9',
+      })
     case 'spouse_dob':
       if (values.married !== 'Yes') return undefined
-      if (!value) return 'Spouse DOB is required'
-      if (new Date(value) > new Date()) return 'Date of Birth cannot be in the future'
-      return undefined
+      return validateDateRule(value, {
+        label: 'Spouse DOB',
+        futureMessage: 'Date of Birth cannot be in the future',
+      })
     case 'f_mannidate':
       if (values.married !== 'Yes') return undefined
-      if (!value) return 'Anniversary date is required'
-      if (new Date(value) > new Date()) return 'Anniversary date cannot be in the future'
-      return undefined
+      return validateDateRule(value, {
+        label: 'Anniversary date',
+        futureMessage: 'Anniversary date cannot be in the future',
+      })
     case 'org_name':
       if (values.f_motherorga !== 'Yes') return undefined
-      return value.trim() ? undefined : 'Organization Name is required'
+      return validateTextRule(value, {
+        label: 'Organization Name',
+        messages: { required: 'Organization Name is required' },
+      })
     case 'org_type':
       if (values.f_motherorga !== 'Yes') return undefined
-      return value.trim() ? undefined : 'Organization Type is required'
+      if (!values.org_name.trim()) return undefined
+      return validateTextRule(value, {
+        label: 'Organization Type',
+        messages: { required: 'Organization Type is required' },
+      })
     default:
       return undefined
   }

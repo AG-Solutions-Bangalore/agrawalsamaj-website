@@ -6,6 +6,11 @@ import { Button, Field, Input, Select } from '@/components/ui'
 import { GENDER_OPTIONS, ROUTES } from '@/constants'
 import { ApiError } from '@/lib/http-client'
 import {
+  hasErrors,
+  validateDateRule,
+  validateTextRule,
+} from '@/lib/validation'
+import {
   createCrmFamilyMembers,
   fetchCrmFamilyMember,
   updateCrmFamilyMember,
@@ -46,10 +51,26 @@ function toDraft(member: CrmFamilyMember): FamilyMemberDraft {
 function validateRows(rows: FamilyMemberDraft[]): RowErrors[] {
   return rows.map((row) => {
     const errors: RowErrors = {}
-    if (!row.family_member_name.trim()) errors.family_member_name = 'Member name is required'
-    if (!row.family_member_relation.trim()) errors.family_member_relation = 'Relation is required'
-    if (!row.family_member_gender) errors.family_member_gender = 'Gender is required'
-    if (!row.family_member_dob) errors.family_member_dob = 'DOB is required'
+    const nameError = validateTextRule(row.family_member_name, {
+      label: 'Member name',
+      minLength: 2,
+    })
+    if (nameError) errors.family_member_name = nameError
+
+    const relationError = validateTextRule(row.family_member_relation, {
+      label: 'Relation',
+    })
+    if (relationError) errors.family_member_relation = relationError
+
+    const genderError = validateTextRule(row.family_member_gender, {
+      label: 'Gender',
+    })
+    if (genderError) errors.family_member_gender = genderError
+
+    const dobError = validateDateRule(row.family_member_dob, {
+      label: 'DOB',
+    })
+    if (dobError) errors.family_member_dob = dobError
     return errors
   })
 }
@@ -135,7 +156,7 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
     event.preventDefault()
     const nextErrors = validateRows(rows)
     setErrors(nextErrors)
-    if (nextErrors.some((rowErrors) => Object.keys(rowErrors).length > 0)) {
+    if (nextErrors.some((rowErrors) => hasErrors(rowErrors))) {
       setFormError('Please fill the required family member details.')
       return
     }

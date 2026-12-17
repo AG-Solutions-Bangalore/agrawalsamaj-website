@@ -5,6 +5,7 @@ import { Logo } from '@/components/common'
 import { Button, Card, Field, Input } from '@/components/ui'
 import { ORGANIZATION, ROUTES } from '@/constants'
 import { ApiError } from '@/lib/http-client'
+import { isTenDigitNumber, validateOtp } from '@/lib/validation'
 import {
   checkRegisteredMobile,
   crmLogin,
@@ -36,7 +37,7 @@ export function LoginPage() {
       setError('Please enter mobile number')
       return
     }
-    if (!/^\d{10}$/.test(username)) {
+    if (!isTenDigitNumber(username)) {
       setError('Please enter a valid 10-digit mobile number')
       return
     }
@@ -59,8 +60,12 @@ export function LoginPage() {
 
   async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!otp) {
-      setError('Please enter OTP')
+    const otpError = validateOtp(otp, {
+      length: 4,
+      requiredMessage: 'Please enter OTP',
+    })
+    if (otpError) {
+      setError(otpError)
       return
     }
     setLoading(true)
