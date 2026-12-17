@@ -224,9 +224,14 @@ export function getProofNumberConfig(proofType: string): ProofNumberConfig {
   }
 }
 
+/**
+ * The live API answers OTP-send with `code: 201` and registration with `200`,
+ * so any 2xx code is treated as success (200 / "200" / 201 / "201" ...).
+ */
 export function isRegisterSuccess(response: RegisterApiResponse | null | undefined): boolean {
   if (!response) return false
-  return response.code === 200 || response.code === '200'
+  const code = Number(response.code)
+  return Number.isFinite(code) && code >= 200 && code < 300
 }
 
 export function readApiMessage(response: RegisterApiResponse | null | undefined, fallback: string): string {
