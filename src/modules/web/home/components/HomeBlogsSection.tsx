@@ -48,7 +48,7 @@ function HomeBlogCard({ blog, spotlight = false }: { blog: HomeBlogItem; spotlig
 }
 
 export function HomeBlogsSection({ featuredBlogs, frontBlogs }: HomeBlogsSectionProps) {
-  const hasAnyBlogs = featuredBlogs.length > 0 || frontBlogs.length > 0
+  if (featuredBlogs.length === 0 && frontBlogs.length === 0) return null
 
   return (
     <section>
@@ -63,56 +63,40 @@ export function HomeBlogsSection({ featuredBlogs, frontBlogs }: HomeBlogsSection
         }
       />
 
-      {!hasAnyBlogs ? (
-        <Card className="border-gold-500/20 bg-white/95 p-6 text-center shadow-soft sm:p-8">
-          <p className="text-sm text-muted">
-            Featured and front blog articles from Agrawal Samaj Karnataka will appear here automatically once published.
-          </p>
-          <div className="mt-4">
-            <Link
-              to={ROUTES.blogs}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-700 underline-offset-2 hover:text-brand-900 hover:underline"
-            >
-              Visit Blog Section <ArrowRight className="size-3.5" />
-            </Link>
-          </div>
-        </Card>
-      ) : (
-        <div className="space-y-8">
-          {featuredBlogs.length > 0 && (
-            <div>
-              <h3 className="mb-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-brand-800">
-                <Sparkles className="size-3.5 text-gold-500" /> Featured Blogs
-              </h3>
-              <div
-                className={cn(
-                  'grid gap-4',
-                  featuredBlogs.length === 1 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3',
-                )}
-              >
-                {featuredBlogs.slice(0, 3).map((blog) => (
-                  <HomeBlogCard key={blog.id} blog={blog} spotlight />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {frontBlogs.length > 0 && (
-            <div>
-              {featuredBlogs.length > 0 && (
-                <h3 className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand-800">
-                  Front Blogs
-                </h3>
+      <div className="space-y-8">
+        {featuredBlogs.length > 0 && (
+          <div>
+            <h3 className="mb-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-brand-800">
+              <Sparkles className="size-3.5 text-gold-500" /> Featured Blogs
+            </h3>
+            <div
+              className={cn(
+                'grid gap-4',
+                featuredBlogs.length === 1 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3',
               )}
-              <div className="grid gap-4 md:grid-cols-3">
-                {frontBlogs.slice(0, 6).map((blog) => (
-                  <HomeBlogCard key={blog.id} blog={blog} />
-                ))}
-              </div>
+            >
+              {featuredBlogs.slice(0, 3).map((blog) => (
+                <HomeBlogCard key={blog.id} blog={blog} spotlight />
+              ))}
             </div>
-          )}
-        </div>
-      )}
+          </div>
+        )}
+
+        {frontBlogs.length > 0 && (
+          <div>
+            {featuredBlogs.length > 0 && (
+              <h3 className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-brand-800">
+                Front Blogs
+              </h3>
+            )}
+            <div className="grid gap-4 md:grid-cols-3">
+              {frontBlogs.slice(0, 6).map((blog) => (
+                <HomeBlogCard key={blog.id} blog={blog} />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </section>
   )
 }
