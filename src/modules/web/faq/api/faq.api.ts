@@ -5,18 +5,12 @@ const FAQ_ENDPOINTS = {
   bySlug: (id: string | number) => `getFAQBySlug/${encodeURIComponent(String(id))}`,
 } as const
 
+/** Actual CRM fields returned by `getFAQBySlug/{slug}`. */
 interface ApiFaqRecord {
-  id?: number
   faq_sort?: string | number | null
   faq_heading?: string | null
   faq_que?: string | null
   faq_ans?: string | null
-  question?: string
-  faq_question?: string
-  title?: string
-  answer?: string
-  faq_answer?: string
-  description?: string
 }
 
 /** Compares dotted sort keys like "1.2" < "1.10" < "2.1" numerically. */
@@ -40,13 +34,14 @@ export async function fetchFaqsBySlug(slug: string | number): Promise<FaqItem[]>
     .slice()
     .sort((a, b) => compareFaqSort(a.faq_sort, b.faq_sort))
     .map((item, index): FaqItem | null => {
-      const question = (item.faq_que ?? item.question ?? item.faq_question ?? item.title ?? '').trim()
-      const answer = (item.faq_ans ?? item.answer ?? item.faq_answer ?? item.description ?? '').trim()
+      const question = (item.faq_que ?? '').trim()
+      const answer = (item.faq_ans ?? '').trim()
       if (!question || !answer) return null
       const heading = (item.faq_heading ?? '').trim()
+      const sort = item.faq_sort != null ? String(item.faq_sort).trim() : undefined
       return {
-        id: String(item.id ?? `${item.faq_sort ?? 'faq'}-${index + 1}`),
-        sort: item.faq_sort != null ? String(item.faq_sort) : undefined,
+        id: `faq-${sort || index + 1}-${index + 1}`,
+        sort: sort || undefined,
         heading: heading || undefined,
         question,
         answer,

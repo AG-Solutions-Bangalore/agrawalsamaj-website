@@ -17,21 +17,11 @@ function TestimonialCard({ item }: { item: TestimonialItem }) {
       ) : null}
       <p className="line-clamp-6 flex-1 text-sm leading-relaxed text-ink-soft">“{item.message}”</p>
       <div className="mt-4 flex items-center gap-3 border-t border-gold-500/15 pt-3">
-        {item.image ? (
-          <img
-            src={item.image}
-            alt={item.name}
-            loading="lazy"
-            className="size-10 shrink-0 rounded-full border border-gold-300 object-cover"
-          />
-        ) : (
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-800 text-xs font-bold text-cream-50">
-            {getInitials(item.name)}
-          </span>
-        )}
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-800 text-xs font-bold text-cream-50">
+          {getInitials(item.name)}
+        </span>
         <div className="min-w-0">
           <p className="truncate font-display text-sm font-bold text-ink">{item.name}</p>
-          {item.role ? <p className="truncate text-xs text-muted">{item.role}</p> : null}
         </div>
       </div>
     </Card>
