@@ -39,7 +39,7 @@ Anything else fails the boundary check.
 - Use existing UI primitives from `@/components/ui` and common components from `@/components/common` before creating new ones.
 - Use `useLoader` + async API functions for page data; API modules seed from single-file constants and wrap localStorage stores with `createJsonStore`.
 - Use `formatDate`, `formatINR`, `formatNumber`, `getInitials`, `cn`, `todayISO` from `@/lib/utils`.
-- Prefer local images under `public/images/`. Real named committee members use initials avatars, not stock portraits.
+- Website images are served from `IMAGE_BASE_URL`; resolve paths with `imageAsset()` from `@/constants` (do not store local images under `public/images/`). Real named committee members use initials avatars, not stock portraits.
 - Icon library is `lucide-react` v1.92; brand icons (Facebook, Instagram, etc.) are not exported — use inline SVG or constants helpers. Verify icon names with `tsc`.
 - Keep `verbatimModuleSyntax` happy (`import type` for type-only imports) and avoid unused locals/parameters.
 

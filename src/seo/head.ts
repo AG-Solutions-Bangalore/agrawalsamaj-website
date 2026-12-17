@@ -46,6 +46,7 @@ export function buildHeadDescriptors(seo: ResolvedSeo): HeadTagDescriptors {
     : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
 
   const meta: Array<Record<string, string>> = [
+    { name: 'ask-prerender-route', content: seo.pathname },
     { name: 'description', content: seo.description },
     { name: 'keywords', content: seo.keywords },
     { name: 'author', content: seo.author },

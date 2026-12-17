@@ -1,4 +1,4 @@
-import type { RouteObject } from 'react-router-dom'
+import { Navigate, type RouteObject } from 'react-router-dom'
 import { NotFoundPage } from '@/components/common'
 import { WebLayout } from '@/components/layouts'
 import { ROUTES, toChildPath } from '@/constants'
@@ -9,6 +9,8 @@ import { EventsPage } from '@/modules/web/events'
 import { GalleryPage } from '@/modules/web/gallery'
 import { HomePage } from '@/modules/web/home'
 import { CommitteeMembersPage } from '@/modules/web/members'
+import { MembershipPage } from '@/modules/web/membership'
+import { TradeFairPage } from '@/modules/web/trade-fair'
 
 /** Centralised public website route configuration. */
 export const webRoutes: RouteObject = {
@@ -17,7 +19,10 @@ export const webRoutes: RouteObject = {
   children: [
     { index: true, Component: HomePage },
     { path: toChildPath(ROUTES.about), Component: AboutPage },
-    { path: toChildPath(ROUTES.members), element: <CommitteeMembersPage /> },
+    {
+      path: toChildPath(ROUTES.members),
+      element: <Navigate to={ROUTES.membersCommittee} replace />,
+    },
     { path: toChildPath(ROUTES.membersCommittee), element: <CommitteeMembersPage wingId="main" /> },
     { path: toChildPath(ROUTES.membersYuva), element: <CommitteeMembersPage wingId="yuva" /> },
     { path: toChildPath(ROUTES.membersMahila), element: <CommitteeMembersPage wingId="mahila" /> },
@@ -27,6 +32,16 @@ export const webRoutes: RouteObject = {
     { path: toChildPath(ROUTES.blogs), Component: BlogsPage },
     { path: toChildPath(ROUTES.blogDetail), Component: BlogDetailPage },
     { path: toChildPath(ROUTES.contact), Component: ContactPage },
+    { path: toChildPath(ROUTES.membership), Component: MembershipPage },
     { path: '*', Component: NotFoundPage },
   ],
 }
+
+/**
+ * Standalone public routes that ship their own navbar and footer instead of
+ * the shared `WebLayout` chrome. `TradeFairPage` owns its full page frame.
+ */
+export const standaloneWebRoutes: RouteObject[] = [
+  { path: ROUTES.tradeFair, Component: TradeFairPage },
+  { path: ROUTES.tradeFairAlias, Component: TradeFairPage },
+]

@@ -1,0 +1,302 @@
+import { useMemo, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { Eye, KeyRound, Pencil, RefreshCw, Search } from 'lucide-react'
+import { PageError, PageLoading } from '@/components/common'
+import { Button, Input } from '@/components/ui'
+import { ROUTES, buildRoutePath } from '@/constants'
+import { formatDate, formatINR } from '@/lib/utils'
+import { useLoader } from '@/lib/use-loader'
+import {
+  fetchCrmMemberList,
+  getCrmSession,
+  isCrmSuperAdmin,
+} from '../api/crm.api'
+import { CrmPageHeader } from '../components/CrmPageHeader'
+import type { CrmListKind, CrmMember } from '../types'
+
+interface MemberListPageProps {
+  kind: CrmListKind
+}
+
+const LIST_META: Record<
+  CrmListKind,
+  { title: string; description: string; empty: string }
+> = {
+  life: {
+    title: 'Life Time Members',
+    description: 'List of all active lifetime members in the system.',
+    empty: 'No lifetime members found.',
+  },
+  patron: {
+    title: 'Patron Members',
+    description: 'List of all active patron members in the system.',
+    empty: 'No patron members found.',
+  },
+  new: {
+    title: 'New Registrations',
+    description: 'Members who recently registered and are awaiting MID assignment.',
+    empty: 'No new registrations found.',
+  },
+  pending: {
+    title: 'Pending MID',
+    description: 'Registrations awaiting Membership ID assignment.',
+    empty: 'No pending MID registrations found.',
+  },
+}
+
+function amountLabel(value: unknown): string {
+  const amount = Number(value)
+  if (!Number.isFinite(amount) || amount <= 0) return String(value ?? '—')
+  return formatINR(amount)
+}
+
+function columnList(kind: CrmListKind): string[] {
+  switch (kind) {
+    case 'new':
+      return ['SL No', 'Amount', 'Full Name', 'Mobile', 'Intro By', 'Reg Date', 'Actions']
+    case 'pending':
+      return ['SL No', 'Full Name', 'Mobile', 'Amount', 'Introduced By', 'Reg Date', 'Actions']
+    default:
+      return ['SL No', 'MID', 'Full Name', 'Mobile', 'Intro By', 'Actions']
+  }
+}
+
+export function MemberListPage({ kind }: MemberListPageProps) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [query, setQuery] = useState('')
+  const superAdmin = isCrmSuperAdmin(getCrmSession())
+  const meta = LIST_META[kind]
+
+  const { data, error, reload } = useLoader<CrmMember[]>(
+    () => fetchCrmMemberList(kind),
+    kind,
+  )
+
+  const rows = useMemo(() => {
+    const list = data ?? []
+    const term = query.trim().toLowerCase()
+    if (!term) return list
+    return list.filter((member) =>
+      [member.name, member.user_mobile_number, member.user_mid, member.f_mintroby]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(term)),
+    )
+  }, [data, query])
+
+  function goView(member: CrmMember) {
+    if (!member.id) return
+    navigate(buildRoutePath(ROUTES.crmMemberView, { id: String(member.id) }), {
+      state: { from: location.pathname },
+    })
+  }
+
+  function goEdit(member: CrmMember) {
+    if (!member.id) return
+    navigate(buildRoutePath(ROUTES.crmMemberEdit, { id: String(member.id) }), {
+      state: { from: location.pathname },
+    })
+  }
+
+  function goAssign(member: CrmMember) {
+    if (!member.id) return
+    navigate(buildRoutePath(ROUTES.crmAssignMid, { id: String(member.id) }), {
+      state: { from: location.pathname },
+    })
+  }
+
+  function renderActions(member: CrmMember, compact = false) {
+    return (
+      <div className="flex items-center gap-1.5">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => goView(member)}
+          aria-label={`View ${member.name ?? 'member'}`}
+          title="View"
+          className="px-2.5"
+        >
+          <Eye className="size-4" />
+          {compact ? 'View' : null}
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => goEdit(member)}
+          aria-label={`Edit ${member.name ?? 'member'}`}
+          title="Edit"
+          className="px-2.5"
+        >
+          <Pencil className="size-4" />
+          {compact ? 'Edit' : null}
+        </Button>
+        {superAdmin && (kind === 'new' || kind === 'pending') ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => goAssign(member)}
+            aria-label={`Assign MID to ${member.name ?? 'member'}`}
+            title="Assign MID"
+            className="px-2.5 text-brand-700"
+          >
+            <KeyRound className="size-4" />
+            {compact ? 'Assign MID' : null}
+          </Button>
+        ) : null}
+      </div>
+    )
+  }
+
+  return (
+    <div>
+      <CrmPageHeader
+        title={meta.title}
+        description={meta.description}
+        actions={
+          <Button variant="outline" size="sm" onClick={reload}>
+            <RefreshCw className="size-3.5" /> Refresh
+          </Button>
+        }
+      />
+
+      {error ? (
+        <PageError
+          message={`Could not load ${meta.title.toLowerCase()}. Please try again.`}
+          onRetry={reload}
+        />
+      ) : data === null ? (
+        <PageLoading label={`Loading ${meta.title.toLowerCase()}...`} />
+      ) : (
+        <div className="rounded-2xl border border-brand-900/10 bg-white p-4 shadow-soft sm:p-5">
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <label className="relative block w-full sm:max-w-sm">
+              <span className="sr-only">Search {meta.title}</span>
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+              <Input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search by name, mobile, MID..."
+                className="pl-9"
+              />
+            </label>
+            <p className="text-xs font-semibold text-ink-soft">
+              {rows.length} {rows.length === 1 ? 'record' : 'records'}
+            </p>
+          </div>
+
+          {rows.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-brand-900/15 bg-cream-50 px-4 py-12 text-center">
+              <p className="text-sm font-semibold text-ink-soft">
+                {query.trim() ? 'No records match your search.' : meta.empty}
+              </p>
+            </div>
+          ) : (
+            <>
+              {/* Desktop table */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full min-w-[720px] text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-brand-900/10 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+                      {columnList(kind).map((column) => (
+                        <th key={column} className="px-3 py-3">
+                          {column}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((member, index) => (
+                      <tr
+                        key={`${member.id ?? index}-${index}`}
+                        className="border-b border-brand-900/5 last:border-0 hover:bg-cream-50/70"
+                      >
+                        <td className="px-3 py-3 text-ink-soft">{index + 1}</td>
+                        {kind === 'life' || kind === 'patron' ? (
+                          <td className="px-3 py-3 font-bold text-brand-800">
+                            {member.user_mid || '—'}
+                          </td>
+                        ) : null}
+                        {kind === 'new' ? (
+                          <td className="px-3 py-3 font-semibold text-ink-soft">
+                            {amountLabel(member.priceaga)}
+                          </td>
+                        ) : null}
+                        <td className="px-3 py-3 font-semibold text-ink">
+                          {member.name || '—'}
+                        </td>
+                        <td className="px-3 py-3 text-ink-soft">
+                          {member.user_mobile_number || '—'}
+                        </td>
+                        {kind === 'pending' ? (
+                          <td className="px-3 py-3 font-semibold text-ink-soft">
+                            {amountLabel(member.priceaga)}
+                          </td>
+                        ) : null}
+                        <td className="px-3 py-3 text-ink-soft">
+                          {member.f_mintroby || '—'}
+                        </td>
+                        {kind === 'new' || kind === 'pending' ? (
+                          <td className="px-3 py-3 text-ink-soft">
+                            {member.reg_date ? formatDate(String(member.reg_date)) : '—'}
+                          </td>
+                        ) : null}
+                        <td className="px-3 py-3">{renderActions(member)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile cards */}
+              <div className="space-y-3 md:hidden">
+                {rows.map((member, index) => (
+                  <article
+                    key={`${member.id ?? index}-m`}
+                    className="rounded-2xl border border-brand-900/10 bg-cream-50/60 p-4"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+                          #{index + 1} {member.user_mid ? `• MID ${member.user_mid}` : ''}
+                        </p>
+                        <h2 className="mt-1 truncate font-display text-lg font-bold text-brand-900">
+                          {member.name || '—'}
+                        </h2>
+                      </div>
+                      {(kind === 'new' || kind === 'pending') && member.priceaga ? (
+                        <span className="whitespace-nowrap rounded-full bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-800">
+                          {amountLabel(member.priceaga)}
+                        </span>
+                      ) : null}
+                    </div>
+                    <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                      <div>
+                        <dt className="font-bold uppercase tracking-wide text-muted">Mobile</dt>
+                        <dd className="mt-0.5 text-ink">{member.user_mobile_number || '—'}</dd>
+                      </div>
+                      <div>
+                        <dt className="font-bold uppercase tracking-wide text-muted">Intro By</dt>
+                        <dd className="mt-0.5 text-ink">{member.f_mintroby || '—'}</dd>
+                      </div>
+                      {kind === 'new' || kind === 'pending' ? (
+                        <div>
+                          <dt className="font-bold uppercase tracking-wide text-muted">Reg Date</dt>
+                          <dd className="mt-0.5 text-ink">
+                            {member.reg_date ? formatDate(String(member.reg_date)) : '—'}
+                          </dd>
+                        </div>
+                      ) : null}
+                    </dl>
+                    <div className="mt-3 flex flex-wrap gap-2 border-t border-brand-900/10 pt-3">
+                      {renderActions(member, true)}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

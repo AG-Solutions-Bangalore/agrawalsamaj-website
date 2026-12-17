@@ -36,6 +36,21 @@
 
   --shadow-soft: 0 12px 32px -18px rgb(65 10 21 / 0.28);
   --shadow-card: 0 20px 45px -30px rgb(65 10 21 / 0.35);
+
+  /* Agrawal Trade Fair 2.0 — 2027 dedicated page palette */
+  --color-atf-navy: #101d3f;
+  --color-atf-navy-soft: #1c2d5a;
+  --color-atf-saffron: #ee6a1f;
+  --color-atf-saffron-dark: #d4550f;
+  --color-atf-amber: #f3b53b;
+  --color-atf-green: #1f7a54;
+  --color-atf-ivory: #faf7f2;
+  --color-atf-line: #e9e1d5;
+  --color-atf-slate: #58627c;
+  --color-atf-muted: #7b8499;
+  --container-8xl: 90rem;
+  --shadow-atf: 0 22px 55px -30px rgb(16 29 63 / 0.45);
+  --shadow-atf-soft: 0 14px 36px -24px rgb(16 29 63 / 0.38);
 }
 
 @layer base {
@@ -206,6 +221,84 @@
     radial-gradient(circle at 88% 8%, rgb(142 27 46 / 0.08), transparent 36%);
 }
 
+/* Agrawal Trade Fair 2.0 — scroll reveal and ambient motion */
+@keyframes atf-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(238 106 31 / 0.45);
+  }
+
+  70% {
+    box-shadow: 0 0 0 10px rgb(238 106 31 / 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgb(238 106 31 / 0);
+  }
+}
+
+@keyframes atf-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes atf-shine {
+  from {
+    transform: translateX(-120%);
+  }
+
+  to {
+    transform: translateX(220%);
+  }
+}
+
+.atf-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.atf-reveal-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.atf-live-dot {
+  animation: atf-pulse-ring 2s ease-out infinite;
+}
+
+.atf-float {
+  animation: atf-float 6s ease-in-out infinite;
+}
+
+.atf-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+
+.atf-shine:hover::after {
+  animation: atf-shine 0.9s ease;
+}
+
+.atf-no-scrollbar {
+  scrollbar-width: none;
+}
+
+.atf-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -224,6 +317,21 @@
 
   .ask-marquee-wrap {
     overflow-x: auto;
+  }
+
+  .atf-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .atf-float,
+  .atf-live-dot {
+    animation: none;
+  }
+
+  .atf-shine:hover::after {
+    animation: none;
   }
 }
 

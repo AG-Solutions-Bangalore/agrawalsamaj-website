@@ -4,6 +4,7 @@ import {
   HOME_SEO,
   ORGANIZATION,
   ROUTES,
+  TRADE_FAIR,
 } from '../../constants/index.ts'
 import { PRERENDER_ROUTES, toCanonicalUrl } from '../routes.ts'
 
@@ -21,10 +22,6 @@ const DEFAULT_PUBLIC_PAGES: Record<string, { title: string; description: string 
   [ROUTES.about]: {
     title: 'About & Heritage',
     description: `The story of Maharaja Agrasen, the origin of the Agrawal community, and the heritage and seva legacy of ${ORGANIZATION.displayName}.`,
-  },
-  [ROUTES.members]: {
-    title: 'All Committee Members',
-    description: `Directory of committee members across Main Executive, Yuva, and Mahila wings.`,
   },
   [ROUTES.membersCommittee]: {
     title: COMMITTEE_WINGS[0]?.name ?? 'Main Executive Committee',
@@ -53,6 +50,10 @@ const DEFAULT_PUBLIC_PAGES: Record<string, { title: string; description: string 
   [ROUTES.blogs]: {
     title: 'News & Blogs',
     description: `Announcements, circulars, and stories from ${ORGANIZATION.displayName}.`,
+  },
+  [ROUTES.tradeFair]: {
+    title: TRADE_FAIR.name,
+    description: `${TRADE_FAIR.edition} — ${TRADE_FAIR.tagline} on ${TRADE_FAIR.dates.display}, ${TRADE_FAIR.timings} at ${TRADE_FAIR.venue.full}.`,
   },
   [ROUTES.contact]: {
     title: 'Contact Us',
@@ -156,7 +157,7 @@ export function generateAiCatalogJson(): string {
         identifier: `urn:ard:${hostname}:web:members`,
         displayName: 'Committee Members Directory',
         type: 'text/html',
-        url: toCanonicalUrl(siteUrl, ROUTES.members),
+        url: toCanonicalUrl(siteUrl, ROUTES.membersCommittee),
         description: `Directory of committee members across Main Executive, Yuva, and Mahila committees.`,
         representativeQueries: [
           `List executive committee members of ${ORGANIZATION.displayName}`,
