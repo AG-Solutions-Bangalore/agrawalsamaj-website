@@ -13,6 +13,7 @@ import type { DataRouter } from 'react-router-dom'
 import { useAgenticWebMcp } from './agentic/webmcp/useWebMcp'
 import { resolveSeo, type RouteSeoConfig } from './config'
 import { buildHeadDescriptors } from './head'
+import { normalizeRoutePath } from './routes'
 
 export interface SeoProps extends Partial<RouteSeoConfig> {
   router?: DataRouter
@@ -150,7 +151,15 @@ export function Seo({ router, pathname, ...propOverrides }: SeoProps) {
   const head = buildHeadDescriptors(seo)
 
   useEffect(() => {
+    const prerenderedRoute = document
+      .querySelector('meta[name="ask-prerender-route"]')
+      ?.getAttribute('content')
+    const mismatchedSsg =
+      Boolean(prerenderedRoute) &&
+      prerenderedRoute!.toLowerCase() !== normalizeRoutePath(activePathname).toLowerCase()
+
     if (
+      mismatchedSsg ||
       activePathname !== initialPathname ||
       mergedOverrides !== null ||
       document.querySelector('meta[data-ssg-seo]') === null

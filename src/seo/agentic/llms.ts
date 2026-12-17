@@ -4,6 +4,7 @@ import {
   HOME_SEO,
   ORGANIZATION,
   ROUTES,
+  TRADE_FAIR,
 } from '../../constants/index.ts'
 import { PRERENDER_ROUTES, toCanonicalUrl } from '../routes.ts'
 
@@ -49,6 +50,10 @@ const DEFAULT_PUBLIC_PAGES: Record<string, { title: string; description: string 
   [ROUTES.blogs]: {
     title: 'News & Blogs',
     description: `Announcements, circulars, and stories from ${ORGANIZATION.displayName}.`,
+  },
+  [ROUTES.tradeFair]: {
+    title: TRADE_FAIR.name,
+    description: `${TRADE_FAIR.edition} — ${TRADE_FAIR.tagline} on ${TRADE_FAIR.dates.display}, ${TRADE_FAIR.timings} at ${TRADE_FAIR.venue.full}.`,
   },
   [ROUTES.contact]: {
     title: 'Contact Us',

@@ -235,6 +235,8 @@ export function WebLayout() {
     [resolvedCompany, companyError, reloadCompany],
   )
   const pageSlug = pathname === '/' ? 'home' : pathname.replace(/^\/+/, '').replace(/\//g, '-')
+  const isTradeFairPage =
+    pathname.toLowerCase().replace(/\/+$/, '') === ROUTES.tradeFair.toLowerCase()
   const hasTopContact = Boolean(resolvedCompany?.mobile || resolvedCompany?.email || resolvedCompany?.address)
   const hasFooterContact = Boolean(
     resolvedCompany?.address || resolvedCompany?.mobile || resolvedCompany?.landline || resolvedCompany?.email,
@@ -333,7 +335,7 @@ export function WebLayout() {
     )
 
   return (
-    <div className="flex min-h-screen flex-col bg-cream-50">
+    <div className={cn('flex min-h-screen flex-col', isTradeFairPage ? 'bg-white' : 'bg-cream-50')}>
       <div className={cn('bg-brand-950 text-cream-100', !hasTopContact && 'hidden md:block')}>
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1 text-[11px] sm:px-6 sm:py-1.5 md:py-2 md:text-xs">
           {hasTopContact && (
@@ -554,9 +556,13 @@ export function WebLayout() {
         <LayoutCompanyContext.Provider value={companyContextValue}>
           <Outlet />
         </LayoutCompanyContext.Provider>
-        <ClientsStrip />
-        <TestimonialsSection page={pageSlug} />
-        <FaqSection slug={pageSlug} />
+        {!isTradeFairPage ? (
+          <>
+            <ClientsStrip />
+            <TestimonialsSection page={pageSlug} />
+            <FaqSection slug={pageSlug} />
+          </>
+        ) : null}
       </main>
 
       <footer className="relative mt-auto text-cream-100">

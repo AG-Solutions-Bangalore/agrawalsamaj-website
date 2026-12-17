@@ -10,6 +10,7 @@ import { GalleryPage } from '@/modules/web/gallery'
 import { HomePage } from '@/modules/web/home'
 import { CommitteeMembersPage } from '@/modules/web/members'
 import { MembershipPage } from '@/modules/web/membership'
+import { TradeFairPage } from '@/modules/web/trade-fair'
 
 /** Centralised public website route configuration. */
 export const webRoutes: RouteObject = {
@@ -35,3 +36,12 @@ export const webRoutes: RouteObject = {
     { path: '*', Component: NotFoundPage },
   ],
 }
+
+/**
+ * Standalone public routes that ship their own navbar and footer instead of
+ * the shared `WebLayout` chrome. `TradeFairPage` owns its full page frame.
+ */
+export const standaloneWebRoutes: RouteObject[] = [
+  { path: ROUTES.tradeFair, Component: TradeFairPage },
+  { path: ROUTES.tradeFairAlias, Component: TradeFairPage },
+]

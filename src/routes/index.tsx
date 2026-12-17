@@ -1,9 +1,9 @@
 import { createBrowserRouter, type RouteObject } from 'react-router-dom'
 import { crmRoutes } from './crm.routes'
-import { webRoutes } from './web.routes'
+import { standaloneWebRoutes, webRoutes } from './web.routes'
 
 /** Single source of truth for all application routes. */
-export const routeConfig: RouteObject[] = [webRoutes, ...crmRoutes]
+export const routeConfig: RouteObject[] = [webRoutes, ...standaloneWebRoutes, ...crmRoutes]
 
 export function createAppRouter() {
   return createBrowserRouter(routeConfig)

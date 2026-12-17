@@ -17,6 +17,8 @@ export const ROUTES = {
   gallery: '/gallery',
   blogs: '/blogs',
   blogDetail: '/blogs/:slug',
+  tradeFair: '/atf-2.0',
+  tradeFairAlias: '/atf-2.O',
   members: '/members',
   membersCommittee: '/members/committee',
   membersYuva: '/members/yuva',
@@ -1320,6 +1322,1100 @@ export const HERO_COPY = {
 } as const
 
 // ---------------------------------------------------------------------------
+// Agrawal Trade Fair 2.0 — 2027
+// ---------------------------------------------------------------------------
+
+const ATF_WHATSAPP_BASE = 'https://wa.me/919945689369'
+
+function atfWhatsApp(message: string): string {
+  return `${ATF_WHATSAPP_BASE}?text=${encodeURIComponent(message)}`
+}
+
+export interface TradeFairHighlight {
+  id: string
+  value: string
+  label: string
+  icon: 'footfall' | 'industries' | 'stalls' | 'food'
+}
+
+export interface TradeFairPillar {
+  id: 'vision' | 'mission' | 'values'
+  title: string
+  description?: string
+  values?: string[]
+}
+
+export interface TradeFairLookingCategory {
+  id: string
+  label: string
+  icon: string
+}
+
+export interface TradeFairObjective {
+  id: string
+  number: string
+  title: string
+  description: string
+  icon: 'trophy' | 'handshake' | 'growth' | 'book' | 'community'
+}
+
+export interface TradeFairStallVariant {
+  size: string
+  price: number
+}
+
+export interface TradeFairStall {
+  id: 'premium' | 'b2b' | 'food'
+  name: string
+  price: number
+  priceSuffix?: string
+  size: string
+  description: string
+  inclusions: string
+  image: string
+  imageAlt: string
+  variants?: TradeFairStallVariant[]
+  ctaLabel: string
+  whatsappUrl: string
+  tone: 'navy' | 'orange' | 'amber'
+}
+
+export interface TradeFairBenefit {
+  title: string
+  description: string
+}
+
+export interface TradeFairSponsorTier {
+  id: 'title' | 'co-title' | 'powered-by' | 'gold' | 'silver'
+  name: string
+  price?: number
+  priceLabel?: string
+  slots: string
+  icon: 'crown' | 'handshake' | 'bolt' | 'award' | 'medal'
+  confirmed: boolean
+  benefits: TradeFairBenefit[]
+  benefitsNote?: string
+  whatsappUrl: string
+}
+
+export interface TradeFairPartner {
+  id: string
+  name: string
+  logo?: string
+  wordmark: 'sattva' | 'pride' | 'yokohama' | 'godrej' | 'kvb' | 'au' | 'idfc'
+}
+
+export interface TradeFairPartnerGroup {
+  id: 'title' | 'co-partner' | 'banking'
+  label: string
+  partners: TradeFairPartner[]
+}
+
+export interface TradeFairImpactStat {
+  id: string
+  value: string
+  label: string
+  note?: string
+}
+
+export interface TradeFairGalleryItem {
+  id: string
+  image: string
+  alt: string
+  caption: string
+}
+
+export interface TradeFairPublicityColumn {
+  id: string
+  title: string
+  icon: 'megaphone' | 'monitor' | 'share'
+  items: string[]
+}
+
+export interface TradeFairCommitteeMember {
+  id: string
+  role: string
+  name: string
+}
+
+export interface TradeFairConvenor {
+  id: string
+  name: string
+  phone: string
+  phoneHref: string
+}
+
+export interface TradeFairExhibitorGroup {
+  id: string
+  label: string
+  subtitle: string
+  shortLabel: string
+  items: string[]
+}
+
+export interface TradeFairFooterLink {
+  label: string
+  href: string
+}
+
+export interface TradeFairContent {
+  name: string
+  shortName: string
+  edition: string
+  tagline: string
+  quote: string
+  organiser: string
+  presentedBy: string
+  presentedByTagline: string
+  dates: {
+    isoStart: string
+    isoEnd: string
+    display: string
+    short: string
+    duration: string
+  }
+  timings: string
+  venue: {
+    name: string
+    full: string
+    city: string
+    mapUrl: string
+  }
+  links: {
+    brochure: string
+    galleryDrive: string
+    stallBooking: string
+    visitorRegistration: string
+    whatsapp: string
+    email: string
+  }
+  hero: {
+    image: string
+    imageAlt: string
+    showcaseImage: string
+    showcaseAlt: string
+    badgeImage: string
+    badgeAlt: string
+    sideImages: Array<{ image: string; alt: string }>
+  }
+  highlights: TradeFairHighlight[]
+  pillars: TradeFairPillar[]
+  pillarsAccentImage: string
+  pillarsNote: string
+  lookingFor: {
+    title: string
+    subtitle: string
+    closingNote: string
+    categories: TradeFairLookingCategory[]
+  }
+  objectives: {
+    title: string
+    intro: string
+    items: TradeFairObjective[]
+  }
+  stalls: {
+    eyebrow: string
+    title: string
+    subtitle: string
+    items: TradeFairStall[]
+    facilitiesTitle: string
+    facilities: string[]
+    note: string
+  }
+  sponsorship: {
+    eyebrow: string
+    title: string
+    subtitle: string
+    tiers: TradeFairSponsorTier[]
+    note: string
+  }
+  partners: {
+    eyebrow: string
+    title: string
+    subtitle: string
+    groups: TradeFairPartnerGroup[]
+  }
+  impact: {
+    eyebrow: string
+    title: string
+    subtitle: string
+    backgroundImage: string
+    stats: TradeFairImpactStat[]
+  }
+  gallery: {
+    eyebrow: string
+    title: string
+    subtitle: string
+    featured: TradeFairGalleryItem
+    items: TradeFairGalleryItem[]
+  }
+  publicity: {
+    title: string
+    intro: string
+    columns: TradeFairPublicityColumn[]
+    tagline: string
+  }
+  venueSection: {
+    eyebrow: string
+    title: string
+    subtitle: string
+    image: string
+    imageAlt: string
+    datesLabel: string
+    datesValue: string
+    timingsLabel: string
+    timingsValue: string
+    venueLabel: string
+    venueValue: string
+    mapButtonLabel: string
+    mapCaption: string
+  }
+  committee: {
+    eyebrow: string
+    title: string
+    subtitle: string
+    enquiryTitle: string
+    members: TradeFairCommitteeMember[]
+    convenors: TradeFairConvenor[]
+    email: string
+    whatsappUrl: string
+  }
+  footer: {
+    tagline: string
+    copyright: string
+    editionNote: string
+    links: TradeFairFooterLink[]
+  }
+  exhibitorGroups: TradeFairExhibitorGroup[]
+  exhibitorDirectoryLabel: string
+}
+
+export const TRADE_FAIR: TradeFairContent = {
+  name: 'Agrawal Trade Fair 2.0',
+  shortName: 'ATF 2.0',
+  edition: '2nd Edition • 2027',
+  tagline: 'Bengaluru • Mega B2B & B2C Business Expo',
+  quote: 'Where 20,000+ Opportunities & Leading Brands Unite Under One Roof',
+  organiser: 'Agrawal Samaj Karnataka (Regd.)',
+  presentedBy: 'SATTVA',
+  presentedByTagline: "TRUST, IT'S WHAT WE BUILD.",
+  dates: {
+    isoStart: '2027-01-23T09:00:00+05:30',
+    isoEnd: '2027-01-24T18:00:00+05:30',
+    display: '23rd & 24th January, 2027',
+    short: '23rd & 24th Jan, 2027',
+    duration: '2 Days',
+  },
+  timings: '09:00 AM – 06:00 PM',
+  venue: {
+    name: 'Princess Shrine, Palace Ground',
+    full: 'Princess Shrine, Palace Ground, Gate No. 9, Bengaluru',
+    city: 'Bengaluru',
+    mapUrl:
+      'https://www.google.com/maps/search/?api=1&query=Princess+Shrine%2C+Palace+Ground%2C+Gate+No.+9%2C+Bengaluru',
+  },
+  links: {
+    brochure: '/assets/trade-fair/Agrawal-Trade-Fair-2027-Brochure.pdf',
+    galleryDrive: 'https://drive.google.com/drive/folders/1Hdh3EOtwYpFjivGgYHcANn6_XipWlLvI',
+    stallBooking: atfWhatsApp(
+      'Hello, I am interested in booking a stall at Agrawal Trade Fair 2.0 (23-24 January 2027). Please share the availability and details.',
+    ),
+    visitorRegistration: atfWhatsApp(
+      'Hello, I would like to register as a visitor for Agrawal Trade Fair 2.0 (23-24 January 2027). Please share the registration details.',
+    ),
+    whatsapp: atfWhatsApp(
+      'Hello, I have an enquiry about Agrawal Trade Fair 2.0 (23-24 January 2027).',
+    ),
+    email: 'info@agrawalsamaj.co',
+  },
+  hero: {
+    image: '/images/trade-fair/hero-banner-bg.jpg',
+    imageAlt: 'Agrawal Trade Fair 2.0 exhibition banner backdrop with Bengaluru Palace heritage skyline and indoor trade booths',
+    showcaseImage: '/images/trade-fair/hero-expo-hall.jpg',
+    showcaseAlt: 'Bustling indoor B2B and B2C exhibition hall corridor at Agrawal Trade Fair 2.0 in Bengaluru',
+    badgeImage: '/images/trade-fair/edition-seal-2027.png',
+    badgeAlt: '2nd Edition 2027 official emblem',
+    sideImages: [
+      {
+        image: '/images/trade-fair/hero-side-1.jpg',
+        alt: 'Visitors walking through a bustling indoor exhibition aisle at Agrawal Trade Fair 2025',
+      },
+      {
+        image: '/images/trade-fair/hero-side-2.jpg',
+        alt: 'Exhibitors and buyers interacting at a stall during Agrawal Trade Fair 2025',
+      },
+    ],
+  },
+  highlights: [
+    { id: 'footfalls', value: '20,000+', label: 'Expected Footfalls', icon: 'footfall' },
+    { id: 'industries', value: '20+', label: 'Industries', icon: 'industries' },
+    { id: 'stalls', value: 'Premium & B2B', label: 'Exhibition Stalls', icon: 'stalls' },
+    { id: 'food', value: 'Curated', label: 'Food Zone', icon: 'food' },
+  ],
+  pillars: [
+    {
+      id: 'vision',
+      title: 'Our Vision',
+      description:
+        'To increase bonding and togetherness within our community to strengthen our people — building a community where everyone, regardless of experience or background, can explore their creativity and connect with others.',
+    },
+    {
+      id: 'mission',
+      title: 'Our Mission',
+      description:
+        'To promote and support strategic giving, fostering impactful philanthropy that addresses systemic challenges, empowers communities, and advances social equality for a more inclusive and equitable society.',
+    },
+    {
+      id: 'values',
+      title: 'Our Values',
+      values: [
+        'Trust',
+        'Flexibility',
+        'Support',
+        'Dedication',
+        'Collaboration',
+        'Resilience',
+        'Innovation',
+      ],
+    },
+  ],
+  pillarsAccentImage: '/images/trade-fair/pillar-sunrise.jpg',
+  pillarsNote:
+    "Rooted in Maharaja Agrasen's Ideals — Building a Stronger, Connected Community",
+  lookingFor: {
+    title: 'We Are Looking For – Entrepreneurs',
+    subtitle:
+      'Showcase your business, connect with potential customers and discover new opportunities across diverse industries.',
+    closingNote: 'Many More Dynamic Ventures Are Welcomed',
+    categories: [
+      { id: 'real-estate', label: 'Real Estate', icon: 'building' },
+      { id: 'stationery', label: 'Stationery', icon: 'pencil' },
+      { id: 'interior-design', label: 'Interior Design', icon: 'armchair' },
+      { id: 'chemicals', label: 'Chemicals', icon: 'flask' },
+      { id: 'education', label: 'Education', icon: 'graduation' },
+      { id: 'holiday-tours', label: 'Holiday Tours & Travels', icon: 'plane' },
+      { id: 'start-ups', label: 'Start-Ups', icon: 'rocket' },
+      { id: 'textile-industry', label: 'Textile Industry', icon: 'layers' },
+      { id: 'banking-insurance', label: 'Banking & Insurance', icon: 'landmark' },
+      { id: 'household', label: 'Household (Grih Udyog, Aachar, Papad)', icon: 'home' },
+      { id: 'steel-industry', label: 'Steel Industry', icon: 'factory' },
+      { id: 'organic-food', label: 'Organic Food', icon: 'leaf' },
+      { id: 'ceramics', label: 'Ceramics', icon: 'boxes' },
+      { id: 'logistics', label: 'Logistics', icon: 'truck' },
+      { id: 'boutique-fashion', label: 'Boutique & Fashion', icon: 'shirt' },
+      { id: 'plastic-industries', label: 'Plastic Industries', icon: 'package' },
+      { id: 'automobile', label: 'Automobile', icon: 'car' },
+      { id: 'e-commerce', label: 'E-Commerce', icon: 'cart' },
+      { id: 'electric-vehicles', label: 'Electric Vehicles', icon: 'zap' },
+      { id: 'pharma', label: 'Pharma', icon: 'pill' },
+      { id: 'builders-developers', label: 'Builders & Developers', icon: 'hardhat' },
+      { id: 'toys', label: 'Toys', icon: 'toy' },
+    ],
+  },
+  objectives: {
+    title: 'Objectives of the Trade Fair',
+    intro:
+      'Organizing an open trade fair in its 2nd Edition to showcase and promote Agrawal community products, services, and industries across B2B and B2C sectors.',
+    items: [
+      {
+        id: 'showcase',
+        number: '01',
+        title: 'Showcase Excellence',
+        description: 'Highlight the quality, innovation, and diversity of Agrawal businesses.',
+        icon: 'trophy',
+      },
+      {
+        id: 'networking',
+        number: '02',
+        title: 'Facilitate Networking',
+        description:
+          'Create high-value opportunities for businesses, entrepreneurs, and consumers to connect.',
+        icon: 'handshake',
+      },
+      {
+        id: 'growth',
+        number: '03',
+        title: 'Boost Growth',
+        description:
+          'Drive market expansion and sales by connecting businesses with potential clients.',
+        icon: 'growth',
+      },
+      {
+        id: 'knowledge',
+        number: '04',
+        title: 'Knowledge Sharing',
+        description:
+          'Conduct workshops and discussions on industry trends and business strategies.',
+        icon: 'book',
+      },
+      {
+        id: 'community',
+        number: '05',
+        title: 'Community Engagement',
+        description:
+          'Strengthen the Agrawal business identity and engage a wider audience.',
+        icon: 'community',
+      },
+    ],
+  },
+  stalls: {
+    eyebrow: 'Exhibition Participation',
+    title: 'Exhibition Stalls & Booking',
+    subtitle:
+      'Choose the right stall for your business and showcase your products to 20,000+ visitors.',
+    items: [
+      {
+        id: 'premium',
+        name: 'Premium Stall',
+        price: 150000,
+        priceSuffix: 'Onwards',
+        size: '6 m × 3 m Onwards',
+        description: 'Ideal for leading brands with high visibility.',
+        inclusions: 'Custom Food Coupons, Tables, Chairs, Plug Point for Laptop & TV',
+        image: '/images/trade-fair/stall-premium-card.jpg',
+        imageAlt: 'Premium 6 m × 3 m custom-built exhibition pavilion for Agrawal Trade Fair 2.0',
+        variants: [
+          { size: '6 m × 3 m', price: 150000 },
+          { size: '6 m × 4 m', price: 200000 },
+          { size: '6 m × 6 m', price: 300000 },
+        ],
+        ctaLabel: 'Book Premium Stall',
+        whatsappUrl: atfWhatsApp(
+          'Hello, I am interested in booking a Premium Stall at Agrawal Trade Fair 2.0 (23-24 January 2027). Please share the availability and details.',
+        ),
+        tone: 'navy',
+      },
+      {
+        id: 'b2b',
+        name: 'B2B Stall',
+        price: 50000,
+        size: '10 ft × 10 ft',
+        description: 'Perfect for business networking and lead generation.',
+        inclusions: '2 Food Coupons, 3 Tables, 2 Chairs, Plug Point for Laptop & TV',
+        image: '/images/trade-fair/stall-b2b-card.jpg',
+        imageAlt: 'Modular 10 ft × 10 ft B2B exhibition stall inside the Agrawal Trade Fair 2.0 hall',
+        ctaLabel: 'Book B2B Stall',
+        whatsappUrl: atfWhatsApp(
+          'Hello, I am interested in booking a B2B Stall at Agrawal Trade Fair 2.0 (23-24 January 2027). Please share the availability and details.',
+        ),
+        tone: 'orange',
+      },
+      {
+        id: 'food',
+        name: 'Food Stall',
+        price: 31000,
+        size: '20 ft × 20 ft',
+        description: 'Be part of the curated Food Zone.',
+        inclusions: 'Tables, Chairs, Plug Point & Food Counter Setup',
+        image: '/images/trade-fair/stall-food-card.jpg',
+        imageAlt: 'Curated 20 ft × 20 ft Food Zone canopy pavilion at Agrawal Trade Fair 2.0',
+        ctaLabel: 'Book Food Stall',
+        whatsappUrl: atfWhatsApp(
+          'Hello, I am interested in booking a Food Stall at Agrawal Trade Fair 2.0 (23-24 January 2027). Please share the availability and details.',
+        ),
+        tone: 'amber',
+      },
+    ],
+    facilitiesTitle: 'Stall Facilities',
+    facilities: [
+      'Stall Setup & Basic Branding',
+      'Power Supply',
+      'Lighting',
+      'Security & Event Support',
+      'Common Amenities',
+      'High Visitor Footfall',
+    ],
+    note: 'GST applicable • T&C apply*',
+  },
+  sponsorship: {
+    eyebrow: 'Be a Key Partner',
+    title: 'Sponsorship Opportunities',
+    subtitle:
+      'Gain high brand visibility, strong market presence and direct engagement with a large business audience.',
+    tiers: [
+      {
+        id: 'title',
+        name: 'Title Sponsor',
+        slots: 'Exclusive',
+        icon: 'crown',
+        confirmed: true,
+        whatsappUrl: atfWhatsApp(
+          'Hello, I would like to connect regarding sponsorship opportunities at Agrawal Trade Fair 2.0 (23-24 January 2027).',
+        ),
+        benefits: [
+          {
+            title: 'Maximum Brand Visibility',
+            description:
+              'Exclusive naming rights and prominent logo placement across all event materials.',
+          },
+          {
+            title: 'Media Coverage',
+            description:
+              'Featured in press releases, interviews, and extensive promotional campaigns.',
+          },
+          {
+            title: 'Targeted Audience Engagement',
+            description:
+              "Direct access to the event's high-intent business and consumer audience.",
+          },
+          {
+            title: 'On-Site Promotion',
+            description:
+              'Opportunities to showcase products, services, or set up interactive booths.',
+          },
+          {
+            title: 'Digital Presence',
+            description:
+              'Featured in social media campaigns, hashtags, and online promotions.',
+          },
+          {
+            title: 'Credibility Boost',
+            description:
+              'Association with a flagship 2nd-edition community trade fair enhances brand trust.',
+          },
+          {
+            title: 'Networking Opportunities',
+            description:
+              'Direct access to industry leaders, influencers, and key stakeholders.',
+          },
+          {
+            title: 'Tailored Marketing',
+            description:
+              'Custom branding opportunities including contests, product placement, and VIP perks.',
+          },
+          {
+            title: 'Strong ROI',
+            description:
+              'Increased business leads, partnerships, and long-term customer loyalty.',
+          },
+        ],
+      },
+      {
+        id: 'co-title',
+        name: 'Co-Title Sponsor',
+        price: 1100000,
+        slots: '4 Slots',
+        icon: 'handshake',
+        confirmed: false,
+        whatsappUrl: atfWhatsApp(
+          'Hello, I am interested in the Co-Title Sponsorship (₹11,00,000) at Agrawal Trade Fair 2.0 (23-24 January 2027). Please share the details.',
+        ),
+        benefits: [
+          {
+            title: 'Shared Branding',
+            description:
+              'Prominent visibility alongside the Title Sponsor, with branding across event materials and promotions.',
+          },
+          {
+            title: 'Cost Efficiency',
+            description:
+              'Achieves high-impact exposure at a lower investment than the flagship Title Sponsorship.',
+          },
+          {
+            title: 'Media Exposure',
+            description:
+              'Featured in event advertisements, press releases, and media coverage alongside the Title Sponsor.',
+          },
+          {
+            title: 'Marketing Flexibility',
+            description:
+              'Opportunities to showcase products, services, or set up interactive exhibition booths.',
+          },
+          {
+            title: 'Digital Recognition',
+            description:
+              'Featured across social media campaigns, hashtags, and online event promotions.',
+          },
+          {
+            title: 'Credibility Boost',
+            description:
+              'Strengthens brand trust and market stature through official association with a flagship 2nd-edition expo across event websites and communications.',
+          },
+        ],
+      },
+      {
+        id: 'powered-by',
+        name: 'Powered By Sponsor',
+        price: 551000,
+        slots: '8 Slots',
+        icon: 'bolt',
+        confirmed: false,
+        whatsappUrl: atfWhatsApp(
+          'Hello, I am interested in the Powered By Sponsorship (₹5,51,000) at Agrawal Trade Fair 2.0 (23-24 January 2027). Please share the benefit entitlements.',
+        ),
+        benefits: [],
+        benefitsNote:
+          'Detailed benefit entitlements for the Powered By Sponsor tier (8 Slots • ₹5,51,000 + GST) are shared directly by the organising team on request.',
+      },
+      {
+        id: 'gold',
+        name: 'Gold Sponsor',
+        price: 200000,
+        slots: '12 Slots',
+        icon: 'award',
+        confirmed: false,
+        whatsappUrl: atfWhatsApp(
+          'Hello, I am interested in the Gold Sponsorship (₹2,00,000) at Agrawal Trade Fair 2.0 (23-24 January 2027). Please share the benefit entitlements.',
+        ),
+        benefits: [],
+        benefitsNote:
+          'Detailed benefit entitlements for the Gold Sponsor tier (12 Slots • ₹2,00,000 + GST) are shared directly by the organising team on request.',
+      },
+      {
+        id: 'silver',
+        name: 'Silver Sponsor',
+        price: 100000,
+        slots: '25 Slots',
+        icon: 'medal',
+        confirmed: false,
+        whatsappUrl: atfWhatsApp(
+          'Hello, I am interested in the Silver Sponsorship (₹1,00,000) at Agrawal Trade Fair 2.0 (23-24 January 2027). Please share the benefit entitlements.',
+        ),
+        benefits: [],
+        benefitsNote:
+          'Detailed benefit entitlements for the Silver Sponsor tier (25 Slots • ₹1,00,000 + GST) are shared directly by the organising team on request.',
+      },
+    ],
+    note: 'GST applicable • T&C apply*',
+  },
+  partners: {
+    eyebrow: 'Our Supporters',
+    title: 'Our Sponsors & Partners',
+    subtitle:
+      'Our valued partners who make Agrawal Trade Fair 2.0 a grand platform.',
+    groups: [
+      {
+        id: 'title',
+        label: 'Title Sponsor',
+        partners: [
+          {
+            id: 'sattva',
+            name: 'SATTVA',
+            logo: '/images/trade-fair/sattva-logo.jpg',
+            wordmark: 'sattva',
+          },
+        ],
+      },
+      {
+        id: 'co-partner',
+        label: 'Co-Partners',
+        partners: [
+          { id: 'pride-group', name: 'Pride Group', wordmark: 'pride' },
+          { id: 'yokohama', name: 'Yokohama', wordmark: 'yokohama' },
+          { id: 'godrej-properties', name: 'Godrej Properties', wordmark: 'godrej' },
+        ],
+      },
+      {
+        id: 'banking',
+        label: 'Banking Partners',
+        partners: [
+          { id: 'karur-vysya-bank', name: 'Karur Vysya Bank', wordmark: 'kvb' },
+          { id: 'au-small-finance-bank', name: 'AU Small Finance Bank', wordmark: 'au' },
+          { id: 'idfc-first-bank', name: 'IDFC FIRST Bank', wordmark: 'idfc' },
+        ],
+      },
+    ],
+  },
+  impact: {
+    eyebrow: 'Previous Edition (2025)',
+    title: 'Event Impact & Highlights',
+    subtitle:
+      'A grand success that created valuable business opportunities and lasting partnerships.',
+    backgroundImage: '/images/trade-fair/impact-banner-bg.jpg',
+    stats: [
+      {
+        id: 'footfalls',
+        value: '20,000+',
+        label: 'Expected Footfalls',
+        note: 'ATF 2.0 projection',
+      },
+      {
+        id: 'brands',
+        value: '156+',
+        label: 'Exhibitors (2025)',
+        note: 'Participating Brands',
+      },
+      { id: 'industries', value: '20+', label: 'Industries' },
+      { id: 'visibility', value: 'High', label: 'Brand Visibility' },
+      { id: 'leads', value: 'Multiple', label: 'Business Leads' },
+      { id: 'partnerships', value: 'Strong', label: 'Partnerships' },
+    ],
+  },
+  gallery: {
+    eyebrow: 'Previous Edition (2025)',
+    title: 'Event Gallery',
+    subtitle:
+      'Glimpses from our last Trade Fair – stalls, visitors, business interactions and memorable moments.',
+    featured: {
+      id: 'featured',
+      image: '/images/trade-fair/gallery-01.jpg',
+      alt: 'Visitors and exhibitors at the indoor exhibition aisles of Agrawal Trade Fair 2025',
+      caption: 'Event Highlights – 2025',
+    },
+    items: [
+      {
+        id: 'aisles',
+        image: '/images/trade-fair/gallery-01.jpg',
+        alt: 'Bustling indoor exhibition aisles at Agrawal Trade Fair 2025',
+        caption: 'Bustling indoor exhibition aisles',
+      },
+      {
+        id: 'buyers',
+        image: '/images/trade-fair/gallery-02.jpg',
+        alt: 'Exhibitors and buyers interacting at Agrawal Trade Fair 2025',
+        caption: 'Direct exhibitor & buyer interactions',
+      },
+      {
+        id: 'ribbon',
+        image: '/images/trade-fair/gallery-03.jpg',
+        alt: 'Inaugural ribbon-cutting ceremony at Agrawal Trade Fair 2025',
+        caption: 'Inaugural ribbon-cutting ceremony',
+      },
+      {
+        id: 'pavilions',
+        image: '/images/trade-fair/gallery-04.jpg',
+        alt: 'Custom-built corporate brand pavilions at Agrawal Trade Fair 2025',
+        caption: 'Custom-built corporate pavilions',
+      },
+      {
+        id: 'food',
+        image: '/images/trade-fair/gallery-05.jpg',
+        alt: 'Outdoor food court and community lawn at Agrawal Trade Fair 2025',
+        caption: 'Outdoor food court & community lawn',
+      },
+      {
+        id: 'twilight',
+        image: '/images/trade-fair/gallery-06.jpg',
+        alt: 'Illuminated twilight panorama of the Agrawal Trade Fair 2025 grounds',
+        caption: 'Illuminated twilight expo panorama',
+      },
+      {
+        id: 'lamp',
+        image: '/images/trade-fair/gallery-07.jpg',
+        alt: 'Dignitaries lighting the ceremonial lamp at the Agrawal Trade Fair 2025 opening',
+        caption: 'Opening ceremony — lighting of the lamp',
+      },
+      {
+        id: 'gate',
+        image: '/images/trade-fair/gallery-08.jpg',
+        alt: 'Royal entrance gate of Palace Ground, Bengaluru, dressed for Agrawal Trade Fair 2025',
+        caption: 'Palace Ground royal entrance gate',
+      },
+      {
+        id: 'outdoor',
+        image: '/images/trade-fair/gallery-09.jpg',
+        alt: 'Vibrant outdoor exhibition stalls plaza at Agrawal Trade Fair 2025',
+        caption: 'Vibrant outdoor exhibition stalls plaza',
+      },
+      {
+        id: 'stage',
+        image: '/images/trade-fair/gallery-10.jpg',
+        alt: 'Organising committee and volunteers at the Agrawal Trade Fair 2025 stage finale',
+        caption: 'Organising committee & stage finale',
+      },
+    ],
+  },
+  publicity: {
+    title: 'Marketing & Publicity Plan',
+    intro:
+      'A comprehensive multi-channel campaign to ensure maximum visibility, brand reach and footfall.',
+    columns: [
+      {
+        id: 'statewide',
+        title: 'Statewide Publicity',
+        icon: 'megaphone',
+        items: [
+          'Print media & newspaper ads (English, Kannada & Hindi)',
+          'FM radio promotions across Bengaluru & Karnataka',
+          'Posters & voluntary car branding statewide',
+          'Invitations to trade bodies, associations & Samaj chapters',
+          'Special event souvenir & commemorative magazine',
+        ],
+      },
+      {
+        id: 'digital',
+        title: 'Digital Outreach',
+        icon: 'monitor',
+        items: [
+          'WhatsApp outreach across 200+ community & business groups',
+          'Direct invitations to industrialists, traders & entrepreneurs',
+          'Online event promotions & registration links',
+          'Digital and print event brochure distribution',
+          'Exhibitor spotlight and sponsor promotion',
+        ],
+      },
+      {
+        id: 'social',
+        title: 'Social Media Marketing',
+        icon: 'share',
+        items: [
+          'Instagram Reels, Stories & geo-targeted ads',
+          'Facebook event page & B2B/B2C ad campaigns',
+          'YouTube promo trailers, Shorts & aftermovies',
+          'Bengaluru & Karnataka influencer collaborations',
+          'Exhibitor features, countdowns & live coverage',
+        ],
+      },
+    ],
+    tagline: 'Targeted. Multi-Channel. High Visibility. Maximum Footfall.',
+  },
+  venueSection: {
+    eyebrow: 'Event Details',
+    title: 'Event Venue & Timings',
+    subtitle:
+      'Join us at the prime venue in Bengaluru for two days of business, networking and opportunities.',
+    image: '/images/trade-fair/venue-palace.jpg',
+    imageAlt: 'Bengaluru Palace at Palace Ground, the landmark near the Agrawal Trade Fair 2.0 venue',
+    datesLabel: 'Event Dates',
+    datesValue: '23rd & 24th January, 2027',
+    timingsLabel: 'Event Timings',
+    timingsValue: '09:00 AM – 06:00 PM',
+    venueLabel: 'Venue',
+    venueValue: 'Princess Shrine, Palace Ground, Gate No. 9, Bengaluru',
+    mapButtonLabel: 'View on Google Maps',
+    mapCaption: 'Princess Shrine · Palace Ground · Gate No. 9',
+  },
+  committee: {
+    eyebrow: 'Event Team',
+    title: 'Organizing Committee & Contact',
+    subtitle: 'The team behind Agrawal Trade Fair 2.0',
+    enquiryTitle: 'For Enquiry & Participation',
+    members: [
+      { id: 'president', role: 'President', name: 'Subhash Bansal' },
+      { id: 'vp-1', role: 'Vice President', name: 'Sanjay Jallan' },
+      { id: 'vp-2', role: 'Vice President', name: 'Lalit Gupta' },
+      { id: 'secretary', role: 'Secretary', name: 'Satish Goyal' },
+      { id: 'treasurer', role: 'Treasurer', name: 'Ankit Modi' },
+    ],
+    convenors: [
+      { id: 'vikram', name: 'Vikram Agarwal', phone: '99456 89369', phoneHref: 'tel:+919945689369' },
+      { id: 'rohit', name: 'Rohit Kedia', phone: '99729 25515', phoneHref: 'tel:+919972925515' },
+      { id: 'ashok', name: 'Ashok Agarwal', phone: '93417 12541', phoneHref: 'tel:+919341712541' },
+      { id: 'vinod', name: 'Vinod Garg', phone: '81239 08037', phoneHref: 'tel:+918123908037' },
+      { id: 'manish', name: 'Manish Agarwal', phone: '90198 88088', phoneHref: 'tel:+919019888088' },
+    ],
+    email: 'info@agrawalsamaj.co',
+    whatsappUrl: atfWhatsApp(
+      'Hello, I would like to know more about Agrawal Trade Fair 2.0 (23-24 January 2027).',
+    ),
+  },
+  footer: {
+    tagline: 'Bengaluru • Mega B2B & B2C Business Expo',
+    copyright: '© 2027 Agrawal Samaj Karnataka (Regd.). All Rights Reserved.',
+    editionNote: 'Agrawal Trade Fair 2.0 — 2nd Edition',
+    links: [
+      { label: 'Home', href: ROUTES.home },
+      { label: 'About Event', href: '#about' },
+      { label: 'Stalls', href: '#stalls' },
+      { label: 'Sponsorship', href: '#sponsorship' },
+      { label: 'Exhibitors', href: '#exhibitors' },
+      { label: 'Gallery', href: '#gallery' },
+      { label: 'Venue', href: '#venue' },
+      { label: 'Contact', href: '#contact' },
+    ],
+  },
+  exhibitorDirectoryLabel: '156+ Participating Brands & Businesses',
+  exhibitorGroups: [
+    {
+      id: 'premium',
+      label: 'Premium Stall',
+      shortLabel: 'Premium Stall',
+      subtitle: 'Flagship Brands & Pavilions',
+      items: [
+        'Pride Group',
+        'Prince System Pvt. Ltd.',
+        'Watertec India Pvt. Ltd.',
+        'Aspire Properties and Ventures',
+        'VRKP Group',
+        'Sudarshan Pipes and Fittings',
+        'Jyothi Gas',
+        'Yokohama Tyres',
+        'Shyam Lawns',
+        'Bhawani Enterprises',
+        'Tippers And Trailers',
+        'Sharanya Developers',
+        'Keya Homes',
+        'Vaibhav Homes',
+        'Dhitya Techsol India Private Limited',
+        'UPCITI EV',
+        'S D P STONES',
+        'Suntrop Solar',
+        'A-One Plast',
+        'Guru Punvaanii Properties',
+        'Varashree Jewellery',
+        'Buzzer Gadgets',
+        'Kaveri Generator',
+      ],
+    },
+    {
+      id: 'b2b',
+      label: 'B2B',
+      shortLabel: 'B2B',
+      subtitle: 'Business-to-Business Exhibitors',
+      items: [
+        'Prestige Marketing',
+        'Indradhanush Masterbatch Private Limited',
+        'M. Hanumantha Rao',
+        'Silver Gallery',
+        'AirTB.in',
+        'SNB Home Solution / EBCO',
+        'Ratnakar Impex Luciya Toys Shop',
+        'Bajaj Allianz Life Insurance',
+        'Farm Masters',
+        'Hindware - Calcutta Tube Centre',
+        'Maskum',
+        'Somany Sanitary',
+        'COSMO FLOOR',
+        'Karur Vysya Bank',
+        'Dhatri Estates',
+        'Fawn24 X Rukinder Kumar',
+        'Sri Bhagyalakshmi',
+        'Amsan Technologies Tally Partner',
+        'Laxmi Yamaha',
+        'Magic Time Pass',
+        'FIBROTECH (Rawalwasia Trading Company)',
+        'AU Bank',
+        'Melange Exports Pvt Ltd',
+        'Karnataka Metal Company',
+        'Yami Marketing',
+        'Dravina Prime Well',
+        'SNB Home Solution / CERA',
+        'Videotronics',
+        'Insuright - Insurance Broking',
+        'Propara Developers Private Limited',
+        'Saffron Decor',
+        'Ultra Marketing Corporation',
+        'SNBN LIFESTYLE',
+        'Vastava Vastu',
+        'Designkar / Jade Digital Technology',
+        'Premium Décor',
+        'CFO ANGLE',
+        'Haryana Sewa Trust',
+        'NXT GEN MKT Private Limited',
+        'Quick Homeloanz',
+        'Sigma & Sankalp',
+        'Edelweiss Financial',
+        'Usha Power Tech',
+        'Godrej Properties',
+        'Divine Uniforms',
+        'PrintField Digital Solutions',
+        'Hello Kids',
+        'Shri Shyam Roofing Solutions',
+        'Selecto Interior (THE RARE)',
+        'CA Sarika Singrodia & Co',
+        'BKB Financial Services - LIC Agent',
+        'Frame Interiors and Construction',
+        'Onex Solutions',
+        'INCREATION 9',
+        'Buloke Realty Ventures',
+        'Kamdhenu Steel',
+        'Business Booster Club',
+        'R Square Interiors',
+        'MHSV Consulting Private Limited',
+        'Messa Clothing',
+      ],
+    },
+    {
+      id: 'b2c',
+      label: 'B2C',
+      shortLabel: 'B2C',
+      subtitle: 'Consumer, Lifestyle & Retail Brands',
+      items: [
+        'House of Brands',
+        'Vistar Concepts Inc',
+        'Lilly by Isha Shenoy',
+        'M.R. Electrical Enterprises',
+        'Desi Diva',
+        'Vivekanda University',
+        'Hind Sagar News Paper',
+        'Magnanimous',
+        'Halesnax',
+        'Shweta Bhatt',
+        'Tax Filing CA',
+        'Vachi Jewels Chennai',
+        'Mess No Moree',
+        'Suti',
+        'Bhumika Investment Care',
+        'Merahi - The Silver Fern',
+        'Shruthi Enterprises',
+        'Ivara - The Label',
+        'HMG Capital Services Pvt Ltd',
+        'Station Mart',
+        'DnL Advisory',
+        'Darshana Creations',
+        'AEV India',
+        'Jewel Essense',
+        'Gorakhpur Geeta Press',
+        'Dr Av Srinivasan',
+        'Apex Health & Wealth',
+        'BAFNA INSURANCE & INVESTMENT',
+        'Kolors International',
+        'Indoriseth',
+        'Tanishi By Anshu',
+        'Bumble Dry',
+        'The Bee Story',
+        'Vaibbhav Collection',
+        'Anokhi Bags By Asha Doshi',
+        'Investor Club',
+        'eNJay Jewels',
+        'Abstract Soul and Sparrows',
+        'Rare Ever',
+        'Sonyeoki',
+        'Prasanth Goyal',
+        'Roshni Boutique',
+        'The Planters Cabinet',
+        'Glera',
+        'POPSTOP.IN',
+        'IndusInd Bank Ltd',
+      ],
+    },
+    {
+      id: 'food',
+      label: 'Food Stalls',
+      shortLabel: 'Food Stalls',
+      subtitle: 'Curated Food Zone',
+      items: [
+        'Sharma Chole Kulcha',
+        'Jagannath Food Stalls',
+        'Tea Counter',
+        'Anantha - South / North Indian',
+        'Sikori Foods',
+        '7/11 Kitchen',
+        'Delhi Chaat Chatori',
+        'Heera Caterers',
+        'Sri Shyam Catters',
+        'Mahendra Fatepuria Golawala',
+        'Chutney',
+        'Golden Fresh Fruit',
+        'SPICE BITE',
+        'Milk Stall',
+        'Vishal Natural Food Products LLP',
+      ],
+    },
+    {
+      id: 'kiosk',
+      label: 'Kiosk',
+      shortLabel: 'Kiosk',
+      subtitle: 'Specialty Services & Experience Kiosks',
+      items: [
+        'Ruloans',
+        'Iskcon Temple',
+        'IDFC Bank',
+        'Prashant Goel',
+        'V3 Care / Deep Cleaning and Pest Control',
+        'Treats Kulfi Co',
+        'ThaladharaT',
+        'Urban Desi',
+        'Surya Insurance Advisor',
+        'The Marash',
+        'Planet Money Financial Consultant',
+        'Beauty Desire',
+      ],
+    },
+  ],
+}
+
+// ---------------------------------------------------------------------------
 // Navigation
 // ---------------------------------------------------------------------------
 
@@ -1355,6 +2451,7 @@ export const WEB_NAV: NavItem[] = [
     ],
   },
   { label: 'Gallery', to: ROUTES.gallery },
+  { label: 'Trade Fair 2.0', to: ROUTES.tradeFair },
   {
     label: 'Members',
     children: [
@@ -1394,6 +2491,7 @@ export const FOOTER_QUICK_LINKS: NavLinkItem[] = [
   { label: 'Samaj Events', to: ROUTES.eventsSamaj },
   { label: 'Mahila Mandal Events', to: ROUTES.eventsMahila },
   { label: 'Gallery', to: ROUTES.gallery },
+  { label: 'Agrawal Trade Fair 2.0', to: ROUTES.tradeFair },
   { label: 'Contact Us', to: ROUTES.contact },
 ]
 

@@ -97,7 +97,8 @@ export function isCrmSuperAdmin(session: CrmSession | null): boolean {
 // ---------------------------------------------------------------------------
 
 function isSuccessCode(code: unknown): boolean {
-  return code === 200 || code === '200'
+  const numeric = Number(code)
+  return Number.isFinite(numeric) && numeric >= 200 && numeric < 300
 }
 
 function readMessage(body: CrmApiMessage | null | undefined, fallback: string): string {
@@ -168,7 +169,17 @@ export async function crmLogin(username: string, password: string): Promise<CrmS
   )
   const info = body?.UserInfo
   if (!info?.token) {
-    throw new ApiError(readMessage(body, 'Invalid OTP'), 400, CRM_ENDPOINTS.login)
+    const message = readMessage(body, 'Invalid OTP')
+    // The API answers with code 402 / "User is inactive." for a registered
+    // member whose membership has not been activated by the Samaj office yet.
+    if (Number(body?.code) === 402 || /inactive/i.test(message)) {
+      throw new ApiError(
+        'Your account is not active yet. Please contact the Samaj office to activate your membership.',
+        403,
+        CRM_ENDPOINTS.login,
+      )
+    }
+    throw new ApiError(message, 400, CRM_ENDPOINTS.login)
   }
   const session: CrmSession = {
     token: info.token,

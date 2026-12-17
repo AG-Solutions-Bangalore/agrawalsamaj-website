@@ -15,6 +15,7 @@ export const PRERENDER_ROUTES = [
   ROUTES.eventsMahila,
   ROUTES.gallery,
   ROUTES.blogs,
+  ROUTES.tradeFair,
   ROUTES.contact,
 ] as const
 

@@ -7,6 +7,7 @@ import {
   HOME_SEO,
   ORGANIZATION,
   ROUTES,
+  TRADE_FAIR,
 } from '@/constants'
 import {
   PRERENDER_ROUTES,
@@ -71,6 +72,16 @@ export const DEFAULT_SEO = {
 } as const
 
 const wingByPath = Object.fromEntries(COMMITTEE_WINGS.map((wing) => [wing.path, wing]))
+
+const TRADE_FAIR_SEO: RouteSeoConfig = {
+  title: `${TRADE_FAIR.name} — ${TRADE_FAIR.dates.short}`,
+  description: `Join ${TRADE_FAIR.name} (${TRADE_FAIR.edition}) on ${TRADE_FAIR.dates.display} at ${TRADE_FAIR.venue.full}. ${TRADE_FAIR.tagline} with ${TRADE_FAIR.highlights[0]?.value} expected footfalls, ${TRADE_FAIR.highlights[1]?.value} industries, exhibition stalls and sponsorship opportunities.`,
+  schemaType: 'WebPage',
+  keywords:
+    'Agrawal Trade Fair 2.0, Agrawal Trade Fair 2027, ATF 2027, Bengaluru trade fair, B2B expo Bengaluru, B2C expo, Palace Ground exhibition, Princess Shrine Palace Ground, Agrawal Samaj Karnataka, exhibition stall booking, sponsorship opportunities, SATTVA',
+  ogImage: TRADE_FAIR.hero.image,
+  ogImageAlt: TRADE_FAIR.hero.imageAlt,
+}
 
 export const ROUTE_SEO: Record<string, RouteSeoConfig> = {
   [ROUTES.home]: {
@@ -146,6 +157,8 @@ export const ROUTE_SEO: Record<string, RouteSeoConfig> = {
     schemaType: 'CollectionPage',
     ogImage: '/images/hero-gathering.jpg',
   },
+  [ROUTES.tradeFair]: TRADE_FAIR_SEO,
+  [ROUTES.tradeFairAlias]: TRADE_FAIR_SEO,
   [ROUTES.services]: {
     title: 'Core Community Services',
     description: `Community counseling, manually screened Agrawal matrimony profiles, and 24/7 welfare helpdesk support by ${ORGANIZATION.displayName}.`,
