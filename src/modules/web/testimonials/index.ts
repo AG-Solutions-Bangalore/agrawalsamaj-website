@@ -1,0 +1,5 @@
+export { TestimonialsSection } from './components/TestimonialsSection'
+export { TestimonialMarquee } from './components/TestimonialMarquee'
+export { useTestimonials } from './hooks/useTestimonials'
+export { TestimonialsPage } from './pages/TestimonialsPage'
+export type { TestimonialItem } from './types'
