@@ -96,7 +96,7 @@ export const ROUTE_SEO: Record<string, RouteSeoConfig> = {
     title: 'Committee Members',
     description: `Directory of committee members across the Main Executive Committee, Yuva Committee, and Mahila Committee of ${ORGANIZATION.displayName}.`,
     schemaType: 'CollectionPage',
-    ogImage: '/images/hero-ceremony.jpg',
+    ogImage: '/images/hero-ceremony.webp',
     ogImageAlt: `Leadership and committee members of ${ORGANIZATION.displayName}`,
   },
   [ROUTES.membersCommittee]: {
@@ -105,7 +105,7 @@ export const ROUTE_SEO: Record<string, RouteSeoConfig> = {
       wingByPath[ROUTES.membersCommittee]?.description ??
       `Office bearers and executive members of ${ORGANIZATION.name}.`,
     schemaType: 'CollectionPage',
-    ogImage: '/images/hero-ceremony.jpg',
+    ogImage: '/images/hero-ceremony.webp',
     ogImageAlt: `Main Executive Committee of ${ORGANIZATION.displayName}`,
   },
   [ROUTES.membersYuva]: {
@@ -114,7 +114,7 @@ export const ROUTE_SEO: Record<string, RouteSeoConfig> = {
       wingByPath[ROUTES.membersYuva]?.description ??
       `Youth wing leadership and members of ${ORGANIZATION.displayName}.`,
     schemaType: 'CollectionPage',
-    ogImage: '/images/hero-gathering.jpg',
+    ogImage: '/images/hero-gathering.webp',
     ogImageAlt: `Yuva Committee of ${ORGANIZATION.displayName}`,
   },
   [ROUTES.membersMahila]: {
@@ -123,7 +123,7 @@ export const ROUTE_SEO: Record<string, RouteSeoConfig> = {
       wingByPath[ROUTES.membersMahila]?.description ??
       `Women's wing leadership and members of ${ORGANIZATION.displayName}.`,
     schemaType: 'CollectionPage',
-    ogImage: '/images/hero-seva.jpg',
+    ogImage: '/images/hero-seva.webp',
     ogImageAlt: `Mahila Committee of ${ORGANIZATION.displayName}`,
   },
   [ROUTES.about]: {
@@ -137,25 +137,25 @@ export const ROUTE_SEO: Record<string, RouteSeoConfig> = {
     title: 'Samaj Events & Gatherings',
     description: `Upcoming cultural celebrations, Holi Milan, Deepavali Sneha Milan, and seva gatherings organised by ${ORGANIZATION.displayName}.`,
     schemaType: 'CollectionPage',
-    ogImage: '/images/hero-gathering.jpg',
+    ogImage: '/images/hero-gathering.webp',
   },
   [ROUTES.eventsMahila]: {
     title: 'Mahila Mandal Events',
     description: `Cultural, devotional, and welfare programmes organised by the Mahila Committee of ${ORGANIZATION.displayName}.`,
     schemaType: 'CollectionPage',
-    ogImage: '/images/hero-seva.jpg',
+    ogImage: '/images/hero-seva.webp',
   },
   [ROUTES.gallery]: {
     title: 'Photo Gallery',
     description: `Moments from cultural festivals, Agra Seva relief drives, youth sports, and community gatherings across Karnataka.`,
     schemaType: 'CollectionPage',
-    ogImage: '/images/hero-ceremony.jpg',
+    ogImage: '/images/hero-ceremony.webp',
   },
   [ROUTES.blogs]: {
     title: 'News & Community Blogs',
     description: `Latest newsletters, scholarship circulars, family directory updates, and community stories from ${ORGANIZATION.displayName}.`,
     schemaType: 'CollectionPage',
-    ogImage: '/images/hero-gathering.jpg',
+    ogImage: '/images/hero-gathering.webp',
   },
   [ROUTES.tradeFair]: TRADE_FAIR_SEO,
   [ROUTES.tradeFairAlias]: TRADE_FAIR_SEO,
@@ -163,7 +163,7 @@ export const ROUTE_SEO: Record<string, RouteSeoConfig> = {
     title: 'Core Community Services',
     description: `Community counseling, manually screened Agrawal matrimony profiles, and 24/7 welfare helpdesk support by ${ORGANIZATION.displayName}.`,
     schemaType: 'WebPage',
-    ogImage: '/images/hero-seva.jpg',
+    ogImage: '/images/hero-seva.webp',
   },
   [ROUTES.matrimony]: {
     title: 'Community Matrimony',
@@ -179,7 +179,7 @@ export const ROUTE_SEO: Record<string, RouteSeoConfig> = {
     title: 'Donate to Agra Seva',
     description: `Support healthcare relief, education scholarships, annadanam, and community welfare initiatives through Agra Seva.`,
     schemaType: 'WebPage',
-    ogImage: '/images/hero-seva.jpg',
+    ogImage: '/images/hero-seva.webp',
   },
   [ROUTES.help]: {
     title: '24/7 Welfare Helpdesk',

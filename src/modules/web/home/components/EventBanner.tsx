@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ROUTES } from '@/constants'
 
-const BANNER_SRC = '/images/hero-event-image01.jpeg'
+const BANNER_SRC = '/images/hero-event-image01.webp'
 const BANNER_ALT =
   'Agrawal Trade Fair 2.0 — Mega B2B & B2C Business Expo, 23rd & 24th January 2027 at Princess Shrine, Palace Ground, Gate No. 9, Bengaluru'
 
