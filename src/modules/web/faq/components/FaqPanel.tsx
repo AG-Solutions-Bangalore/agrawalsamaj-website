@@ -301,8 +301,8 @@ export function FaqPanel({
                     )}
                   >
                     <div className="overflow-hidden">
-                      <div className="px-5 pb-5 pl-[3.75rem] pr-8 sm:px-7 sm:pb-6 sm:pl-[4.4rem] sm:pr-16">
-                        <p className="rounded-2xl border border-gold-500/15 bg-cream-50/80 px-4 py-3 text-sm leading-relaxed text-ink-soft whitespace-pre-line">
+                      <div className="px-5 pb-5 sm:px-7 sm:pb-6">
+                        <p className="rounded-2xl border border-gold-500/15 bg-cream-50/80 px-4 py-3 text-sm leading-relaxed text-ink-soft whitespace-pre-line sm:px-5 sm:py-4">
                           {faq.answer}
                         </p>
                       </div>
