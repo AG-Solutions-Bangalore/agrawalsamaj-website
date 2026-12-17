@@ -4,7 +4,7 @@ import type { TestimonialItem } from '../types'
 
 function TestimonialCard({ item }: { item: TestimonialItem }) {
   return (
-    <Card className="flex h-full w-[82vw] max-w-[320px] shrink-0 snap-start flex-col border-gold-500/20 p-5 shadow-soft sm:w-[360px] sm:max-w-none">
+    <Card className="flex h-full w-[82vw] max-w-[320px] shrink-0 flex-col border-gold-500/20 p-5 shadow-soft sm:w-[360px] sm:max-w-none">
       {item.rating ? (
         <p
           className="mb-2 text-sm tracking-[0.18em] text-gold-500"
@@ -35,11 +35,10 @@ interface TestimonialMarqueeProps {
 
 /**
  * Reusable testimonial marquee.
- * Desktop (>=sm): infinite auto-scroll — two identical halves translating
- * -50% on a loop (pause on hover via `.ask-marquee-wrap`), with soft
- * left/right fade overlays.
- * Small screens (<sm): animation off, becomes a native swipeable
- * scroll-snap carousel (second copy hidden, scrollbar hidden).
+ * All screen sizes: infinite auto-scroll — two identical halves translating
+ * -50% on a loop (pause on hover via `.ask-marquee-wrap`). Desktop gets soft
+ * left/right fade overlays; on small screens the fades are omitted so they
+ * never wash out/cut the card content.
  * Purely presentational: pass items from any data source/page.
  */
 export function TestimonialMarquee({ items, className }: TestimonialMarqueeProps) {
@@ -53,15 +52,15 @@ export function TestimonialMarquee({ items, className }: TestimonialMarqueeProps
   return (
     <div
       className={cn(
-        'ask-marquee-wrap relative overflow-y-hidden overflow-x-auto py-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-sm:snap-x max-sm:snap-mandatory sm:overflow-hidden',
+        'ask-marquee-wrap relative overflow-hidden py-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         className,
       )}
     >
-      <div className="ask-marquee testimonial-marquee flex w-max max-sm:pl-4 max-sm:[animation:none]">
+      <div className="ask-marquee testimonial-marquee flex w-max">
         {[0, 1].map((halfIndex) => (
           <div
             key={halfIndex}
-            className={cn('flex gap-4 pr-4', halfIndex === 1 && 'max-sm:hidden')}
+            className="flex gap-4 pr-4"
             aria-hidden={halfIndex === 1 || undefined}
           >
             {halfItems.map((item, index) => (
@@ -72,11 +71,11 @@ export function TestimonialMarquee({ items, className }: TestimonialMarqueeProps
       </div>
 
       <div
-        className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-cream-100 to-transparent sm:w-28"
+        className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-20 bg-gradient-to-r from-cream-100 to-transparent md:block lg:w-28"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-cream-100 to-transparent sm:w-28"
+        className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-20 bg-gradient-to-l from-cream-100 to-transparent md:block lg:w-28"
         aria-hidden="true"
       />
     </div>
