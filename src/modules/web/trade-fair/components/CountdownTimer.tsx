@@ -90,9 +90,9 @@ export function CountdownTimer({
         className,
       )}
     >
-      <div className="relative flex flex-col items-center justify-between gap-6 lg:flex-row lg:gap-8">
+      <div className="relative flex flex-col items-center justify-center gap-6 lg:flex-row lg:justify-between lg:gap-0">
         {/* Left label */}
-        <div className="text-center lg:text-left">
+        <div className="text-center lg:shrink-0 lg:pr-8 lg:text-left">
           <p className="text-xs text-white/55">Countdown to</p>
           <p className="mt-1 font-sans text-lg font-medium leading-tight tracking-[-0.01em] text-white">
             The grand event
@@ -100,7 +100,7 @@ export function CountdownTimer({
         </div>
 
         {/* Center live timer */}
-        <div className="flex w-full items-center justify-center lg:w-auto">
+        <div className="flex w-full items-center justify-center lg:min-w-0 lg:flex-1">
           {state === 'live' ? (
             <div
               className="inline-flex items-center gap-2.5 rounded-full bg-white/10 px-5 py-2.5 text-sm font-medium text-white"
@@ -121,7 +121,7 @@ export function CountdownTimer({
             </div>
           ) : (
             <div
-              className="grid w-full grid-cols-4 gap-2 sm:gap-3 lg:w-auto"
+              className="grid w-full grid-cols-4 gap-2 sm:gap-3 lg:gap-0"
               role="timer"
               aria-label={`Countdown to ${eventName}`}
             >
@@ -136,7 +136,7 @@ export function CountdownTimer({
                 return (
                   <div
                     key={unit.key}
-                    className="flex w-full min-w-0 flex-col items-center justify-center border-l border-white/15 px-1 first:border-l-0 sm:px-3 lg:w-[78px] lg:first:border-l lg:first:border-white/15 lg:pl-4"
+                    className="flex w-full min-w-0 flex-col items-center justify-center border-l border-white/15 px-1 first:border-l-0 sm:px-3 lg:px-0 lg:first:border-l"
                   >
                     <span
                       ref={unit.key === 'seconds' ? secondsRef : undefined}
@@ -153,7 +153,7 @@ export function CountdownTimer({
         </div>
 
         {/* Right event duration */}
-        <div className="text-center lg:border-l lg:border-white/15 lg:pl-8 lg:text-left">
+        <div className="text-center lg:shrink-0 lg:border-l lg:border-white/15 lg:pl-8 lg:text-left">
           <p className="text-xs text-white/55">Event duration</p>
           <p className="mt-1 font-sans text-lg font-medium tracking-[-0.01em] text-white">
             {duration}

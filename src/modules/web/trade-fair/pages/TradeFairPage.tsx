@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { PageError, PageLoading } from '@/components/common'
 import { useLoader } from '@/lib/use-loader'
 import { getTradeFairData, getTradeFairSnapshot } from '../api/trade-fair.api'
-import { ScrollProgress } from '../components/ScrollProgress'
 import { ScrollTrigger } from '../lib/motion'
 import { CommitteeSection } from '../components/CommitteeSection'
 import { EntrepreneursSection } from '../components/EntrepreneursSection'
@@ -57,7 +56,6 @@ export function TradeFairPage() {
 
   return (
     <div id="top" className="bg-atf-ivory text-atf-navy">
-      <ScrollProgress />
       <TradeFairHero content={content} />
       <HighlightsStrip content={content} />
       <PillarsSection content={content} />

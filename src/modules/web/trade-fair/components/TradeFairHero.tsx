@@ -463,7 +463,7 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
       {/* Countdown & Duration Bar — straddles the banner bottom on large screens */}
       <div
         data-atf-hero-item
-        className="atf-hero-init relative z-20 mx-auto max-w-7xl px-4 pb-6 pt-4 sm:px-6 sm:pb-8 sm:pt-6 lg:-mb-14 lg:-mt-14 lg:pb-0 lg:pt-0"
+        className="atf-hero-init relative z-20 mx-auto max-w-4xl px-4 pb-6 pt-4 sm:px-6 sm:pb-8 sm:pt-6 lg:-mb-14 lg:-mt-14 lg:px-0 lg:pb-0 lg:pt-0"
       >
         <CountdownTimer
           startIso={content.dates.isoStart}

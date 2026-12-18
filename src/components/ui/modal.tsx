@@ -43,13 +43,18 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
         aria-modal="true"
         aria-label={title}
         className={cn(
-          'max-h-[92vh] w-full bg-white shadow-2xl',
+          'flex max-h-[92vh] w-full flex-col overflow-hidden bg-white shadow-2xl',
           compact ? 'rounded-2xl p-3.5 sm:p-4' : 'rounded-3xl p-5 sm:p-6',
           widths[size],
         )}
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div className={cn('flex items-start justify-between gap-4', compact ? 'mb-2.5' : 'mb-5')}>
+        <div
+          className={cn(
+            'flex shrink-0 items-start justify-between gap-4',
+            compact ? 'mb-2.5' : 'mb-5',
+          )}
+        >
           <div>
             <h2
               className={cn(
@@ -77,7 +82,9 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
             <X className={compact ? 'size-3.5' : 'size-4'} />
           </button>
         </div>
-        {children}
+        <div className="-mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1">
+          {children}
+        </div>
       </div>
     </div>
   )
