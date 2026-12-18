@@ -143,7 +143,7 @@ export function StallsSection({ content }: StallsSectionProps) {
         {/* Horizontal Stall Facilities Strip below the 3 stall cards */}
         <Reveal delay={180} className="mt-4">
           <aside className="rounded-3xl bg-white p-6 sm:p-8">
-            <div className="grid gap-6 lg:grid-cols-[200px_1fr_auto] lg:items-start lg:gap-10">
+            <div className="grid gap-6 lg:grid-cols-[200px_1fr_auto] lg:items-start ">
               <div>
                 <h3 className="font-sans text-xl font-medium tracking-[-0.02em] text-atf-navy">
                   {stalls.facilitiesTitle}
@@ -159,7 +159,7 @@ export function StallsSection({ content }: StallsSectionProps) {
                       strokeWidth={2.5}
                       aria-hidden="true"
                     />
-                    <span>{facility}</span>
+                    <span className='text-nowrap'>{facility}</span>
                   </li>
                 ))}
               </ul>
