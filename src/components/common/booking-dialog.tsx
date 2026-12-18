@@ -5,6 +5,7 @@ import { Modal } from '@/components/ui/modal'
 import { Field, Input, Select, Textarea } from '@/components/ui/form'
 import { GlassButton } from '@/components/ui/liquid-glass/glass-button'
 import { ApiError } from '@/lib/http-client'
+import { formatINR } from '@/lib/utils'
 import {
   createBooking,
   validateBookingValues,
@@ -17,6 +18,8 @@ export interface BookingDialogProps {
   onOpenChange: (open: boolean) => void
   /** Stall name preselected from the clicked stall card. */
   initialStall?: string
+  /** Stall size preselected from the clicked stall card (variant size for Premium). */
+  initialStallSize?: string
   /** Booking amount preselected from the clicked stall card. */
   initialAmount?: string
 }
@@ -28,18 +31,51 @@ const EMPTY_VALUES: BookingFormValues = {
   contact_mobile: '',
   contact_email: '',
   booking_stall: '',
+  booking_stall_size: '',
   booking_amount: '',
   remarks: '',
 }
 
-const STALLS = TRADE_FAIR.stalls.items
+interface StallChoice {
+  key: string
+  name: string
+  size: string
+  price: number
+}
 
-function initialValuesFor(stallName?: string, amount?: string): BookingFormValues {
-  const stall = stallName ? STALLS.find((item) => item.name === stallName) : undefined
+/** Every bookable stall option, flattening the Premium size variants. */
+const STALL_CHOICES: StallChoice[] = TRADE_FAIR.stalls.items.flatMap((stall) => {
+  const options =
+    stall.variants && stall.variants.length > 0
+      ? stall.variants
+      : [{ size: stall.size, price: stall.price }]
+  return options.map((option) => ({
+    key: `${stall.id}:${option.size}`,
+    name: stall.name,
+    size: option.size,
+    price: option.price,
+  }))
+})
+
+function findChoice(stallName?: string, stallSize?: string): StallChoice | undefined {
+  if (!stallName) return undefined
+  return (
+    STALL_CHOICES.find((choice) => choice.name === stallName && choice.size === stallSize) ??
+    STALL_CHOICES.find((choice) => choice.name === stallName)
+  )
+}
+
+function initialValuesFor(
+  stallName?: string,
+  stallSize?: string,
+  amount?: string,
+): BookingFormValues {
+  const choice = findChoice(stallName, stallSize)
   return {
     ...EMPTY_VALUES,
-    booking_stall: stallName ?? '',
-    booking_amount: amount ?? (stall ? String(stall.price) : ''),
+    booking_stall: choice?.name ?? stallName ?? '',
+    booking_stall_size: choice?.size ?? stallSize ?? '',
+    booking_amount: amount ?? (choice ? String(choice.price) : ''),
   }
 }
 
@@ -51,10 +87,11 @@ export function BookingDialog({
   open,
   onOpenChange,
   initialStall,
+  initialStallSize,
   initialAmount,
 }: BookingDialogProps) {
   const [values, setValues] = useState<BookingFormValues>(() =>
-    initialValuesFor(initialStall, initialAmount),
+    initialValuesFor(initialStall, initialStallSize, initialAmount),
   )
   const [fieldErrors, setFieldErrors] = useState<BookingFieldErrors>({})
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -64,31 +101,39 @@ export function BookingDialog({
   // Reset the form each time the dialog opens, keeping the clicked stall selection.
   useEffect(() => {
     if (!open) return
-    setValues(initialValuesFor(initialStall, initialAmount))
+    setValues(initialValuesFor(initialStall, initialStallSize, initialAmount))
     setFieldErrors({})
     setErrorMessage(null)
     setSubmitting(false)
     setSubmitted(false)
-  }, [open, initialStall, initialAmount])
+  }, [open, initialStall, initialStallSize, initialAmount])
 
   function updateField<K extends keyof BookingFormValues>(field: K, value: BookingFormValues[K]) {
     setValues((previous) => ({ ...previous, [field]: value }))
     setFieldErrors((previous) => (previous[field] ? { ...previous, [field]: undefined } : previous))
   }
 
-  function handleStallChange(stallName: string) {
-    const stall = STALLS.find((item) => item.name === stallName)
+  function handleStallChange(stallKey: string) {
+    const choice = STALL_CHOICES.find((item) => item.key === stallKey)
     setValues((previous) => ({
       ...previous,
-      booking_stall: stallName,
-      booking_amount: stall ? String(stall.price) : previous.booking_amount,
+      booking_stall: choice?.name ?? '',
+      booking_stall_size: choice?.size ?? '',
+      booking_amount: choice ? String(choice.price) : '',
     }))
     setFieldErrors((previous) => ({
       ...previous,
       booking_stall: undefined,
+      booking_stall_size: undefined,
       booking_amount: undefined,
     }))
   }
+
+  const selectedKey =
+    STALL_CHOICES.find(
+      (choice) =>
+        choice.name === values.booking_stall && choice.size === values.booking_stall_size,
+    )?.key ?? ''
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -144,7 +189,10 @@ export function BookingDialog({
             </div>
             <div>
               <dt className="text-[11px] text-muted">Stall</dt>
-              <dd className="mt-0.5 font-medium text-ink">{values.booking_stall}</dd>
+              <dd className="mt-0.5 font-medium text-ink">
+                {values.booking_stall}
+                {values.booking_stall_size ? ` • ${values.booking_stall_size}` : ''}
+              </dd>
             </div>
             <div>
               <dt className="text-[11px] text-muted">Contact</dt>
@@ -226,34 +274,39 @@ export function BookingDialog({
                 inputClassName="sm:text-xs"
               />
             </Field>
-            <Field label="Booking Stall" required compact error={fieldErrors.booking_stall}>
+            <Field
+              label="Booking Stall"
+              required
+              compact
+              error={fieldErrors.booking_stall}
+              className="sm:col-span-2"
+            >
               <Select
                 name="booking_stall"
                 required
                 compact
-                value={values.booking_stall}
+                value={selectedKey}
                 onChange={(event) => handleStallChange(event.target.value)}
               >
                 <option value="">Select a stall</option>
-                {STALLS.map((stall) => (
-                  <option key={stall.id} value={stall.name}>
-                    {stall.name}
+                {STALL_CHOICES.map((choice) => (
+                  <option key={choice.key} value={choice.key}>
+                    {choice.name} — {choice.size}
                   </option>
                 ))}
               </Select>
             </Field>
+            <Field label="Stall Size" required compact error={fieldErrors.booking_stall_size}>
+              <div className="flex min-h-9 items-center rounded-lg border border-brand-900/15 bg-cream-50 px-3 text-xs font-medium text-ink-soft">
+                {values.booking_stall_size || 'Select a stall to see the size'}
+              </div>
+            </Field>
             <Field label="Booking Amount (₹)" required compact error={fieldErrors.booking_amount}>
-              <Input
-                name="booking_amount"
-                type="text"
-                inputMode="decimal"
-                required
-                compact
-                value={values.booking_amount}
-                onChange={(event) => updateField('booking_amount', event.target.value)}
-                placeholder="e.g. 150000"
-                inputClassName="sm:text-xs"
-              />
+              <div className="flex min-h-9 items-center rounded-lg border border-brand-900/15 bg-cream-50 px-3 text-xs font-semibold text-ink tabular-nums">
+                {values.booking_amount
+                  ? formatINR(Number(values.booking_amount))
+                  : 'Select a stall to see the amount'}
+              </div>
             </Field>
           </div>
 

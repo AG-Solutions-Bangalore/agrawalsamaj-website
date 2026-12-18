@@ -44,7 +44,7 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
         aria-label={title}
         data-lenis-prevent
         className={cn(
-          'max-h-[92vh] w-full touch-pan-y overflow-y-auto overscroll-contain bg-white shadow-2xl',
+          'max-h-[92vh] w-full touch-pan-y overflow-x-hidden overflow-y-auto overscroll-contain bg-white shadow-2xl',
           compact ? 'rounded-2xl' : 'rounded-3xl',
           widths[size],
         )}

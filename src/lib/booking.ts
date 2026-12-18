@@ -16,6 +16,7 @@ export interface BookingFormValues {
   contact_mobile: string
   contact_email: string
   booking_stall: string
+  booking_stall_size: string
   booking_amount: string
   remarks: string
 }
@@ -30,6 +31,7 @@ export interface CreateBookingPayload {
   contact_mobile: string
   contact_email: string
   booking_stall: string
+  booking_stall_size: string
   booking_amount: number
   remarks: string
 }
@@ -74,6 +76,9 @@ export function validateBookingValues(values: BookingFormValues): BookingFieldEr
   const stallError = validateText(values.booking_stall, { label: 'stall' })
   if (stallError) errors.booking_stall = stallError
 
+  const stallSizeError = validateText(values.booking_stall_size, { label: 'stall size' })
+  if (stallSizeError) errors.booking_stall_size = stallSizeError
+
   const amountText = values.booking_amount.trim()
   if (!amountText) {
     errors.booking_amount = 'Please enter the booking amount.'
@@ -97,6 +102,7 @@ export function createBooking(values: BookingFormValues) {
     contact_mobile: normalizeMobile(values.contact_mobile),
     contact_email: normalizeEmail(values.contact_email),
     booking_stall: values.booking_stall.trim(),
+    booking_stall_size: values.booking_stall_size.trim(),
     booking_amount: Number(values.booking_amount.trim()),
     remarks: values.remarks.trim(),
   }

@@ -25,7 +25,11 @@ export function StallsSection({ content }: StallsSectionProps) {
   const premiumStall = stalls.items.find((item) => item.id === 'premium')
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0)
   const [bookingOpen, setBookingOpen] = useState(false)
-  const [bookingSelection, setBookingSelection] = useState({ name: '', amount: '' })
+  const [bookingSelection, setBookingSelection] = useState({
+    name: '',
+    size: '',
+    amount: '',
+  })
   const priceRef = useRef<HTMLParagraphElement>(null)
   const sizeRef = useRef<HTMLParagraphElement>(null)
 
@@ -166,7 +170,11 @@ export function StallsSection({ content }: StallsSectionProps) {
                         variant="glass"
                         className="w-full justify-between"
                         onClick={() => {
-                          setBookingSelection({ name: stall.name, amount: String(displayPrice) })
+                          setBookingSelection({
+                            name: stall.name,
+                            size: displaySize,
+                            amount: String(displayPrice),
+                          })
                           setBookingOpen(true)
                         }}
                       />
@@ -222,6 +230,7 @@ export function StallsSection({ content }: StallsSectionProps) {
         open={bookingOpen}
         onOpenChange={setBookingOpen}
         initialStall={bookingSelection.name}
+        initialStallSize={bookingSelection.size}
         initialAmount={bookingSelection.amount}
       />
     </section>
