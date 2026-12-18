@@ -443,6 +443,26 @@
   }
 }
 
+/* Browser autofill paints an opaque blue/yellow fill over glass inputs; keep the
+   field transparent and the text in the field's own colour instead. */
+@layer utilities {
+  [data-glass-host] input:-webkit-autofill,
+  [data-glass-host] input:-webkit-autofill:hover,
+  [data-glass-host] input:-webkit-autofill:focus,
+  [data-glass-host] input:-webkit-autofill:active,
+  [data-glass-host] textarea:-webkit-autofill,
+  [data-glass-host] textarea:-webkit-autofill:hover,
+  [data-glass-host] textarea:-webkit-autofill:focus {
+    -webkit-text-fill-color: currentColor !important;
+    caret-color: currentColor;
+    -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+    box-shadow: 0 0 0 1000px transparent inset !important;
+    transition:
+      background-color 999999s ease-in-out 0s,
+      color 999999s ease-in-out 0s;
+  }
+}
+
 /* Text on solid gold/yellow surfaces is always white, site-wide. */
 @layer utilities {
   :is(.bg-gold-400, .bg-gold-500, .bg-gold-600, .bg-gold-700),
