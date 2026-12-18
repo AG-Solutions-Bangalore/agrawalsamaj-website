@@ -23,14 +23,14 @@ export function EntrepreneursSection({ content }: EntrepreneursSectionProps) {
           description={lookingFor.subtitle}
         />
 
-        <Reveal>
+        <Reveal stagger="li">
           <ul className="flex flex-wrap gap-2.5">
             {lookingFor.categories.map((category) => (
               <li key={category.id} className="max-w-full">
-                <span className="inline-flex max-w-full items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[13px] font-medium text-atf-navy transition-colors hover:bg-atf-navy hover:text-white sm:text-sm">
+                <span className="atf-rise-sm group inline-flex max-w-full items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[13px] font-medium text-atf-navy transition-colors hover:bg-atf-navy hover:text-white sm:text-sm">
                   <TradeFairIcon
                     name={category.icon}
-                    className="size-4 shrink-0 text-atf-saffron-dark"
+                    className="atf-pop size-4 shrink-0 text-atf-saffron-dark group-hover:text-atf-amber"
                   />
                   <span className="leading-snug">{category.label}</span>
                 </span>

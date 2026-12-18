@@ -1,6 +1,9 @@
+import { useEffect } from 'react'
 import { PageError, PageLoading } from '@/components/common'
 import { useLoader } from '@/lib/use-loader'
 import { getTradeFairData, getTradeFairSnapshot } from '../api/trade-fair.api'
+import { ScrollProgress } from '../components/ScrollProgress'
+import { ScrollTrigger } from '../lib/motion'
 import { CommitteeSection } from '../components/CommitteeSection'
 import { EntrepreneursSection } from '../components/EntrepreneursSection'
 import { ExhibitorsSection } from '../components/ExhibitorsSection'
@@ -28,6 +31,24 @@ export function TradeFairPage() {
     getTradeFairSnapshot,
   )
 
+  // Sections mount together once content resolves; re-measure once late
+  // images and web fonts settle so reveal triggers stay aligned.
+  useEffect(() => {
+    if (!content) return
+    let cancelled = false
+    const refresh = () => {
+      if (!cancelled) ScrollTrigger.refresh()
+    }
+    const timer = window.setTimeout(refresh, 250)
+    window.addEventListener('load', refresh)
+    void document.fonts?.ready.then(refresh, () => {})
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+      window.removeEventListener('load', refresh)
+    }
+  }, [content])
+
   if (error && !content) {
     return (
       <PageError message="Could not load Agrawal Trade Fair 2.0 details." onRetry={reload} />
@@ -38,6 +59,7 @@ export function TradeFairPage() {
 
   return (
     <div id="top" className="bg-atf-ivory text-atf-navy">
+      <ScrollProgress />
       <TradeFairHero content={content} />
       <HighlightsStrip content={content} />
       <PillarsSection content={content} />

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { CalendarDays, UtensilsCrossed } from 'lucide-react'
+import { ScrollTrigger, prefersReducedMotion, useGSAP } from '../lib/motion'
 import type { TradeFairPageData } from '../types'
 import { CountUp } from './CountUp'
 import { Reveal } from './Reveal'
@@ -84,28 +85,21 @@ export function HighlightsStrip({ content }: HighlightsStripProps) {
   const stageRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(false)
 
-  // Reveal the rings and chips once the stage is on screen.
-  useEffect(() => {
+  // Reveal the rings and chips once the stage scrolls into view.
+  useGSAP(() => {
     const node = stageRef.current
     if (!node) return
-    if (typeof IntersectionObserver === 'undefined') {
-      const frame = window.requestAnimationFrame(() => setActive(true))
-      return () => window.cancelAnimationFrame(frame)
+    if (prefersReducedMotion()) {
+      setActive(true)
+      return
     }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActive(true)
-            observer.disconnect()
-          }
-        }
-      },
-      { threshold: 0.22 },
-    )
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [])
+    ScrollTrigger.create({
+      trigger: node,
+      start: 'top 72%',
+      once: true,
+      onEnter: () => setActive(true),
+    })
+  }, { scope: stageRef })
 
   // Pointer parallax + spotlight. Exposes normalised variables the CSS reads.
   useEffect(() => {
@@ -296,10 +290,10 @@ export function HighlightsStrip({ content }: HighlightsStripProps) {
           />
 
           {/* Center stats + heading + tags */}
-          <Reveal className="relative z-10 text-center">
+          <Reveal className="relative z-10 text-center" stagger="[data-atf-highlight-item]">
             <dl className="mx-auto flex max-w-2xl flex-wrap items-start justify-center gap-x-10 gap-y-6 sm:gap-x-16">
               {bigStats.map((stat) => (
-                <div key={stat.id}>
+                <div key={stat.id} data-atf-highlight-item>
                   <dd className="font-sans text-[clamp(2rem,4.4vw,3.15rem)] font-medium leading-none tracking-[-0.04em] text-atf-navy tabular-nums">
                     <CountUp value={stat.value} />
                   </dd>
@@ -308,15 +302,18 @@ export function HighlightsStrip({ content }: HighlightsStripProps) {
               ))}
             </dl>
 
-            <h2 className="mx-auto mt-8 max-w-2xl text-balance font-sans text-[clamp(1.35rem,2.6vw,2rem)] font-medium leading-snug tracking-[-0.025em] text-atf-navy">
+            <h2
+              data-atf-highlight-item
+              className="mx-auto mt-8 max-w-2xl text-balance font-sans text-[clamp(1.35rem,2.6vw,2rem)] font-medium leading-snug tracking-[-0.025em] text-atf-navy"
+            >
               Where {content.impact.stats[1]?.value} industries meet{' '}
               {content.impact.stats[0]?.value} visitors over one busy weekend.
             </h2>
 
             <ul className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
               {content.highlights.map((item) => (
-                <li key={item.id}>
-                  <span className="inline-flex items-center gap-2 rounded-lg bg-atf-ivory px-4 py-2.5 text-xs font-medium text-atf-slate sm:text-[13px]">
+                <li key={item.id} data-atf-highlight-item>
+                  <span className="atf-rise-sm inline-flex items-center gap-2 rounded-lg bg-atf-ivory px-4 py-2.5 text-xs font-medium text-atf-slate sm:text-[13px]">
                     <TradeFairIcon name={item.icon} className="size-3.5 text-atf-saffron-dark" />
                     {item.label}
                   </span>

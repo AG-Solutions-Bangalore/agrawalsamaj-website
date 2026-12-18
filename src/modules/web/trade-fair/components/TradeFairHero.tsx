@@ -1,4 +1,6 @@
+import { useRef } from 'react'
 import { CalendarDays, Clock, Download, MapPin, Store } from 'lucide-react'
+import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion'
 import type { TradeFairPageData } from '../types'
 import { ActionPill } from './ActionPill'
 import { CountdownTimer } from './CountdownTimer'
@@ -21,7 +23,7 @@ function EditionSealBadge({ src, alt }: { src: string; alt: string }) {
       width={128}
       height={128}
       decoding="async"
-      className="size-[92px] select-none object-contain sm:size-[108px] xl:size-[122px]"
+      className="atf-seal-float size-[92px] select-none object-contain sm:size-[108px] xl:size-[122px]"
     />
   )
 }
@@ -33,12 +35,58 @@ function EditionSealBadge({ src, alt }: { src: string; alt: string }) {
 export function TradeFairHero({ content }: TradeFairHeroProps) {
   const [titleFirst, titleRest] = splitTitle(content.name)
   const titleSponsor = content.partners.groups.find((group) => group.id === 'title')?.partners[0]
+  const heroRef = useRef<HTMLElement>(null)
+  const bannerRef = useRef<HTMLImageElement>(null)
+
+  useGSAP(() => {
+    const hero = heroRef.current
+    if (!hero || prefersReducedMotion()) return
+
+    // Staggered entrance for the lockup, quote, meta, actions, seal and countdown.
+    const items = Array.from(hero.querySelectorAll<HTMLElement>('[data-atf-hero-item]'))
+    if (items.length > 0) {
+      gsap.fromTo(
+        items,
+        { autoAlpha: 0, y: 22 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.8,
+          ease: 'power3.out',
+          stagger: 0.08,
+          delay: 0.05,
+          clearProps: 'transform',
+        },
+      )
+    }
+
+    // Travel the banner artwork a little slower than the page scroll.
+    const banner = bannerRef.current
+    if (banner) {
+      gsap.fromTo(
+        banner,
+        { yPercent: -2, scale: 1.06 },
+        {
+          yPercent: 2,
+          scale: 1.06,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: hero,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.5,
+          },
+        },
+      )
+    }
+  }, { scope: heroRef })
 
   return (
-    <section className="relative bg-atf-ivory">
+    <section ref={heroRef} className="relative bg-atf-ivory">
       {/* Full-Width Widescreen Banner Container */}
-      <div className="relative w-full overflow-hidden bg-[#f7f2ea] lg:min-h-[430px] xl:min-h-[460px] 2xl:min-h-[500px]">
+      <div className="relative w-full overflow-hidden bg-[#f7f2ea] lg:min-h-[520px] xl:min-h-[560px] 2xl:min-h-[600px]">
         <img
+          ref={bannerRef}
           src={content.hero.image}
           alt={content.hero.imageAlt}
           width={1699}
@@ -58,12 +106,15 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
           aria-hidden="true"
         />
 
-        <div className="relative mx-auto flex h-full min-h-[inherit] max-w-7xl items-center px-4 py-6 sm:px-6 sm:py-7 lg:py-8">
+        <div className="relative mx-auto flex h-full min-h-[inherit] max-w-7xl items-center px-4 py-6 sm:px-6 sm:py-7 lg:pb-28 lg:pt-8">
           <div className="grid w-full items-center gap-6 lg:grid-cols-[1.42fr_0.58fr] lg:gap-6 xl:grid-cols-[1.46fr_0.54fr]">
             {/* Left Overlay Content */}
-            <div className="ask-rise relative z-10 lg:max-w-[720px] xl:max-w-[780px]">
+            <div className="relative z-10 lg:max-w-[720px] xl:max-w-[780px]">
               {/* SATTVA Sponsors + Agrawal Trade Fair 2.0 Lockup */}
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4 xl:gap-5">
+              <div
+                data-atf-hero-item
+                className="atf-hero-init flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4 xl:gap-5"
+              >
                 {titleSponsor ? (
                   <div className="flex shrink-0 flex-col items-start sm:items-center">
                     <div className="rounded-xl bg-white px-3.5 py-2 xl:px-4 xl:py-2.5">
@@ -105,12 +156,18 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
                 </div>
               </div>
 
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-atf-slate sm:text-base xl:mt-4 xl:text-[17px]">
+              <p
+                data-atf-hero-item
+                className="atf-hero-init mt-3 max-w-2xl text-sm leading-relaxed text-atf-slate sm:text-base xl:mt-4 xl:text-[17px]"
+              >
                 “{content.quote}”
               </p>
 
               {/* Event Meta */}
-              <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-6 xl:mt-5">
+              <dl
+                data-atf-hero-item
+                className="atf-hero-init mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-6 xl:mt-5"
+              >
                 <div className="flex items-start gap-2.5">
                   <CalendarDays
                     className="mt-0.5 size-4 shrink-0 text-atf-saffron-dark xl:size-[18px]"
@@ -152,7 +209,10 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
               </dl>
 
               {/* Hero Actions */}
-              <div className="mt-5 flex flex-wrap items-center gap-3 xl:mt-6">
+              <div
+                data-atf-hero-item
+                className="atf-hero-init mt-5 flex flex-wrap items-center gap-3 xl:mt-6"
+              >
                 <ActionPill
                   href={content.links.stallBooking}
                   label="Book your stall"
@@ -164,7 +224,7 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
                   href={content.links.brochure}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-12 items-center gap-2 rounded-full px-5 text-sm font-medium text-atf-navy ring-1 ring-inset ring-atf-navy/20 transition-colors hover:ring-atf-navy/45"
+                  className="atf-rise-sm inline-flex h-12 items-center gap-2 rounded-full px-5 text-sm font-medium text-atf-navy ring-1 ring-inset ring-atf-navy/20 transition-colors hover:ring-atf-navy/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-atf-saffron focus-visible:ring-offset-2"
                 >
                   <Download className="size-4 shrink-0" aria-hidden="true" />
                   Download brochure
@@ -173,7 +233,10 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
             </div>
 
             {/* Right Zone: Desktop Seal Badge + Mobile Showcase Card */}
-            <div className="relative flex items-start justify-end lg:h-full">
+            <div
+              data-atf-hero-item
+              className="atf-hero-init relative flex items-start justify-end lg:h-full"
+            >
               <div className="relative w-full lg:hidden">
                 <figure className="relative rounded-2xl bg-white p-2">
                   <img
@@ -202,8 +265,11 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
         </div>
       </div>
 
-      {/* Countdown & Duration Bar */}
-      <div className="mx-auto max-w-7xl px-4 pb-6 pt-2 sm:px-6 sm:pb-8">
+      {/* Countdown & Duration Bar — rides over the bottom edge of the banner on desktop */}
+      <div
+        data-atf-hero-item
+        className="atf-hero-init relative z-20 mx-auto max-w-7xl px-4 pb-6 pt-2 sm:px-6 sm:pb-8 lg:-mb-14 lg:-mt-14 lg:pb-0 lg:pt-0"
+      >
         <CountdownTimer
           startIso={content.dates.isoStart}
           endIso={content.dates.isoEnd}

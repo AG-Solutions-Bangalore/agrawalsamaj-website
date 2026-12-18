@@ -27,15 +27,19 @@ export function ObjectivesSection({ content }: ObjectivesSectionProps) {
           description={objectives.intro}
         />
 
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {objectives.items.map((item, index) => {
-            const isAccent = index === 2
-            return (
-              <li key={item.id} className="h-full last:sm:col-span-2 last:lg:col-span-1">
-                <Reveal delay={index * 50} className="h-full">
+        <Reveal stagger="[data-atf-objective]">
+          <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {objectives.items.map((item, index) => {
+              const isAccent = index === 2
+              return (
+                <li
+                  key={item.id}
+                  data-atf-objective
+                  className="h-full last:sm:col-span-2 last:lg:col-span-1"
+                >
                   <article
                     className={cn(
-                      'atf-chamfer flex h-full flex-col rounded-2xl p-5 transition-colors sm:p-6',
+                      'atf-lift group atf-chamfer flex h-full flex-col rounded-2xl p-5 transition-colors sm:p-6',
                       isAccent
                         ? 'bg-atf-navy text-white'
                         : 'bg-[#f4efe7] text-atf-navy hover:bg-[#eee6da]',
@@ -45,7 +49,7 @@ export function ObjectivesSection({ content }: ObjectivesSectionProps) {
                       <TradeFairIcon
                         name={item.icon}
                         className={cn(
-                          'size-5',
+                          'atf-pop size-5',
                           isAccent ? 'text-atf-amber' : 'text-atf-saffron-dark',
                         )}
                       />
@@ -72,11 +76,11 @@ export function ObjectivesSection({ content }: ObjectivesSectionProps) {
                       {item.description}
                     </p>
                   </article>
-                </Reveal>
-              </li>
-            )
-          })}
-        </ol>
+                </li>
+              )
+            })}
+          </ol>
+        </Reveal>
       </div>
     </section>
   )

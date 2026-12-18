@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Check, Crown, Handshake, Maximize2, UtensilsCrossed } from 'lucide-react'
 import { cn, formatINR } from '@/lib/utils'
+import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion'
 import type { TradeFairStall } from '@/constants'
 import type { TradeFairPageData } from '../types'
 import { ActionPill } from './ActionPill'
@@ -22,8 +23,31 @@ export function StallsSection({ content }: StallsSectionProps) {
   const { stalls } = content
   const premiumStall = stalls.items.find((item) => item.id === 'premium')
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0)
+  const priceRef = useRef<HTMLParagraphElement>(null)
+  const sizeRef = useRef<HTMLParagraphElement>(null)
 
   const activePremiumVariant = premiumStall?.variants?.[selectedVariantIdx]
+
+  // Softly settle the premium price and size whenever the chosen variant changes.
+  useGSAP(() => {
+    if (prefersReducedMotion()) return
+    const targets = [priceRef.current, sizeRef.current].filter(
+      (node): node is HTMLParagraphElement => Boolean(node),
+    )
+    if (targets.length === 0) return
+    gsap.fromTo(
+      targets,
+      { y: 6, autoAlpha: 0.2 },
+      {
+        y: 0,
+        autoAlpha: 1,
+        duration: 0.35,
+        ease: 'power2.out',
+        stagger: 0.04,
+        clearProps: 'transform',
+      },
+    )
+  }, { dependencies: [selectedVariantIdx], revertOnUpdate: true })
 
   return (
     <section
@@ -37,24 +61,28 @@ export function StallsSection({ content }: StallsSectionProps) {
           description={stalls.subtitle}
         />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 md:items-stretch">
-          {stalls.items.map((stall, index) => {
-            const HeaderIcon = STALL_ICONS[stall.id]
-            const isPremium = stall.id === 'premium'
-            const displayPrice =
-              isPremium && activePremiumVariant ? activePremiumVariant.price : stall.price
-            const displaySize =
-              isPremium && activePremiumVariant ? activePremiumVariant.size : stall.size
-            const showOnwards = isPremium && selectedVariantIdx === 0
+        <Reveal stagger="[data-atf-stall]">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 md:items-stretch">
+            {stalls.items.map((stall) => {
+              const HeaderIcon = STALL_ICONS[stall.id]
+              const isPremium = stall.id === 'premium'
+              const displayPrice =
+                isPremium && activePremiumVariant ? activePremiumVariant.price : stall.price
+              const displaySize =
+                isPremium && activePremiumVariant ? activePremiumVariant.size : stall.size
+              const showOnwards = isPremium && selectedVariantIdx === 0
 
-            const bookingHref =
-              isPremium && activePremiumVariant
-                ? `${stall.whatsappUrl}${encodeURIComponent(` (Preferred size: ${activePremiumVariant.size})`)}`
-                : stall.whatsappUrl
+              const bookingHref =
+                isPremium && activePremiumVariant
+                  ? `${stall.whatsappUrl}${encodeURIComponent(` (Preferred size: ${activePremiumVariant.size})`)}`
+                  : stall.whatsappUrl
 
-            return (
-              <Reveal key={stall.id} delay={index * 60} className="h-full">
-                <article className="flex h-full flex-col rounded-3xl bg-white p-2.5">
+              return (
+                <article
+                  key={stall.id}
+                  data-atf-stall
+                  className="atf-lift group flex h-full flex-col rounded-3xl bg-white p-2.5"
+                >
                   <div className="overflow-hidden rounded-2xl bg-atf-ivory">
                     <img
                       src={stall.image}
@@ -63,20 +91,26 @@ export function StallsSection({ content }: StallsSectionProps) {
                       height={500}
                       loading="lazy"
                       decoding="async"
-                      className="aspect-[16/10] w-full object-cover"
+                      className="atf-zoom aspect-[16/10] w-full object-cover"
                     />
                   </div>
 
                   <div className="flex flex-1 flex-col px-3 pb-3 pt-5 sm:px-4">
                     <div className="flex items-center gap-2">
-                      <HeaderIcon className="size-4 shrink-0 text-atf-saffron-dark" aria-hidden="true" />
+                      <HeaderIcon
+                        className="atf-pop size-4 shrink-0 text-atf-saffron-dark"
+                        aria-hidden="true"
+                      />
                       <h3 className="font-sans text-xl font-medium tracking-[-0.02em] text-atf-navy">
                         {stall.name}
                       </h3>
                     </div>
 
                     <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                      <p className="font-sans text-[1.75rem] font-medium leading-none tracking-[-0.03em] text-atf-navy tabular-nums">
+                      <p
+                        ref={isPremium ? priceRef : undefined}
+                        className="font-sans text-[1.75rem] font-medium leading-none tracking-[-0.03em] text-atf-navy tabular-nums"
+                      >
                         {formatINR(displayPrice)}
                       </p>
                       {showOnwards ? (
@@ -86,7 +120,10 @@ export function StallsSection({ content }: StallsSectionProps) {
                       )}
                     </div>
 
-                    <p className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-atf-navy">
+                    <p
+                      ref={isPremium ? sizeRef : undefined}
+                      className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-atf-navy"
+                    >
                       <Maximize2 className="size-3.5 shrink-0 text-atf-saffron-dark" aria-hidden="true" />
                       {displaySize}
                     </p>
@@ -135,13 +172,13 @@ export function StallsSection({ content }: StallsSectionProps) {
                     </div>
                   </div>
                 </article>
-              </Reveal>
-            )
-          })}
-        </div>
+              )
+            })}
+          </div>
+        </Reveal>
 
         {/* Horizontal Stall Facilities Strip below the 3 stall cards */}
-        <Reveal delay={180} className="mt-4">
+        <Reveal delay={180} className="mt-4" stagger="[data-atf-facility]">
           <aside className="rounded-3xl bg-white p-6 sm:p-8">
             <div className="grid gap-6 lg:grid-cols-[200px_1fr_auto] lg:items-start ">
               <div>
@@ -153,13 +190,17 @@ export function StallsSection({ content }: StallsSectionProps) {
 
               <ul className="grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2 xl:grid-cols-3">
                 {stalls.facilities.map((facility) => (
-                  <li key={facility} className="flex items-center gap-2.5 text-sm text-atf-navy">
+                  <li
+                    key={facility}
+                    data-atf-facility
+                    className="flex items-center gap-2.5 text-sm text-atf-navy"
+                  >
                     <Check
                       className="size-3.5 shrink-0 text-atf-saffron-dark"
                       strokeWidth={2.5}
                       aria-hidden="true"
                     />
-                    <span className='text-nowrap'>{facility}</span>
+                    <span className="text-nowrap">{facility}</span>
                   </li>
                 ))}
               </ul>

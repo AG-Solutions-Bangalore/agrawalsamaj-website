@@ -29,21 +29,23 @@ export function PillarsSection({ content }: PillarsSectionProps) {
           description="The principles the organising team is building the second edition around."
         />
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {cards.map(({ pillar, icon: Icon }, index) => {
-            const isAccent = pillar!.id === 'values'
-            return (
-              <Reveal key={pillar!.id} delay={index * 60} className="h-full">
+        <Reveal stagger="[data-atf-pillar]">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {cards.map(({ pillar, icon: Icon }) => {
+              const isAccent = pillar!.id === 'values'
+              return (
                 <article
+                  key={pillar!.id}
+                  data-atf-pillar
                   className={cn(
-                    'flex h-full flex-col rounded-3xl p-7 sm:p-8',
+                    'atf-lift group flex h-full flex-col rounded-3xl p-7 sm:p-8',
                     isAccent ? 'bg-atf-navy text-white' : 'bg-[#f4efe7] text-atf-navy',
                   )}
                 >
                   <div className="flex items-center gap-3">
                     <Icon
                       className={cn(
-                        'size-5 shrink-0',
+                        'atf-pop size-5 shrink-0',
                         isAccent ? 'text-atf-amber' : 'text-atf-saffron-dark',
                       )}
                       aria-hidden="true"
@@ -82,10 +84,10 @@ export function PillarsSection({ content }: PillarsSectionProps) {
                     </ul>
                   ) : null}
                 </article>
-              </Reveal>
-            )
-          })}
-        </div>
+              )
+            })}
+          </div>
+        </Reveal>
 
         {content.pillarsNote ? (
           <Reveal delay={140}>

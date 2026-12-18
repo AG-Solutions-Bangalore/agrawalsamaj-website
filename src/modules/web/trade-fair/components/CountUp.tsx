@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { formatNumber } from '@/lib/utils'
+import { ScrollTrigger, gsap, prefersReducedMotion, useGSAP } from '../lib/motion'
 
 interface CountUpProps {
   value: string
@@ -20,44 +21,28 @@ export function CountUp({ value, className }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null)
   const [display, setDisplay] = useState<number | null>(null)
 
-  useEffect(() => {
-    if (target === null) return
+  useGSAP(() => {
     const node = ref.current
-    if (!node) return
-    if (typeof IntersectionObserver === 'undefined' || typeof window.matchMedia !== 'function') return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!node || target === null || prefersReducedMotion()) return
 
-    let frame = 0
-    let started = false
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting || started) continue
-          started = true
-          observer.disconnect()
-          const duration = 1500
-          const startTime = performance.now()
-          const tick = (time: number) => {
-            const progress = Math.min(1, (time - startTime) / duration)
-            const eased = 1 - Math.pow(1 - progress, 3)
-            setDisplay(Math.round(target * eased))
-            if (progress < 1) {
-              frame = requestAnimationFrame(tick)
-            } else {
-              setDisplay(null)
-            }
-          }
-          frame = requestAnimationFrame(tick)
-        }
+    const counter = { value: 0 }
+    ScrollTrigger.create({
+      trigger: node,
+      start: 'top 88%',
+      once: true,
+      onEnter: () => {
+        setDisplay(0)
+        gsap.to(counter, {
+          value: target,
+          duration: 1.5,
+          ease: 'power3.out',
+          snap: { value: 1 },
+          onUpdate: () => setDisplay(Math.round(counter.value)),
+          onComplete: () => setDisplay(null),
+        })
       },
-      { threshold: 0.4 },
-    )
-    observer.observe(node)
-    return () => {
-      observer.disconnect()
-      cancelAnimationFrame(frame)
-    }
-  }, [target])
+    })
+  }, { scope: ref, dependencies: [target] })
 
   if (target === null) return <span className={className}>{value}</span>
 

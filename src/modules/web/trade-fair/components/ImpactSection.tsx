@@ -1,5 +1,7 @@
+import { useRef } from 'react'
 import { Award, Building2, Handshake, Sparkles, TrendingUp, Users } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion'
 import type { TradeFairPageData } from '../types'
 import { CountUp } from './CountUp'
 import { Reveal } from './Reveal'
@@ -21,13 +23,39 @@ const STAT_ICONS = {
 /** Previous edition impact figures on a navy band, as chamfered stat cards with one amber highlight. */
 export function ImpactSection({ content }: ImpactSectionProps) {
   const { impact } = content
+  const sectionRef = useRef<HTMLElement>(null)
+
+  // Drift the dimmed venue photo behind the navy band as the section passes.
+  useGSAP(() => {
+    const section = sectionRef.current
+    if (!section || prefersReducedMotion()) return
+    const background = section.querySelector<HTMLImageElement>('[data-atf-impact-bg]')
+    if (!background) return
+    gsap.fromTo(
+      background,
+      { yPercent: -4, scale: 1.12 },
+      {
+        yPercent: 4,
+        scale: 1.12,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.4,
+        },
+      },
+    )
+  }, { scope: sectionRef })
 
   return (
     <section
+      ref={sectionRef}
       id="impact"
       className="relative scroll-mt-[86px] overflow-hidden bg-atf-navy py-10 text-white sm:scroll-mt-[118px] sm:py-14"
     >
       <img
+        data-atf-impact-bg
         src={impact.backgroundImage}
         alt=""
         width={1280}
@@ -49,20 +77,25 @@ export function ImpactSection({ content }: ImpactSectionProps) {
           tone="light"
         />
 
-        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {impact.stats.map((stat, index) => {
-            const Icon = STAT_ICONS[stat.id as keyof typeof STAT_ICONS] ?? Sparkles
-            const isAccent = index === 0
-            return (
-              <Reveal key={stat.id} delay={index * 50} className="h-full">
+        <Reveal stagger="[data-atf-stat]">
+          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {impact.stats.map((stat, index) => {
+              const Icon = STAT_ICONS[stat.id as keyof typeof STAT_ICONS] ?? Sparkles
+              const isAccent = index === 0
+              return (
                 <div
+                  key={stat.id}
+                  data-atf-stat
                   className={cn(
-                    'atf-chamfer flex h-full flex-col rounded-2xl p-5',
+                    'atf-lift group atf-chamfer flex h-full flex-col rounded-2xl p-5',
                     isAccent ? 'bg-atf-amber text-atf-navy' : 'bg-white/[0.07] text-white',
                   )}
                 >
                   <Icon
-                    className={cn('size-4', isAccent ? 'text-atf-navy' : 'text-atf-amber')}
+                    className={cn(
+                      'atf-pop size-4',
+                      isAccent ? 'text-atf-navy' : 'text-atf-amber',
+                    )}
                     aria-hidden="true"
                   />
                   <dd className="order-2 mt-8 font-sans text-[1.7rem] font-medium leading-none tracking-[-0.03em] tabular-nums sm:text-[1.9rem]">
@@ -87,10 +120,10 @@ export function ImpactSection({ content }: ImpactSectionProps) {
                     </p>
                   ) : null}
                 </div>
-              </Reveal>
-            )
-          })}
-        </dl>
+              )
+            })}
+          </dl>
+        </Reveal>
       </div>
     </section>
   )

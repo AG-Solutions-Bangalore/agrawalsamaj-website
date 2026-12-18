@@ -178,7 +178,7 @@ function MarqueeRow({
   const sequence = Array.from({ length: repeat }, () => partners).flat()
 
   return (
-    <div className="flex flex-col items-center">
+    <div data-atf-partner-row className="flex flex-col items-center">
       <GroupLabel>{label}</GroupLabel>
 
       <div className="atf-marquee atf-no-scrollbar mt-3 flex h-24 w-full items-center sm:h-28">
@@ -234,7 +234,7 @@ export function PartnersSection({ content }: PartnersSectionProps) {
         />
       </div>
 
-      <Reveal>
+      <Reveal stagger="[data-atf-partner-row]">
         <div className="w-full overflow-hidden bg-atf-ivory py-7 sm:py-10">
           <div className="flex flex-col gap-7 sm:gap-9">
             {partners.groups.map((group, index) => {

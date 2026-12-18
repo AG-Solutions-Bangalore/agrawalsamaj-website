@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowUpRight, BadgeCheck, Check, MessageCircle, Phone } from 'lucide-react'
 import { Modal } from '@/components/ui'
 import { formatINR } from '@/lib/utils'
+import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion'
 import type { TradeFairSponsorTier } from '@/constants'
 import type { TradeFairPageData } from '../types'
 import { Reveal } from './Reveal'
@@ -39,6 +40,27 @@ function LaurelWreath({ flip = false }: { flip?: boolean }) {
 export function SponsorshipSection({ content }: SponsorshipSectionProps) {
   const { sponsorship, partners, committee } = content
   const [activeTier, setActiveTier] = useState<TradeFairSponsorTier | null>(null)
+  const modalBodyRef = useRef<HTMLDivElement>(null)
+
+  // Cascade the benefits inside the popup each time a tier is opened.
+  useGSAP(() => {
+    const node = modalBodyRef.current
+    if (!node || !activeTier || prefersReducedMotion()) return
+    const items = Array.from(node.querySelectorAll<HTMLElement>('[data-atf-benefit]'))
+    if (items.length === 0) return
+    gsap.fromTo(
+      items,
+      { autoAlpha: 0, y: 10 },
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.35,
+        ease: 'power2.out',
+        stagger: 0.05,
+        clearProps: 'transform',
+      },
+    )
+  }, { scope: modalBodyRef, dependencies: [activeTier?.id], revertOnUpdate: true })
 
   const titleTier = sponsorship.tiers.find((tier) => tier.id === 'title')
   const otherTiers = sponsorship.tiers.filter((tier) => tier.id !== 'title')
@@ -62,11 +84,14 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
           description={sponsorship.subtitle}
         />
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1.35fr_1fr_1fr_1fr_1fr] xl:items-stretch">
-          {/* Featured Title Sponsor Card */}
-          {titleTier ? (
-            <Reveal className="h-full sm:col-span-2 lg:col-span-4 xl:col-span-1">
-              <article className="flex h-full flex-col items-center justify-between gap-6 rounded-3xl bg-atf-navy p-6 text-center text-white sm:flex-row sm:px-8 sm:py-7 sm:text-left xl:flex-col xl:gap-0 xl:px-5 xl:py-6 xl:text-center">
+        <Reveal stagger="[data-atf-sponsor]">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1.35fr_1fr_1fr_1fr_1fr] xl:items-stretch">
+            {/* Featured Title Sponsor Card */}
+            {titleTier ? (
+              <article
+                data-atf-sponsor
+                className="atf-lift flex h-full flex-col items-center justify-between gap-6 rounded-3xl bg-atf-navy p-6 text-center text-white sm:col-span-2 sm:flex-row sm:px-8 sm:py-7 sm:text-left lg:col-span-4 xl:col-span-1 xl:flex-col xl:gap-0 xl:px-5 xl:py-6 xl:text-center"
+              >
                 <div>
                   <p className="text-xs text-white/55">Title sponsor</p>
                   <div className="mt-3 flex items-center justify-center gap-2">
@@ -102,22 +127,27 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
                   <button
                     type="button"
                     onClick={() => setActiveTier(titleTier)}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-white/80 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
+                    className="atf-rise-sm inline-flex items-center gap-1.5 text-xs font-medium text-white/80 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
                   >
                     View title sponsor benefits
                     <ArrowUpRight className="size-3.5" aria-hidden="true" />
                   </button>
                 </div>
               </article>
-            </Reveal>
-          ) : null}
+            ) : null}
 
-          {/* 4 Sponsor Tier Cards */}
-          {otherTiers.map((tier, index) => (
-            <Reveal key={tier.id} delay={(index + 1) * 50} className="h-full">
-              <article className="flex h-full flex-col rounded-3xl bg-[#f4efe7] p-6">
+            {/* 4 Sponsor Tier Cards */}
+            {otherTiers.map((tier) => (
+              <article
+                key={tier.id}
+                data-atf-sponsor
+                className="atf-lift group flex h-full flex-col rounded-3xl bg-[#f4efe7] p-6"
+              >
                 <div className="flex items-center gap-2.5">
-                  <TradeFairIcon name={tier.icon} className="size-4 shrink-0 text-atf-saffron-dark" />
+                  <TradeFairIcon
+                    name={tier.icon}
+                    className="atf-pop size-4 shrink-0 text-atf-saffron-dark"
+                  />
                   <h3 className="font-sans text-lg font-medium leading-snug tracking-[-0.015em] text-atf-navy">
                     {tier.name}
                   </h3>
@@ -135,18 +165,21 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
                   <button
                     type="button"
                     onClick={() => setActiveTier(tier)}
-                    className="inline-flex h-10 w-full items-center justify-between rounded-full bg-white pl-4 pr-1.5 text-xs font-medium text-atf-navy transition-colors hover:bg-atf-navy hover:text-white"
+                    className="group/btn inline-flex h-10 w-full items-center justify-between rounded-full bg-white pl-4 pr-1.5 text-xs font-medium text-atf-navy transition-colors hover:bg-atf-navy hover:text-white"
                   >
                     View benefits
-                    <span className="grid size-7 place-items-center rounded-full bg-atf-navy text-white" aria-hidden="true">
+                    <span
+                      className="atf-nudge grid size-7 place-items-center rounded-full bg-atf-navy text-white"
+                      aria-hidden="true"
+                    >
                       <ArrowUpRight className="size-3.5" />
                     </span>
                   </button>
                 </div>
               </article>
-            </Reveal>
-          ))}
-        </div>
+            ))}
+          </div>
+        </Reveal>
 
         <p className="mt-6 text-xs text-atf-muted">{sponsorship.note}</p>
       </div>
@@ -160,9 +193,12 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
         size="lg"
       >
         {activeTier ? (
-          <div>
+          <div ref={modalBodyRef}>
             {activeTier.confirmed && activeTier.id === 'title' && titleSponsor ? (
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-atf-navy px-4 py-3 text-white">
+              <div
+                data-atf-benefit
+                className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-atf-navy px-4 py-3 text-white"
+              >
                 <div className="flex items-center gap-3">
                   {titleSponsor.logo ? (
                     <img
@@ -190,6 +226,7 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
                 {activeTier.benefits.map((benefit) => (
                   <li
                     key={benefit.title}
+                    data-atf-benefit
                     className="flex gap-3 rounded-2xl bg-[#f4efe7] p-4"
                   >
                     <Check
@@ -208,7 +245,7 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
               </ul>
             ) : (
               <div className="space-y-4">
-                <div className="rounded-2xl bg-[#f4efe7] p-4">
+                <div data-atf-benefit className="rounded-2xl bg-[#f4efe7] p-4">
                   <p className="text-sm font-medium text-atf-navy">
                     {activeTier.name} package overview
                   </p>
@@ -217,7 +254,7 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-[#f4efe7] p-4">
+                <div data-atf-benefit className="rounded-2xl bg-[#f4efe7] p-4">
                   <p className="text-sm font-medium text-atf-navy">
                     Official publicity channels reaching 20,000+ visitors
                   </p>
@@ -244,7 +281,10 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
               </div>
             )}
 
-            <div className="mt-5 flex flex-col gap-3 border-t border-atf-navy/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div
+              data-atf-benefit
+              className="mt-5 flex flex-col gap-3 border-t border-atf-navy/10 pt-5 sm:flex-row sm:items-center sm:justify-between"
+            >
               <div className="space-y-1">
                 <p className="text-xs text-atf-muted">{sponsorship.note}</p>
                 {committee.convenors[0] ? (
@@ -261,7 +301,7 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
                 href={activeTier.whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-atf-saffron px-5 text-sm font-medium text-white transition-colors hover:bg-atf-saffron-dark"
+                className="atf-rise-sm inline-flex h-11 items-center justify-center gap-2 rounded-full bg-atf-saffron px-5 text-sm font-medium text-white transition-colors hover:bg-atf-saffron-dark"
               >
                 <MessageCircle className="size-4" aria-hidden="true" />
                 Enquire about {activeTier.name}

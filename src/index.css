@@ -221,19 +221,91 @@
     radial-gradient(circle at 88% 8%, rgb(142 27 46 / 0.08), transparent 36%);
 }
 
-/* Agrawal Trade Fair 2.0 — scroll reveal */
-.atf-reveal {
+/* Agrawal Trade Fair 2.0 — motion primitives.
+   GSAP owns the scroll reveals; CSS only keeps them hidden before hydration
+   and drives the small hover/focus accents. */
+.atf-reveal,
+.atf-hero-init {
   opacity: 0;
-  transform: translateY(14px);
-  transition:
-    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.atf-reveal {
   will-change: opacity, transform;
 }
 
-.atf-reveal-visible {
-  opacity: 1;
-  transform: none;
+@keyframes atf-seal-float {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+.atf-seal-float {
+  animation: atf-seal-float 5.5s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.atf-rise-sm {
+  transition:
+    translate 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.3s ease,
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.atf-rise-sm:hover {
+  translate: 0 -2px;
+}
+
+.atf-lift {
+  transition:
+    translate 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    color 0.3s ease,
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.atf-lift:hover {
+  translate: 0 -4px;
+  box-shadow: 0 18px 36px -24px rgb(16 29 63 / 0.4);
+}
+
+.atf-pop {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.group:hover .atf-pop,
+.group\/btn:hover .atf-pop {
+  transform: scale(1.08);
+}
+
+.atf-nudge {
+  transition:
+    translate 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.group:hover .atf-nudge,
+.group\/btn:hover .atf-nudge {
+  translate: 3px 0;
+}
+
+.atf-zoom {
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.group:hover .atf-zoom {
+  transform: scale(1.045);
 }
 
 .atf-chamfer {
@@ -443,10 +515,42 @@
     overflow-x: auto;
   }
 
-  .atf-reveal {
+  .atf-reveal,
+  .atf-hero-init {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .atf-seal-float {
+    animation: none;
+  }
+
+  .atf-rise-sm,
+  .atf-lift,
+  .atf-pop,
+  .atf-nudge,
+  .atf-zoom {
+    transition: none;
+  }
+
+  .atf-rise-sm:hover,
+  .atf-lift:hover,
+  .group:hover .atf-pop,
+  .group\/btn:hover .atf-pop,
+  .group:hover .atf-nudge,
+  .group\/btn:hover .atf-nudge,
+  .group:hover .atf-zoom {
+    transform: none;
+    translate: none;
+  }
+
+  .atf-lift:hover {
+    box-shadow: none;
+  }
+
+  .atf-zoom {
+    will-change: auto;
   }
 
   .atf-marquee {

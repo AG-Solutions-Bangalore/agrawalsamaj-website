@@ -1,48 +1,91 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { ATF_MOTION, ScrollTrigger, gsap, prefersReducedMotion, useGSAP } from '../lib/motion'
 
 interface RevealProps {
   children: ReactNode
   className?: string
-  /** Stagger delay in milliseconds. */
+  /** Delay after the reveal triggers, in milliseconds. */
   delay?: number
+  /** Optional child selector to animate in a cascade once the wrapper enters view. */
+  stagger?: string
+  /** Vertical offset in pixels. */
+  y?: number
+  /** Animation duration in seconds. */
+  duration?: number
 }
 
 /**
- * Reveals children with a soft rise-and-fade once they scroll into view.
- * Server-rendered markup keeps the transition class; `prefers-reduced-motion`
- * (handled in `index.css`) shows everything immediately without motion.
+ * Reveals children with a quiet GSAP rise-and-fade once they scroll into view.
+ * CSS keeps the wrapper hidden before hydration; GSAP then takes over and
+ * `prefers-reduced-motion` skips all motion (CSS shows everything immediately).
  */
-export function Reveal({ children, className, delay = 0 }: RevealProps) {
+export function Reveal({
+  children,
+  className,
+  delay = 0,
+  stagger,
+  y = ATF_MOTION.y,
+  duration = ATF_MOTION.duration,
+}: RevealProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
 
-  useEffect(() => {
+  useGSAP(() => {
     const node = ref.current
-    if (!node) return
-    if (typeof IntersectionObserver === 'undefined') {
-      const id = window.requestAnimationFrame(() => setVisible(true))
-      return () => window.cancelAnimationFrame(id)
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setVisible(true)
-            observer.disconnect()
-          }
-        }
-      },
-      { rootMargin: '0px 0px -6% 0px', threshold: 0.06 },
-    )
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [])
+    if (!node || prefersReducedMotion()) return
 
-  const style: CSSProperties | undefined = delay ? { transitionDelay: `${delay}ms` } : undefined
+    const delaySeconds = delay / 1000
+
+    if (stagger) {
+      const items = Array.from(node.querySelectorAll<HTMLElement>(stagger))
+      if (items.length > 0) {
+        // Show the wrapper immediately and hide only the cascading children.
+        gsap.set(node, { autoAlpha: 1 })
+        gsap.set(items, { autoAlpha: 0, y })
+
+        ScrollTrigger.create({
+          trigger: node,
+          start: ATF_MOTION.start,
+          once: true,
+          onEnter: () => {
+            gsap.to(items, {
+              autoAlpha: 1,
+              y: 0,
+              duration,
+              delay: delaySeconds,
+              ease: ATF_MOTION.ease,
+              stagger: ATF_MOTION.stagger,
+              clearProps: 'transform',
+            })
+          },
+        })
+        return
+      }
+    }
+
+    ScrollTrigger.create({
+      trigger: node,
+      start: ATF_MOTION.start,
+      once: true,
+      onEnter: () => {
+        gsap.fromTo(
+          node,
+          { autoAlpha: 0, y },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration,
+            delay: delaySeconds,
+            ease: ATF_MOTION.ease,
+            clearProps: 'transform',
+          },
+        )
+      },
+    })
+  }, { scope: ref })
 
   return (
-    <div ref={ref} style={style} className={cn('atf-reveal', visible && 'atf-reveal-visible', className)}>
+    <div ref={ref} className={cn('atf-reveal', className)}>
       {children}
     </div>
   )

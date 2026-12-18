@@ -47,7 +47,7 @@ export function ActionPill({
   ...rest
 }: ActionPillProps) {
   const classes = cn(
-    'group inline-flex h-12 items-center gap-2.5 rounded-full pl-5 pr-1.5 text-sm font-medium transition-colors',
+    'atf-rise-sm group inline-flex h-12 items-center gap-2.5 rounded-full pl-5 pr-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-atf-saffron focus-visible:ring-offset-2',
     VARIANT_CLASSES[variant],
     className,
   )
@@ -58,7 +58,7 @@ export function ActionPill({
       <span>{label}</span>
       <span
         className={cn(
-          'grid size-9 shrink-0 place-items-center rounded-full transition-transform group-hover:translate-x-0.5',
+          'atf-nudge grid size-9 shrink-0 place-items-center rounded-full',
           CHIP_CLASSES[variant],
         )}
         aria-hidden="true"

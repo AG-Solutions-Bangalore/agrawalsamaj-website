@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
+import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion'
 import type { CountdownParts, CountdownState } from '../types'
 
 interface CountdownTimerProps {
@@ -41,6 +42,7 @@ export function CountdownTimer({
   className,
 }: CountdownTimerProps) {
   const [now, setNow] = useState<number | null>(null)
+  const secondsRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     const rafId = window.requestAnimationFrame(() => setNow(Date.now()))
@@ -61,6 +63,25 @@ export function CountdownTimer({
     else if (now >= start) state = 'live'
     else parts = splitRemaining(start, now)
   }
+
+  const secondsTick = state === 'upcoming' && parts ? parts.seconds : null
+
+  // Give the ticking seconds a soft settle so the bar feels alive without noise.
+  useGSAP(() => {
+    const node = secondsRef.current
+    if (!node || secondsTick === null || prefersReducedMotion()) return
+    gsap.fromTo(
+      node,
+      { y: -8, autoAlpha: 0.35 },
+      {
+        y: 0,
+        autoAlpha: 1,
+        duration: 0.32,
+        ease: 'power2.out',
+        clearProps: 'transform',
+      },
+    )
+  }, { dependencies: [secondsTick], revertOnUpdate: true })
 
   return (
     <div
@@ -85,7 +106,10 @@ export function CountdownTimer({
               className="inline-flex items-center gap-2.5 rounded-full bg-white/10 px-5 py-2.5 text-sm font-medium text-white"
               role="status"
             >
-              <span className="size-2 shrink-0 rounded-full bg-emerald-400" aria-hidden="true" />
+              <span className="relative flex size-2 shrink-0" aria-hidden="true">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none" />
+                <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
+              </span>
               Happening now — visit us at the venue
             </div>
           ) : state === 'ended' ? (
@@ -114,7 +138,10 @@ export function CountdownTimer({
                     key={unit.key}
                     className="flex w-full min-w-0 flex-col items-center justify-center border-l border-white/15 px-1 first:border-l-0 sm:px-3 lg:w-[78px] lg:first:border-l lg:first:border-white/15 lg:pl-4"
                   >
-                    <span className="font-sans text-[1.65rem] font-medium leading-none tracking-[-0.02em] text-white tabular-nums sm:text-[2rem]">
+                    <span
+                      ref={unit.key === 'seconds' ? secondsRef : undefined}
+                      className="font-sans text-[1.65rem] font-medium leading-none tracking-[-0.02em] text-white tabular-nums sm:text-[2rem]"
+                    >
                       {formatted}
                     </span>
                     <span className="mt-2 text-[11px] text-white/55">{unit.label}</span>

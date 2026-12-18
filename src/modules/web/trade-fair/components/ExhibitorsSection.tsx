@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Building2, ChevronLeft, ChevronRight, Crown, Handshake, Search, Store, UtensilsCrossed, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { GlassTabs } from '@/components/ui/liquid-glass/glass-tabs'
+import { gsap, prefersReducedMotion, refreshScrollTriggers, useGSAP } from '../lib/motion'
 import type { TradeFairPageData } from '../types'
 import { Reveal } from './Reveal'
 import { SectionIntro } from './SectionIntro'
@@ -26,6 +27,8 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
   const [activeGroupId, setActiveGroupId] = useState(exhibitorGroups[0]?.id ?? '')
   const [page, setPage] = useState(0)
   const [query, setQuery] = useState('')
+  const panelRef = useRef<HTMLDivElement>(null)
+  const didMountRef = useRef(false)
 
   const activeGroup =
     exhibitorGroups.find((group) => group.id === activeGroupId) ?? exhibitorGroups[0]
@@ -53,6 +56,39 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
   function stepPage(delta: number) {
     setPage((current) => (current + delta + totalPages) % totalPages)
   }
+
+  // Cascade the directory tiles after switching category or page (not on first paint).
+  useGSAP(() => {
+    const node = panelRef.current
+    if (!node) return
+    if (!didMountRef.current) {
+      didMountRef.current = true
+      return
+    }
+    if (prefersReducedMotion()) return
+    const items = Array.from(node.querySelectorAll<HTMLElement>('[data-atf-exhibitor-item]'))
+    if (items.length === 0) return
+    gsap.fromTo(
+      items,
+      { autoAlpha: 0, y: 8 },
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.35,
+        ease: 'power2.out',
+        stagger: 0.015,
+        clearProps: 'transform',
+      },
+    )
+  }, { scope: panelRef, dependencies: [activeGroupId, safePage], revertOnUpdate: true })
+
+  // Directory height changes with tabs, filters and paging; re-measure reveals below it.
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      refreshScrollTriggers()
+    }, 150)
+    return () => window.clearTimeout(id)
+  }, [activeGroupId, safePage, trimmedQuery])
 
   if (!activeGroup) return null
 
@@ -102,7 +138,7 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
               />
             </div>
 
-            <div className="relative w-full lg:max-w-[260px]">
+            <div className="group relative w-full lg:max-w-[260px]">
               <Search
                 className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-atf-muted"
                 aria-hidden="true"
@@ -116,7 +152,7 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                 }}
                 placeholder={`Search ${activeGroup.label}…`}
                 aria-label={`Search ${activeGroup.label} exhibitors`}
-                className="h-11 w-full rounded-full bg-white pl-10 pr-10 text-[13px] text-atf-navy placeholder:text-atf-muted focus:outline-none focus:ring-2 focus:ring-atf-saffron/40 [&::-webkit-search-cancel-button]:hidden"
+                className="h-11 w-full rounded-full bg-white pl-10 pr-10 text-[13px] text-atf-navy shadow-[0_1px_0_rgb(16_29_63/0.04)] transition-shadow duration-200 placeholder:text-atf-muted focus:outline-none focus:ring-2 focus:ring-atf-saffron/40 [&::-webkit-search-cancel-button]:hidden"
               />
               {query ? (
                 <button
@@ -126,7 +162,7 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                     setPage(0)
                   }}
                   aria-label="Clear search"
-                  className="glass-border absolute right-2.5 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-full bg-atf-ivory text-atf-slate hover:bg-atf-saffron hover:text-white"
+                  className="glass-border atf-pop absolute right-2.5 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-full bg-atf-ivory text-atf-slate transition-colors hover:bg-atf-saffron hover:text-white"
                 >
                   <X className="size-3" aria-hidden="true" />
                 </button>
@@ -136,6 +172,7 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
 
           {/* Directory Panel */}
           <div
+            ref={panelRef}
             role="region"
             id={`exhibitor-panel-${activeGroup.id}`}
             aria-label={`${activeGroup.label} exhibitors`}
@@ -181,6 +218,7 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                     {visible.map((item) => (
                       <li
                         key={item}
+                        data-atf-exhibitor-item
                         className="flex items-center gap-2.5 rounded-xl bg-[#f7f3ec] px-3.5 py-2.5 text-xs font-medium text-atf-navy transition-colors hover:bg-[#efe8dc]"
                       >
                         <span
@@ -196,7 +234,10 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                 )}
 
                 {/* Exhibitors Count Visual Card */}
-                <figure className="relative flex min-h-[160px] flex-col justify-end overflow-hidden rounded-2xl bg-atf-navy p-5 text-white xl:min-h-[200px]">
+                <figure
+                  data-atf-exhibitor-item
+                  className="group relative flex min-h-[160px] flex-col justify-end overflow-hidden rounded-2xl bg-atf-navy p-5 text-white xl:min-h-[200px]"
+                >
                   <img
                     src={gallery.featured.image}
                     alt="Exhibitors at the previous trade fair edition"
@@ -204,7 +245,7 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                     height={372}
                     loading="lazy"
                     decoding="async"
-                    className="absolute inset-0 size-full object-cover opacity-55"
+                    className="atf-zoom absolute inset-0 size-full object-cover opacity-55"
                   />
                   <div
                     className="absolute inset-0 bg-gradient-to-t from-atf-navy via-atf-navy/55 to-transparent"
@@ -260,7 +301,7 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                       aria-label={`Page ${dotIdx + 1}`}
                       aria-current={dotIdx === safePage ? 'page' : undefined}
                       className={cn(
-                        'h-1.5 rounded-full transition-colors',
+                        'h-1.5 rounded-full transition-all duration-300',
                         dotIdx === safePage
                           ? 'w-6 bg-atf-navy'
                           : 'w-1.5 bg-atf-navy/20 hover:bg-atf-navy/40',

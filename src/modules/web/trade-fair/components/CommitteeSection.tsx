@@ -29,15 +29,19 @@ export function CommitteeSection({ content }: CommitteeSectionProps) {
         />
 
         {/* Office Bearer Cards */}
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {committee.members.map((member, index) => {
-            const isLead = index === 0
-            return (
-              <li key={member.id} className="h-full last:col-span-2 sm:last:col-span-1">
-                <Reveal delay={index * 50} className="h-full">
+        <Reveal stagger="[data-atf-member]">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {committee.members.map((member, index) => {
+              const isLead = index === 0
+              return (
+                <li
+                  key={member.id}
+                  data-atf-member
+                  className="h-full last:col-span-2 sm:last:col-span-1"
+                >
                   <article
                     className={cn(
-                      'flex h-full flex-col justify-between rounded-3xl p-5 transition-colors sm:p-6',
+                      'atf-lift group flex h-full flex-col justify-between rounded-3xl p-5 sm:p-6',
                       isLead
                         ? 'bg-atf-navy text-white'
                         : 'bg-white text-atf-navy hover:bg-[#f4efe7]',
@@ -46,7 +50,7 @@ export function CommitteeSection({ content }: CommitteeSectionProps) {
                     <div className="flex items-start justify-between gap-2">
                       <span
                         className={cn(
-                          'glass-border grid size-14 place-items-center rounded-full font-sans text-lg font-medium',
+                          'glass-border atf-pop grid size-14 place-items-center rounded-full font-sans text-lg font-medium',
                           isLead
                             ? 'bg-white/10 text-atf-amber'
                             : 'bg-atf-ivory text-atf-navy',
@@ -83,23 +87,23 @@ export function CommitteeSection({ content }: CommitteeSectionProps) {
                       </h3>
                     </div>
                   </article>
-                </Reveal>
-              </li>
-            )
-          })}
-        </ul>
+                </li>
+              )
+            })}
+          </ul>
+        </Reveal>
 
         {/* Enquiry & Participation Strip */}
-        <Reveal delay={120} className="mt-4">
+        <Reveal delay={120} className="mt-4" stagger="[data-atf-contact]">
           <aside className="rounded-3xl bg-atf-navy p-6 text-white sm:p-8">
             <div className="grid gap-7 lg:grid-cols-[0.95fr_1.65fr_auto] lg:items-center lg:gap-10">
-              <div>
+              <div data-atf-contact>
                 <h3 className="font-sans text-xl font-medium tracking-[-0.02em] text-white">
                   {committee.enquiryTitle}
                 </h3>
                 <a
                   href={`mailto:${committee.email}`}
-                  className="mt-3 inline-flex items-center gap-2 text-[13px] font-medium text-white/75 transition-colors hover:text-atf-amber"
+                  className="atf-rise-sm mt-3 inline-flex items-center gap-2 text-[13px] font-medium text-white/75 transition-colors hover:text-atf-amber"
                 >
                   <Mail className="size-4 shrink-0 text-atf-amber" aria-hidden="true" />
                   {committee.email}
@@ -110,6 +114,7 @@ export function CommitteeSection({ content }: CommitteeSectionProps) {
                 {committee.convenors.map((convenor) => (
                   <li
                     key={convenor.id}
+                    data-atf-contact
                     className="flex items-center justify-between gap-3 rounded-2xl bg-white/[0.07] px-4 py-3"
                   >
                     <span className="min-w-0 truncate text-sm font-medium text-white">
@@ -127,7 +132,7 @@ export function CommitteeSection({ content }: CommitteeSectionProps) {
                 ))}
               </ul>
 
-              <div className="lg:justify-self-end">
+              <div data-atf-contact className="lg:justify-self-end">
                 <ActionPill
                   href={committee.whatsappUrl}
                   label="Chat on WhatsApp"

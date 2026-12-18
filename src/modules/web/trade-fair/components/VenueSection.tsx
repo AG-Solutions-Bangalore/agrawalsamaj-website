@@ -46,7 +46,7 @@ export function VenueSection({ content }: VenueSectionProps) {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-[1.12fr_1fr_1.08fr] lg:items-stretch">
           {/* Left: Venue Photo */}
           <Reveal className="h-full">
-            <figure className="relative h-full min-h-[250px] overflow-hidden rounded-3xl bg-atf-ivory">
+            <figure className="group relative h-full min-h-[250px] overflow-hidden rounded-3xl bg-atf-ivory">
               <img
                 src={venueSection.image}
                 alt={venueSection.imageAlt}
@@ -54,7 +54,7 @@ export function VenueSection({ content }: VenueSectionProps) {
                 height={770}
                 loading="lazy"
                 decoding="async"
-                className="size-full object-cover"
+                className="atf-zoom size-full object-cover"
               />
               <div
                 className="absolute inset-0 bg-gradient-to-t from-atf-navy/65 via-transparent to-transparent"
@@ -67,14 +67,18 @@ export function VenueSection({ content }: VenueSectionProps) {
           </Reveal>
 
           {/* Center: 3 Detail Cards */}
-          <Reveal delay={70} className="flex flex-col gap-3">
+          <Reveal delay={70} className="flex flex-col gap-3" stagger="[data-atf-venue-row]">
             {rows.map((row) => (
               <div
                 key={row.label}
-                className="flex flex-1 items-center gap-3.5 rounded-2xl bg-[#f4efe7] px-5 py-4"
+                data-atf-venue-row
+                className="group flex flex-1 items-center gap-3.5 rounded-2xl bg-[#f4efe7] px-5 py-4"
               >
-                <row.icon className="size-5 shrink-0 text-atf-saffron-dark" aria-hidden="true" />
-                <div className="min-w-0">
+                <row.icon
+                  className="atf-pop size-5 shrink-0 text-atf-saffron-dark"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 translate-x-0 transition-transform duration-300 group-hover:translate-x-0.5">
                   <p className="text-xs text-atf-slate">{row.label}</p>
                   <p className="mt-0.5 text-sm font-medium leading-snug text-atf-navy">
                     {row.value}
@@ -102,7 +106,7 @@ export function VenueSection({ content }: VenueSectionProps) {
                 href={content.venue.mapUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-2.5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-atf-navy transition-colors hover:bg-atf-navy hover:text-white"
+                className="atf-rise-sm mt-2.5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-atf-navy transition-colors hover:bg-atf-navy hover:text-white"
               >
                 <MapPin className="size-4" aria-hidden="true" />
                 {venueSection.mapButtonLabel}
