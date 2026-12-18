@@ -11,19 +11,33 @@ interface HighlightsStripProps {
 
 const BIG_STAT_IDS = ['footfalls', 'industries', 'brands'] as const
 
+/**
+ * Three concentric rings anchored to the bottom of the stage. Radii are chosen
+ * so the inner ring always clears the centred stats and headline (which start
+ * below `pt-56`); anything smaller would cross the text.
+ */
+const RINGS = [
+  { id: 'outer', radius: 500, alpha: 0.12, ringDelay: 0, orbitDur: '26s', orbitDelay: '-4s', reverse: false },
+  { id: 'middle', radius: 474, alpha: 0.1, ringDelay: 180, orbitDur: '22s', orbitDelay: '-13s', reverse: true },
+  { id: 'inner', radius: 448, alpha: 0.07, ringDelay: 360, orbitDur: '18s', orbitDelay: '-7s', reverse: false },
+] as const
+
+/**
+ * A chip pinned to a point on one of the rings. `angle` is measured clockwise
+ * from 12 o'clock; the CSS computes the exact point from the ring box, so the
+ * chip sits on the line at every viewport width.
+ */
 function FloatingChip({
-  wrapperClass,
+  angle,
   chipClass,
-  centered = false,
   depth,
   delay,
   floatDuration,
   floatDelay,
   children,
 }: {
-  wrapperClass: string
+  angle: number
   chipClass: string
-  centered?: boolean
   depth: number
   delay: number
   floatDuration: string
@@ -33,20 +47,17 @@ function FloatingChip({
   return (
     <span
       aria-hidden="true"
-      className={`atf-chip-wrap pointer-events-auto absolute ${wrapperClass}${
-        centered ? ' atf-chip-wrap-center' : ''
-      }`}
+      className="atf-chip-wrap pointer-events-auto"
       style={
         {
+          '--angle': `${angle}deg`,
           '--depth': depth,
           '--delay': `${delay}ms`,
         } as CSSProperties
       }
     >
       <span
-        className={`atf-chip-float items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium text-atf-navy ring-1 transition duration-300 hover:scale-[1.05] ${
-          chipClass || 'bg-white ring-atf-navy/10 hover:ring-atf-saffron/40'
-        }`}
+        className={`atf-chip-float items-center gap-2 text-xs font-medium text-atf-navy ring-1 transition duration-300 hover:scale-[1.05] ${chipClass}`}
         style={
           {
             '--float-dur': floatDuration,
@@ -61,9 +72,9 @@ function FloatingChip({
 }
 
 /**
- * Interactive highlight stage: three headline figures sit over fine arch lines
- * that draw in on scroll, while fact chips float, drift with the pointer and
- * light up under a soft cursor spotlight.
+ * Interactive highlight stage: three headline figures sit inside concentric
+ * rings that grow in on scroll. Chips ride the rings, float, respond to the
+ * pointer and orbit sparks glide along each line indefinitely.
  */
 export function HighlightsStrip({ content }: HighlightsStripProps) {
   const bigStats = BIG_STAT_IDS.map((id) => content.impact.stats.find((stat) => stat.id === id)).filter(
@@ -73,7 +84,7 @@ export function HighlightsStrip({ content }: HighlightsStripProps) {
   const stageRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(false)
 
-  // Start the arch draw-in and chip entrance once the stage is on screen.
+  // Reveal the rings and chips once the stage is on screen.
   useEffect(() => {
     const node = stageRef.current
     if (!node) return
@@ -142,150 +153,147 @@ export function HighlightsStrip({ content }: HighlightsStripProps) {
         <div
           ref={stageRef}
           data-active={active ? 'true' : 'false'}
-          className="atf-highlight-stage relative mx-auto max-w-5xl overflow-hidden px-5 pt-48 pb-14"
+          className="atf-highlight-stage relative mx-auto max-w-5xl overflow-hidden px-5 pb-14 pt-56"
         >
           {/* Pointer spotlight */}
           <div aria-hidden="true" className="atf-stage-spot pointer-events-none absolute inset-0 z-0" />
 
-          {/* Concentric circular arches that draw in when the stage enters view */}
-          <svg
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-full w-full"
-            viewBox="0 0 1000 540"
-            preserveAspectRatio="xMidYMax slice"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M0 540A500 500 0 0 1 1000 540"
-              pathLength={1}
-              stroke="currentColor"
-              className="atf-arch-line text-atf-navy/12"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              style={{ '--arch-delay': '0ms' } as CSSProperties}
-            />
-            <path
-              d="M130 540A370 370 0 0 1 870 540"
-              pathLength={1}
-              stroke="currentColor"
-              className="atf-arch-line text-atf-navy/10"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              style={{ '--arch-delay': '220ms' } as CSSProperties}
-            />
-            <path
-              d="M260 540A240 240 0 0 1 740 540"
-              pathLength={1}
-              stroke="currentColor"
-              className="atf-arch-line text-atf-navy/[0.07]"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              style={{ '--arch-delay': '440ms' } as CSSProperties}
-            />
-          </svg>
+          {/* Concentric rings + chips riding them */}
+          <div className="atf-rings hidden lg:block">
+            {RINGS.map((ring) => (
+              <div
+                key={ring.id}
+                className="atf-ring"
+                style={
+                  {
+                    '--r': `${ring.radius}px`,
+                    '--ring-alpha': ring.alpha,
+                    '--ring-delay': `${ring.ringDelay}ms`,
+                  } as CSSProperties
+                }
+              >
+                <span
+                  aria-hidden="true"
+                  className={`atf-ring-orbit${ring.reverse ? ' atf-ring-orbit-reverse' : ''}`}
+                  style={
+                    {
+                      '--orbit-dur': ring.orbitDur,
+                      '--orbit-delay': ring.orbitDelay,
+                    } as CSSProperties
+                  }
+                >
+                  <span className="atf-ring-spark" />
+                </span>
 
-          {/* Bottom fade so the arches dissolve into the section instead of being cut off */}
+                {ring.id === 'outer' ? (
+                  <>
+                    <FloatingChip
+                      angle={0}
+                      chipClass="rounded-full bg-white px-3.5 py-2 shadow-[0_1px_0_rgba(16,29,63,0.06)] ring-atf-navy/10 hover:ring-atf-saffron/40"
+                      depth={6}
+                      delay={80}
+                      floatDuration="6.5s"
+                      floatDelay="0ms"
+                    >
+                      <span className="size-1.5 rounded-full bg-atf-saffron" />
+                      {content.impact.stats[0]?.value} Expected footfalls
+                    </FloatingChip>
+
+                    <FloatingChip
+                      angle={-38}
+                      chipClass="size-12 justify-center rounded-2xl bg-white p-0 ring-atf-navy/10 hover:ring-atf-saffron/40"
+                      depth={16}
+                      delay={200}
+                      floatDuration="5.8s"
+                      floatDelay="300ms"
+                    >
+                      <TradeFairIcon name="stalls" className="size-5 text-atf-saffron-dark" />
+                    </FloatingChip>
+
+                    <FloatingChip
+                      angle={36}
+                      chipClass="rounded-full bg-white px-3.5 py-2 ring-atf-navy/10 hover:ring-atf-saffron/40"
+                      depth={12}
+                      delay={140}
+                      floatDuration="7.2s"
+                      floatDelay="600ms"
+                    >
+                      <TradeFairIcon name="footfall" className="size-3.5 text-atf-saffron-dark" />
+                      {content.impact.stats[1]?.value} Industries
+                    </FloatingChip>
+
+                    <FloatingChip
+                      angle={54}
+                      chipClass="rounded-full bg-white px-3.5 py-2 ring-atf-navy/10 hover:ring-atf-saffron/40"
+                      depth={12}
+                      delay={260}
+                      floatDuration="6.3s"
+                      floatDelay="750ms"
+                    >
+                      <span className="size-1.5 rounded-full bg-atf-saffron" />
+                      Curated food zone
+                    </FloatingChip>
+                  </>
+                ) : null}
+
+                {ring.id === 'middle' ? (
+                  <>
+                    <FloatingChip
+                      angle={-54}
+                      chipClass="rounded-full bg-atf-ivory px-3.5 py-2 ring-atf-navy/10 hover:ring-atf-saffron/40"
+                      depth={20}
+                      delay={300}
+                      floatDuration="6.8s"
+                      floatDelay="900ms"
+                    >
+                      <span className="size-1.5 rounded-full bg-atf-saffron" />
+                      Premium &amp; B2B stalls
+                    </FloatingChip>
+
+                    <FloatingChip
+                      angle={-24}
+                      chipClass="size-14 justify-center rounded-full bg-white p-0 ring-atf-navy/10 hover:ring-atf-saffron/40"
+                      depth={16}
+                      delay={360}
+                      floatDuration="5.4s"
+                      floatDelay="1200ms"
+                    >
+                      <CalendarDays className="size-5 text-atf-saffron-dark" />
+                    </FloatingChip>
+
+                    <FloatingChip
+                      angle={24}
+                      chipClass="size-12 justify-center rounded-xl bg-white p-0 ring-atf-navy/10 hover:ring-atf-saffron/40"
+                      depth={16}
+                      delay={240}
+                      floatDuration="6.1s"
+                      floatDelay="450ms"
+                    >
+                      <UtensilsCrossed className="size-5 text-atf-saffron-dark" />
+                    </FloatingChip>
+
+                    <FloatingChip
+                      angle={54}
+                      chipClass="rounded-full bg-white px-3.5 py-2 ring-atf-navy/10 hover:ring-atf-saffron/40"
+                      depth={20}
+                      delay={420}
+                      floatDuration="7.6s"
+                      floatDelay="150ms"
+                    >
+                      <CalendarDays className="size-3.5 text-atf-saffron-dark" />
+                      {content.dates.duration} • {content.venue.city}
+                    </FloatingChip>
+                  </>
+                ) : null}
+              </div>
+            ))}
+          </div>
+
+          {/* Bottom fade so the rings dissolve into the section instead of being cut off */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-36 bg-gradient-to-t from-atf-ivory via-atf-ivory/85 to-transparent sm:h-48 lg:h-56"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 bg-gradient-to-t from-atf-ivory via-atf-ivory/85 to-transparent sm:h-36"
           />
-
-          {/* Floating chips resting on the arcs (desktop) */}
-          <div className="pointer-events-none absolute inset-0 z-[5] hidden lg:block">
-            <FloatingChip
-              wrapperClass="left-1/2 top-[4%]"
-              chipClass="bg-white shadow-[0_1px_0_rgba(16,29,63,0.06)] ring-atf-navy/10 hover:ring-atf-saffron/40"
-              centered
-              depth={6}
-              delay={60}
-              floatDuration="6.5s"
-              floatDelay="0ms"
-            >
-              <span className="size-1.5 rounded-full bg-atf-saffron" />
-              {content.impact.stats[0]?.value} Expected footfalls
-            </FloatingChip>
-
-            <FloatingChip
-              wrapperClass="right-[29%] top-[15%]"
-              chipClass="bg-white ring-atf-navy/10 hover:ring-atf-saffron/40"
-              depth={12}
-              delay={140}
-              floatDuration="7.2s"
-              floatDelay="600ms"
-            >
-              <TradeFairIcon name="footfall" className="size-3.5 text-atf-saffron-dark" />
-              {content.impact.stats[1]?.value} Industries
-            </FloatingChip>
-
-            <FloatingChip
-              wrapperClass="left-[20%] top-[16%]"
-              chipClass="size-12 justify-center rounded-2xl bg-white p-0 ring-atf-navy/10 hover:ring-atf-saffron/40"
-              depth={18}
-              delay={200}
-              floatDuration="5.8s"
-              floatDelay="300ms"
-            >
-              <TradeFairIcon name="stalls" className="size-5 text-atf-saffron-dark" />
-            </FloatingChip>
-
-            <FloatingChip
-              wrapperClass="left-[8%] top-[29%]"
-              chipClass="bg-atf-ivory px-3.5 py-1.5 ring-atf-navy/10 hover:ring-atf-saffron/40"
-              depth={22}
-              delay={280}
-              floatDuration="6.8s"
-              floatDelay="900ms"
-            >
-              <span className="size-1.5 rounded-full bg-atf-saffron" />
-              Premium &amp; B2B stalls
-            </FloatingChip>
-
-            <FloatingChip
-              wrapperClass="left-[15%] top-[40%]"
-              chipClass="size-14 justify-center rounded-full bg-white p-0 ring-atf-navy/10 hover:ring-atf-saffron/40"
-              depth={16}
-              delay={340}
-              floatDuration="5.4s"
-              floatDelay="1200ms"
-            >
-              <CalendarDays className="size-5 text-atf-saffron-dark" />
-            </FloatingChip>
-
-            <FloatingChip
-              wrapperClass="right-[18%] top-[30%]"
-              chipClass="size-12 justify-center rounded-xl bg-white p-0 ring-atf-navy/10 hover:ring-atf-saffron/40"
-              depth={18}
-              delay={260}
-              floatDuration="6.1s"
-              floatDelay="450ms"
-            >
-              <UtensilsCrossed className="size-5 text-atf-saffron-dark" />
-            </FloatingChip>
-
-            <FloatingChip
-              wrapperClass="right-[6%] top-[37%]"
-              chipClass="bg-white ring-atf-navy/10 hover:ring-atf-saffron/40"
-              depth={24}
-              delay={380}
-              floatDuration="7.6s"
-              floatDelay="150ms"
-            >
-              <CalendarDays className="size-3.5 text-atf-saffron-dark" />
-              {content.dates.duration} • {content.venue.city}
-            </FloatingChip>
-
-            <FloatingChip
-              wrapperClass="right-[23%] top-[22%]"
-              chipClass="bg-white ring-atf-navy/10 hover:ring-atf-saffron/40"
-              depth={12}
-              delay={180}
-              floatDuration="6.3s"
-              floatDelay="750ms"
-            >
-              <span className="size-1.5 rounded-full bg-atf-saffron" />
-              Curated food zone
-            </FloatingChip>
-          </div>
 
           {/* Center stats + heading + tags */}
           <Reveal className="relative z-10 text-center">

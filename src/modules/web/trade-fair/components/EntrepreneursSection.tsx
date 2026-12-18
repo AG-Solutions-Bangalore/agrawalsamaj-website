@@ -18,8 +18,8 @@ export function EntrepreneursSection({ content }: EntrepreneursSectionProps) {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionIntro
-          title="We are looking for"
-          accentTitle="entrepreneurs"
+          title="Who Can "
+          accentTitle="Participate?"
           description={lookingFor.subtitle}
         />
 

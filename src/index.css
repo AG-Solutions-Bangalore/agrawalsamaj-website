@@ -274,36 +274,89 @@
   opacity: 1;
 }
 
-.atf-arch-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
+/* Concentric circular rings anchored to the bottom of the stage. Each ring is a
+   true circle sized by --r (half its diameter), with its centre on the stage's
+   bottom edge, so the visible upper arc is always a perfect circle. */
+.atf-rings {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-.atf-highlight-stage[data-active='true'] .atf-arch-line {
-  animation: atf-arch-draw 1.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: var(--arch-delay, 0ms);
+.atf-ring {
+  --ring-alpha: 0.1;
+  position: absolute;
+  left: 50%;
+  top: calc(100% - var(--r));
+  width: calc(var(--r) * 2);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 9999px;
+  border: 1.5px solid rgb(16 29 63 / var(--ring-alpha));
+  opacity: 0;
+  scale: 0.97;
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--ring-delay, 0ms),
+    scale 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--ring-delay, 0ms);
 }
 
-@keyframes atf-arch-draw {
+.atf-highlight-stage[data-active='true'] .atf-ring {
+  opacity: 1;
+  scale: 1;
+}
+
+/* A small saffron light that orbits each ring forever. */
+.atf-ring-orbit {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  animation: atf-orbit var(--orbit-dur, 20s) linear infinite;
+  animation-delay: var(--orbit-delay, 0ms);
+}
+
+.atf-ring-orbit-reverse {
+  animation-direction: reverse;
+}
+
+@keyframes atf-orbit {
   to {
-    stroke-dashoffset: 0;
+    rotate: 360deg;
   }
 }
 
-.atf-chip-wrap {
-  opacity: 0;
-  scale: 0.92;
-  translate: calc(var(--atf-px) * var(--depth, 8) * 1px) calc(var(--atf-py) * var(--depth, 8) * 1px);
-  transition:
-    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    scale 0.6s cubic-bezier(0.22, 1, 0.36, 1),
-    translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--delay, 0ms), var(--delay, 0ms), 0ms;
+.atf-ring-spark {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 9999px;
+  background: var(--color-atf-saffron);
+  box-shadow: 0 0 0 4px rgb(238 106 31 / 0.16);
 }
 
-.atf-chip-wrap-center {
-  translate: calc(-50% + var(--atf-px) * var(--depth, 8) * 1px)
-    calc(var(--atf-py) * var(--depth, 8) * 1px);
+/* Chips sit exactly on a ring: --angle is the polar angle from 12 o'clock and
+   --r is inherited from the ring's box, so they ride the line at any width. */
+.atf-chip-wrap {
+  --angle: 0deg;
+  --depth: 8;
+  --delay: 0ms;
+  position: absolute;
+  left: calc(50% + 50% * sin(var(--angle)));
+  top: calc(50% - 50% * cos(var(--angle)));
+  z-index: 2;
+  opacity: 0;
+  scale: 0.9;
+  translate: calc(-50% + var(--atf-px) * var(--depth) * 1px)
+    calc(-50% + var(--atf-py) * var(--depth) * 1px);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--delay),
+    scale 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--delay),
+    translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .atf-highlight-stage[data-active='true'] .atf-chip-wrap {
@@ -313,6 +366,7 @@
 
 .atf-chip-float {
   display: inline-flex;
+  width: max-content;
   animation: atf-float-y var(--float-dur, 6s) ease-in-out var(--float-delay, 0ms) infinite alternate;
 }
 
@@ -405,20 +459,21 @@
     animation: none;
   }
 
-  .atf-arch-line {
-    stroke-dashoffset: 0;
-    animation: none !important;
+  .atf-ring {
+    opacity: 1;
+    scale: 1;
+    transition: none;
+  }
+
+  .atf-ring-orbit {
+    animation: none;
   }
 
   .atf-chip-wrap {
     opacity: 1;
     scale: 1;
-    translate: none;
+    translate: -50% -50%;
     transition: none;
-  }
-
-  .atf-chip-wrap-center {
-    translate: -50% 0;
   }
 
   .atf-chip-float {

@@ -1696,7 +1696,7 @@ export const TRADE_FAIR: TradeFairContent = {
   pillarsNote:
     "Rooted in Maharaja Agrasen's Ideals — Building a Stronger, Connected Community",
   lookingFor: {
-    title: 'We Are Looking For – Entrepreneurs',
+    title: 'WWho Can Participate?',
     subtitle:
       'Showcase your business, connect with potential customers and discover new opportunities across diverse industries.',
     closingNote: 'Many More Dynamic Ventures Are Welcomed',
