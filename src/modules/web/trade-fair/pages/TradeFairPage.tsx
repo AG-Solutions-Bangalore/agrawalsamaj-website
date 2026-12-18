@@ -67,10 +67,10 @@ export function TradeFairPage() {
       <ObjectivesSection content={content} />
       <StallsSection content={content} />
       <SponsorshipSection content={content} />
-      <PartnersSection content={content} />
+      {/* <PartnersSection content={content} /> */}
       <ImpactSection content={content} />
       <GallerySection content={content} />
-      <ExhibitorsSection content={content} />
+      {/* <ExhibitorsSection content={content} /> */}
       <PublicitySection content={content} />
       <VenueSection content={content} />
       <CommitteeSection content={content} />
