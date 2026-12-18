@@ -291,13 +291,13 @@ export function HighlightsStrip({ content }: HighlightsStripProps) {
 
           {/* Center stats + heading + tags */}
           <Reveal className="relative z-10 text-center" stagger="[data-atf-highlight-item]">
-            <dl className="mx-auto flex max-w-2xl flex-wrap items-start justify-center gap-x-10 gap-y-6 sm:gap-x-16">
+            <dl className="mx-auto grid max-w-2xl grid-cols-3 items-start justify-items-center gap-x-3 gap-y-6 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-16">
               {bigStats.map((stat) => (
-                <div key={stat.id} data-atf-highlight-item>
-                  <dd className="font-sans text-[clamp(2rem,4.4vw,3.15rem)] font-medium leading-none tracking-[-0.04em] text-atf-navy tabular-nums">
+                <div key={stat.id} data-atf-highlight-item className="min-w-0">
+                  <dd className="font-sans text-[clamp(1.25rem,6.2vw,3.15rem)] font-medium leading-none tracking-[-0.04em] text-atf-navy tabular-nums sm:text-[clamp(2rem,4.4vw,3.15rem)]">
                     <CountUp value={stat.value} />
                   </dd>
-                  <dt className="mt-2 text-xs text-atf-slate sm:text-sm">{stat.label}</dt>
+                  <dt className="mt-2 text-[11px] leading-snug text-atf-slate sm:text-sm">{stat.label}</dt>
                 </div>
               ))}
             </dl>
