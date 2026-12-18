@@ -129,7 +129,7 @@ export function StallsSection({ content }: StallsSectionProps) {
                       <ActionPill
                         href={bookingHref}
                         label={stall.ctaLabel}
-                        variant="ink"
+                        variant="glass"
                         className="w-full justify-between"
                       />
                     </div>

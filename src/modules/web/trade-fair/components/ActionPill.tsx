@@ -2,13 +2,15 @@ import type { ReactNode } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-type PillVariant = 'ink' | 'accent' | 'light' | 'outline'
+type PillVariant = 'ink' | 'accent' | 'light' | 'outline' | 'glass'
 
 const VARIANT_CLASSES: Record<PillVariant, string> = {
   ink: 'bg-atf-navy text-white hover:bg-atf-navy-soft',
   accent: 'bg-atf-saffron text-white hover:bg-atf-saffron-dark',
   light: 'bg-white text-atf-navy hover:bg-atf-ivory',
   outline: 'text-atf-navy ring-1 ring-inset ring-atf-navy/20 hover:ring-atf-navy/45',
+  glass:
+    'glass-border liquid-glass bg-atf-navy/85 text-white backdrop-blur-md hover:bg-atf-navy',
 }
 
 const CHIP_CLASSES: Record<PillVariant, string> = {
@@ -16,6 +18,8 @@ const CHIP_CLASSES: Record<PillVariant, string> = {
   accent: 'bg-white text-atf-saffron-dark',
   light: 'bg-atf-navy text-white',
   outline: 'bg-atf-navy text-white',
+  glass:
+    'glass-border liquid-glass bg-gradient-to-br from-atf-saffron to-atf-saffron-dark text-white',
 }
 
 interface BasePillProps {

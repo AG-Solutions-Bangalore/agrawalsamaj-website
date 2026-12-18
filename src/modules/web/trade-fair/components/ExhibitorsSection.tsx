@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Building2, ChevronLeft, ChevronRight, Crown, Handshake, Search, Store, UtensilsCrossed, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { GlassTabs } from '@/components/ui/liquid-glass/glass-tabs'
 import type { TradeFairPageData } from '../types'
 import { Reveal } from './Reveal'
 import { SectionIntro } from './SectionIntro'
@@ -70,46 +71,35 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
         <Reveal>
           {/* Category Tabs + Search */}
           <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div
-              role="tablist"
-              aria-label="Exhibitor categories"
-              className="atf-no-scrollbar -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
-            >
-              {exhibitorGroups.map((group) => {
-                const isActive = group.id === activeGroup.id
-                const TabIcon = TAB_ICONS[group.id] ?? Building2
-                return (
-                  <button
-                    key={group.id}
-                    type="button"
-                    role="tab"
-                    id={`exhibitor-tab-${group.id}`}
-                    aria-selected={isActive}
-                    aria-controls={`exhibitor-panel-${group.id}`}
-                    onClick={() => selectGroup(group.id)}
-                    className={cn(
-                      'inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-medium transition-colors',
-                      isActive
-                        ? 'bg-atf-navy text-white'
-                        : 'bg-white text-atf-navy hover:bg-[#f4efe7]',
-                    )}
-                  >
-                    <TabIcon
-                      className={cn('size-3.5', isActive ? 'text-atf-amber' : 'text-atf-saffron-dark')}
-                      aria-hidden="true"
-                    />
-                    <span>{group.label}</span>
-                    <span
-                      className={cn(
-                        'rounded-full px-1.5 py-0.5 text-[11px] font-medium tabular-nums',
-                        isActive ? 'bg-white/15 text-white' : 'bg-atf-navy/[0.06] text-atf-slate',
-                      )}
-                    >
-                      {group.items.length}
-                    </span>
-                  </button>
-                )
-              })}
+            <div className="atf-no-scrollbar -mx-4 overflow-x-auto px-4 pb-1 pt-2 sm:mx-0 sm:overflow-visible sm:px-0 sm:pb-0 sm:pt-0">
+              <GlassTabs
+                aria-label="Exhibitor categories"
+                value={activeGroup.id}
+                onValueChange={selectGroup}
+                size="md"
+                highlightClassName="bg-atf-navy"
+                className="atf-exhibitor-tabs glass-border bg-white/70! shadow-[inset_0_1px_0_rgb(255_255_255/0.7),0_8px_20px_-14px_rgb(16_29_63/0.45)] backdrop-blur-md"
+                options={exhibitorGroups.map((group) => {
+                  const TabIcon = TAB_ICONS[group.id] ?? Building2
+                  return {
+                    value: group.id,
+                    icon: (
+                      <TabIcon
+                        className="atf-tab-icon size-3.5 text-atf-saffron-dark"
+                        aria-hidden="true"
+                      />
+                    ),
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span>{group.label}</span>
+                        <span className="atf-tab-count rounded-full bg-atf-navy/[0.06] px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-atf-slate">
+                          {group.items.length}
+                        </span>
+                      </span>
+                    ),
+                  }
+                })}
+              />
             </div>
 
             <div className="relative w-full lg:max-w-[260px]">
@@ -146,9 +136,9 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
 
           {/* Directory Panel */}
           <div
-            role="tabpanel"
+            role="region"
             id={`exhibitor-panel-${activeGroup.id}`}
-            aria-labelledby={`exhibitor-tab-${activeGroup.id}`}
+            aria-label={`${activeGroup.label} exhibitors`}
             className="rounded-3xl bg-white p-4 sm:p-7"
           >
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 px-1 pb-1">

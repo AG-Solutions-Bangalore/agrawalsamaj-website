@@ -582,6 +582,43 @@
   }
 }
 
+/* Agrawal Trade Fair 2.0 — liquid-glass exhibitor tabs in the page palette. */
+@layer utilities {
+  .atf-exhibitor-tabs [data-checked] {
+    color: #fff;
+  }
+
+  .atf-exhibitor-tabs[data-glass-traveling] [data-checked] {
+    color: var(--color-atf-slate);
+  }
+
+  .atf-exhibitor-tabs [data-unchecked] {
+    color: rgb(16 29 63 / 0.82);
+  }
+
+  .atf-exhibitor-tabs [data-unchecked]:hover {
+    color: var(--color-atf-navy);
+  }
+
+  .atf-exhibitor-tabs [data-checked] .atf-tab-count {
+    background-color: rgb(255 255 255 / 0.16);
+    color: #fff;
+  }
+
+  .atf-exhibitor-tabs[data-glass-traveling] [data-checked] .atf-tab-count {
+    background-color: rgb(16 29 63 / 0.06);
+    color: var(--color-atf-slate);
+  }
+
+  .atf-exhibitor-tabs [data-checked] .atf-tab-icon {
+    color: var(--color-atf-amber);
+  }
+
+  .atf-exhibitor-tabs[data-glass-traveling] [data-checked] .atf-tab-icon {
+    color: var(--color-atf-saffron-dark);
+  }
+}
+
 /* Invalid form controls get a red border (set by Field via aria-invalid). */
 @layer utilities {
   .field-invalid {

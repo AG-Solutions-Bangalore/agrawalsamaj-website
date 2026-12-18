@@ -111,11 +111,11 @@ export function GallerySection({ content }: GallerySectionProps) {
         </Reveal>
 
         {/* Gallery actions */}
-        <div className="mt-7 flex flex-wrap items-center gap-3">
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <ActionPill
             label="View photo gallery"
             onClick={() => setActiveIndex(0)}
-            variant="ink"
+            variant="glass"
           />
 
           <a
