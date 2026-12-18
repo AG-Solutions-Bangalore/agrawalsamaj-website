@@ -42,17 +42,18 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        data-lenis-prevent
         className={cn(
-          'flex max-h-[92vh] w-full flex-col overflow-hidden bg-white shadow-2xl',
-          compact ? 'rounded-2xl p-3.5 sm:p-4' : 'rounded-3xl p-5 sm:p-6',
+          'max-h-[92vh] w-full touch-pan-y overflow-y-auto overscroll-contain bg-white shadow-2xl',
+          compact ? 'rounded-2xl' : 'rounded-3xl',
           widths[size],
         )}
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div
           className={cn(
-            'flex shrink-0 items-start justify-between gap-4',
-            compact ? 'mb-2.5' : 'mb-5',
+            'sticky top-0 z-10 flex items-start justify-between gap-4 bg-white',
+            compact ? 'px-3.5 pb-2.5 pt-3.5 sm:px-4 sm:pt-4' : 'px-5 pb-4 pt-5 sm:px-6 sm:pt-6',
           )}
         >
           <div>
@@ -82,7 +83,7 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
             <X className={compact ? 'size-3.5' : 'size-4'} />
           </button>
         </div>
-        <div className="-mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1">
+        <div className={cn(compact ? 'px-3.5 pb-3.5 sm:px-4 sm:pb-4' : 'px-5 pb-5 sm:px-6 sm:pb-6')}>
           {children}
         </div>
       </div>
