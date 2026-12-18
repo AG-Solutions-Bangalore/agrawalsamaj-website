@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Check, Crown, Handshake, Maximize2, UtensilsCrossed } from 'lucide-react'
+import { BookingDialog } from '@/components/common'
 import { cn, formatINR } from '@/lib/utils'
 import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion'
 import type { TradeFairStall } from '@/constants'
@@ -23,6 +24,8 @@ export function StallsSection({ content }: StallsSectionProps) {
   const { stalls } = content
   const premiumStall = stalls.items.find((item) => item.id === 'premium')
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0)
+  const [bookingOpen, setBookingOpen] = useState(false)
+  const [bookingSelection, setBookingSelection] = useState({ name: '', amount: '' })
   const priceRef = useRef<HTMLParagraphElement>(null)
   const sizeRef = useRef<HTMLParagraphElement>(null)
 
@@ -71,11 +74,6 @@ export function StallsSection({ content }: StallsSectionProps) {
               const displaySize =
                 isPremium && activePremiumVariant ? activePremiumVariant.size : stall.size
               const showOnwards = isPremium && selectedVariantIdx === 0
-
-              const bookingHref =
-                isPremium && activePremiumVariant
-                  ? `${stall.whatsappUrl}${encodeURIComponent(` (Preferred size: ${activePremiumVariant.size})`)}`
-                  : stall.whatsappUrl
 
               return (
                 <article
@@ -164,10 +162,13 @@ export function StallsSection({ content }: StallsSectionProps) {
 
                     <div className="mt-auto pt-5">
                       <ActionPill
-                        href={bookingHref}
                         label={stall.ctaLabel}
                         variant="glass"
                         className="w-full justify-between"
+                        onClick={() => {
+                          setBookingSelection({ name: stall.name, amount: String(displayPrice) })
+                          setBookingOpen(true)
+                        }}
                       />
                     </div>
                   </div>
@@ -216,6 +217,13 @@ export function StallsSection({ content }: StallsSectionProps) {
           </aside>
         </Reveal>
       </div>
+
+      <BookingDialog
+        open={bookingOpen}
+        onOpenChange={setBookingOpen}
+        initialStall={bookingSelection.name}
+        initialAmount={bookingSelection.amount}
+      />
     </section>
   )
 }

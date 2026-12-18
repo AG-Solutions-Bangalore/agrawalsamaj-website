@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, CalendarDays, Clock, Download, MapPin, Store } from 'lucide-react'
 import { ROUTES, TRADE_FAIR } from '@/constants'
+import { BookingDialog } from '@/components/common'
 
 const titleSponsor = TRADE_FAIR.partners.groups.find((group) => group.id === 'title')?.partners[0]
 
@@ -20,6 +22,8 @@ const outlineButtonClass =
  * layout. Links visitors to the dedicated Trade Fair 2.0 page.
  */
 export function EventBanner() {
+  const [bookingOpen, setBookingOpen] = useState(false)
+
   return (
     <section
       aria-label={`${TRADE_FAIR.name} — ${TRADE_FAIR.dates.display}, ${TRADE_FAIR.venue.city}`}
@@ -122,10 +126,9 @@ export function EventBanner() {
           </dl>
 
           <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-            <a
-              href={TRADE_FAIR.links.stallBooking}
-              target="_blank"
-              rel="noreferrer"
+            <button
+              type="button"
+              onClick={() => setBookingOpen(true)}
               className="atf-rise-sm group inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-atf-saffron pl-5 pr-1.5 text-sm font-medium text-white transition-colors hover:bg-atf-saffron-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-atf-saffron focus-visible:ring-offset-2 sm:w-auto"
             >
               <Store className="size-4 shrink-0" aria-hidden="true" />
@@ -136,7 +139,7 @@ export function EventBanner() {
               >
                 <ArrowRight className="size-4" />
               </span>
-            </a>
+            </button>
 
             <a
               href={TRADE_FAIR.links.brochure}
@@ -272,10 +275,9 @@ export function EventBanner() {
               </dl>
 
               <div className="mt-5 flex flex-wrap items-center gap-3 xl:mt-6">
-                <a
-                  href={TRADE_FAIR.links.stallBooking}
-                  target="_blank"
-                  rel="noreferrer"
+                <button
+                  type="button"
+                  onClick={() => setBookingOpen(true)}
                   className="atf-rise-sm group inline-flex h-12 items-center gap-2.5 rounded-full bg-atf-saffron pl-5 pr-1.5 text-sm font-medium text-white transition-colors hover:bg-atf-saffron-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-atf-saffron focus-visible:ring-offset-2"
                 >
                   <Store className="size-4 shrink-0" aria-hidden="true" />
@@ -286,7 +288,7 @@ export function EventBanner() {
                   >
                     <ArrowRight className="size-4" />
                   </span>
-                </a>
+                </button>
 
                 <a
                   href={TRADE_FAIR.links.brochure}
@@ -319,6 +321,8 @@ export function EventBanner() {
           </div>
         </div>
       </div>
+
+      <BookingDialog open={bookingOpen} onOpenChange={setBookingOpen} />
     </section>
   )
 }

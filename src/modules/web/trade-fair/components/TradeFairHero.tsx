@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CalendarDays, Clock, Download, MapPin, Store } from 'lucide-react'
+import { BookingDialog } from '@/components/common'
 import { cn } from '@/lib/utils'
 import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion'
 import type { TradeFairPageData } from '../types'
@@ -44,6 +45,7 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
   const heroRef = useRef<HTMLElement>(null)
   const bannerRef = useRef<HTMLImageElement>(null)
   const [activeSlide, setActiveSlide] = useState(0)
+  const [bookingOpen, setBookingOpen] = useState(false)
 
   const slides = [
     { image: content.hero.showcaseImage, alt: content.hero.showcaseAlt },
@@ -254,7 +256,7 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
             className="atf-hero-init mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3"
           >
             <ActionPill
-              href={content.links.stallBooking}
+              onClick={() => setBookingOpen(true)}
               label="Book your stall"
               icon={<Store className="size-4 shrink-0" aria-hidden="true" />}
               variant="accent"
@@ -429,7 +431,7 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
                 className="atf-hero-init mt-5 flex flex-wrap items-center gap-3 xl:mt-6"
               >
                 <ActionPill
-                  href={content.links.stallBooking}
+                  onClick={() => setBookingOpen(true)}
                   label="Book your stall"
                   icon={<Store className="size-4 shrink-0" aria-hidden="true" />}
                   variant="accent"
@@ -471,6 +473,8 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
           eventName={content.name}
         />
       </div>
+
+      <BookingDialog open={bookingOpen} onOpenChange={setBookingOpen} />
     </section>
   )
 }

@@ -9,9 +9,11 @@ interface ModalProps {
   description?: string
   children: ReactNode
   size?: 'sm' | 'md' | 'lg'
+  /** Tighter padding and header for dense forms. */
+  compact?: boolean
 }
 
-export function Modal({ open, onClose, title, description, children, size = 'md' }: ModalProps) {
+export function Modal({ open, onClose, title, description, children, size = 'md', compact }: ModalProps) {
   useEffect(() => {
     if (!open) return
     function handleKey(event: KeyboardEvent) {
@@ -32,7 +34,7 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
 
   return (
     <div
-      className="ask-fade fixed inset-0 z-[70] flex items-end justify-center bg-brand-950/55 p-3 backdrop-blur-sm sm:items-center sm:p-6"
+      className="ask-fade fixed inset-0 z-[70] flex items-end justify-center bg-brand-950/55 p-2 backdrop-blur-sm sm:items-center sm:p-6"
       role="presentation"
       onMouseDown={onClose}
     >
@@ -41,23 +43,38 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
         aria-modal="true"
         aria-label={title}
         className={cn(
-          'max-h-[92vh] w-full overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-6',
+          'max-h-[92vh] w-full bg-white shadow-2xl',
+          compact ? 'rounded-2xl p-3.5 sm:p-4' : 'rounded-3xl p-5 sm:p-6',
           widths[size],
         )}
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div className="mb-5 flex items-start justify-between gap-4">
+        <div className={cn('flex items-start justify-between gap-4', compact ? 'mb-2.5' : 'mb-5')}>
           <div>
-            <h2 className="font-display text-2xl font-semibold text-brand-900">{title}</h2>
-            {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
+            <h2
+              className={cn(
+                'font-display font-semibold text-brand-900',
+                compact ? 'text-lg leading-tight' : 'text-2xl',
+              )}
+            >
+              {title}
+            </h2>
+            {description ? (
+              <p className={cn('text-muted', compact ? 'mt-0.5 text-[11px] leading-snug' : 'mt-1 text-sm')}>
+                {description}
+              </p>
+            ) : null}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-cream-100 text-ink-soft transition hover:bg-cream-200"
+            className={cn(
+              'grid shrink-0 place-items-center rounded-full bg-cream-100 text-ink-soft transition hover:bg-cream-200',
+              compact ? 'size-8' : 'size-9',
+            )}
           >
-            <X className="size-4" />
+            <X className={compact ? 'size-3.5' : 'size-4'} />
           </button>
         </div>
         {children}
