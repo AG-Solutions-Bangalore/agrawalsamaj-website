@@ -19,10 +19,7 @@ const TAB_ICONS: Record<string, typeof Building2> = {
   kiosk: Building2,
 }
 
-/**
- * Interactive category-tabbed exhibitor directory from PDF Pages 24–26 with
- * paginated 3-column grid, search filter, and visual feature card matching Reference Image 2.
- */
+/** Category-tabbed 2025 exhibitor directory with search and pagination. */
 export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
   const { exhibitorGroups, gallery } = content
   const [activeGroupId, setActiveGroupId] = useState(exhibitorGroups[0]?.id ?? '')
@@ -59,18 +56,19 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
   if (!activeGroup) return null
 
   return (
-    <section id="exhibitors" className="scroll-mt-[86px] sm:scroll-mt-[118px] bg-white py-12 sm:py-16">
+    <section
+      id="exhibitors"
+      className="scroll-mt-[86px] bg-atf-ivory py-10 sm:scroll-mt-[118px] sm:py-14"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionIntro
-          eyebrow="Previous Edition"
-          title="Our Proud Exhibitors –"
+          title="Our proud exhibitors –"
           accentTitle="2025"
-          description="Category-Wise Directory"
-          badgeRight={`${safePage + 1} of ${totalPages}`}
+          description="Category-wise directory of brands that exhibited last year."
         />
 
         <Reveal>
-          {/* Interactive Category Tabs */}
+          {/* Category Tabs + Search */}
           <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div
               role="tablist"
@@ -90,21 +88,21 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                     aria-controls={`exhibitor-panel-${group.id}`}
                     onClick={() => selectGroup(group.id)}
                     className={cn(
-                      'inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition sm:text-[13px]',
+                      'inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-medium transition-colors',
                       isActive
-                        ? 'border-atf-saffron bg-gradient-to-r from-[#ea5a13] to-[#f48224] text-white shadow-sm'
-                        : 'border-[#eedfce] bg-white text-atf-navy hover:border-atf-saffron/60 hover:bg-[#fffaf4]',
+                        ? 'bg-atf-navy text-white'
+                        : 'bg-white text-atf-navy hover:bg-[#f4efe7]',
                     )}
                   >
                     <TabIcon
-                      className={cn('size-3.5', isActive ? 'text-white' : 'text-atf-saffron')}
+                      className={cn('size-3.5', isActive ? 'text-atf-amber' : 'text-atf-saffron-dark')}
                       aria-hidden="true"
                     />
                     <span>{group.label}</span>
                     <span
                       className={cn(
-                        'rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums',
-                        isActive ? 'bg-white/20 text-white' : 'bg-[#fff4e8] text-atf-saffron-dark',
+                        'rounded-full px-1.5 py-0.5 text-[11px] font-medium tabular-nums',
+                        isActive ? 'bg-white/15 text-white' : 'bg-atf-navy/[0.06] text-atf-slate',
                       )}
                     >
                       {group.items.length}
@@ -114,9 +112,9 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
               })}
             </div>
 
-            <div className="relative w-full lg:max-w-[250px]">
+            <div className="relative w-full lg:max-w-[260px]">
               <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-atf-muted"
+                className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-atf-muted"
                 aria-hidden="true"
               />
               <input
@@ -128,7 +126,7 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                 }}
                 placeholder={`Search ${activeGroup.label}…`}
                 aria-label={`Search ${activeGroup.label} exhibitors`}
-                className="h-10 w-full rounded-full border border-[#eedfce] bg-[#fffaf4] pl-9 pr-9 text-xs font-semibold text-atf-navy placeholder:text-atf-muted focus:border-atf-saffron focus:bg-white focus:outline-none focus:ring-2 focus:ring-atf-saffron/20 [&::-webkit-search-cancel-button]:hidden"
+                className="h-11 w-full rounded-full bg-white pl-10 pr-10 text-[13px] text-atf-navy placeholder:text-atf-muted focus:outline-none focus:ring-2 focus:ring-atf-saffron/40 [&::-webkit-search-cancel-button]:hidden"
               />
               {query ? (
                 <button
@@ -138,7 +136,7 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                     setPage(0)
                   }}
                   aria-label="Clear search"
-                  className="glass-border absolute right-2.5 top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded-full bg-atf-line text-atf-slate hover:bg-atf-saffron hover:text-white"
+                  className="glass-border absolute right-2.5 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded-full bg-atf-ivory text-atf-slate hover:bg-atf-saffron hover:text-white"
                 >
                   <X className="size-3" aria-hidden="true" />
                 </button>
@@ -146,22 +144,23 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
             </div>
           </div>
 
-          {/* Directory Panel with Arrow Controls + 3 Columns + Right Showcase Box */}
+          {/* Directory Panel */}
           <div
             role="tabpanel"
             id={`exhibitor-panel-${activeGroup.id}`}
             aria-labelledby={`exhibitor-tab-${activeGroup.id}`}
-            className="relative rounded-3xl border border-[#eedfce] bg-white p-4 shadow-[0_18px_45px_-28px_rgba(16,29,63,0.18)] sm:p-6"
+            className="rounded-3xl bg-white p-4 sm:p-7"
           >
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-atf-line/80 pb-3">
-              <div>
-                <p className="text-sm font-extrabold text-atf-navy">
-                  {activeGroup.label}{' '}
-                  <span className="font-semibold text-atf-saffron">• {activeGroup.subtitle}</span>
-                </p>
-              </div>
-              <p className="text-xs font-bold text-atf-muted">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 px-1 pb-1">
+              <p className="text-sm font-medium text-atf-navy">
+                {activeGroup.label}{' '}
+                <span className="font-normal text-atf-slate">— {activeGroup.subtitle}</span>
+              </p>
+              <p className="text-xs text-atf-muted">
                 Showing {visible.length} of {filtered.length} exhibitors
+                {!trimmedQuery && totalPages > 1
+                  ? ` • Page ${safePage + 1} of ${totalPages}`
+                  : ''}
               </p>
             </div>
 
@@ -171,7 +170,7 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                   type="button"
                   onClick={() => stepPage(-1)}
                   aria-label="Previous exhibitors page"
-                  className="glass-border hidden size-9 shrink-0 place-items-center rounded-full bg-white text-atf-navy shadow-sm transition hover:bg-atf-saffron hover:text-white sm:grid"
+                  className="glass-border hidden size-10 shrink-0 place-items-center rounded-full bg-atf-ivory text-atf-navy transition-colors hover:bg-atf-navy hover:text-white sm:grid"
                 >
                   <ChevronLeft className="size-4" aria-hidden="true" />
                 </button>
@@ -179,8 +178,10 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
 
               <div className="grid w-full flex-1 gap-4 xl:grid-cols-[1.85fr_0.75fr] xl:items-stretch">
                 {filtered.length === 0 ? (
-                  <div className="flex min-h-[220px] flex-col items-center justify-center rounded-2xl border border-dashed border-atf-line bg-[#fffaf4] p-8 text-center">
-                    <p className="text-base font-extrabold text-atf-navy">No matching exhibitors</p>
+                  <div className="flex min-h-[220px] flex-col items-center justify-center rounded-2xl bg-[#f4efe7] p-8 text-center">
+                    <p className="font-sans text-lg font-medium text-atf-navy">
+                      No matching exhibitors
+                    </p>
                     <p className="mt-1 text-xs text-atf-slate">
                       Nothing in {activeGroup.label} matches “{trimmedQuery}”.
                     </p>
@@ -190,11 +191,12 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                     {visible.map((item) => (
                       <li
                         key={item}
-                        className="flex items-center gap-2.5 rounded-xl border border-[#f2e4d6] bg-[#fffdf9] px-3 py-2 text-xs font-bold text-atf-navy transition hover:border-atf-saffron/55 hover:bg-[#fff6eb]"
+                        className="flex items-center gap-2.5 rounded-xl bg-[#f7f3ec] px-3.5 py-2.5 text-xs font-medium text-atf-navy transition-colors hover:bg-[#efe8dc]"
                       >
-                        <span className="grid size-6 shrink-0 place-items-center rounded-lg bg-atf-saffron/15 text-atf-saffron">
-                          <Building2 className="size-3.5" aria-hidden="true" />
-                        </span>
+                        <span
+                          className="size-1.5 shrink-0 rounded-full bg-atf-saffron"
+                          aria-hidden="true"
+                        />
                         <span className="min-w-0 truncate" title={item}>
                           {item}
                         </span>
@@ -203,11 +205,11 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                   </ul>
                 )}
 
-                {/* Right Exhibitors Count Visual Card */}
-                <figure className="relative flex min-h-[160px] flex-col justify-end overflow-hidden rounded-2xl border border-[#eedfce] bg-atf-navy p-4 text-white xl:min-h-[200px]">
+                {/* Exhibitors Count Visual Card */}
+                <figure className="relative flex min-h-[160px] flex-col justify-end overflow-hidden rounded-2xl bg-atf-navy p-5 text-white xl:min-h-[200px]">
                   <img
                     src={gallery.featured.image}
-                    alt="Exhibitors at Agrawal Trade Fair 2025"
+                    alt="Exhibitors at the previous trade fair edition"
                     width={756}
                     height={372}
                     loading="lazy"
@@ -215,17 +217,17 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                     className="absolute inset-0 size-full object-cover opacity-55"
                   />
                   <div
-                    className="absolute inset-0 bg-gradient-to-t from-[#d94d0c]/95 via-[#101d3f]/55 to-transparent"
+                    className="absolute inset-0 bg-gradient-to-t from-atf-navy via-atf-navy/55 to-transparent"
                     aria-hidden="true"
                   />
                   <figcaption className="relative">
-                    <p className="text-2xl font-black leading-none text-white sm:text-[1.7rem]">
+                    <p className="font-sans text-[1.7rem] font-medium leading-none tracking-[-0.03em] text-white tabular-nums">
                       156+
                     </p>
-                    <p className="mt-1 text-sm font-extrabold leading-tight text-white">
-                      Exhibitors in the Previous Edition
+                    <p className="mt-2 text-sm font-medium leading-tight text-white">
+                      Exhibitors in the previous edition
                     </p>
-                    <p className="mt-1.5 text-[11px] font-medium text-white/90">
+                    <p className="mt-1.5 text-[11px] leading-snug text-white/75">
                       {content.exhibitorDirectoryLabel}
                     </p>
                   </figcaption>
@@ -237,7 +239,7 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                   type="button"
                   onClick={() => stepPage(1)}
                   aria-label="Next exhibitors page"
-                  className="glass-border hidden size-9 shrink-0 place-items-center rounded-full bg-white text-atf-navy shadow-sm transition hover:bg-atf-saffron hover:text-white sm:grid"
+                  className="glass-border hidden size-10 shrink-0 place-items-center rounded-full bg-atf-ivory text-atf-navy transition-colors hover:bg-atf-navy hover:text-white sm:grid"
                 >
                   <ChevronRight className="size-4" aria-hidden="true" />
                 </button>
@@ -251,11 +253,15 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                   type="button"
                   onClick={() => stepPage(-1)}
                   aria-label="Previous page"
-                  className="glass-border grid size-8 place-items-center rounded-full text-atf-navy sm:hidden"
+                  className="glass-border grid size-8 place-items-center rounded-full bg-[#f4efe7] text-atf-navy sm:hidden"
                 >
                   <ChevronLeft className="size-4" aria-hidden="true" />
                 </button>
-                <div className="flex items-center gap-2" role="navigation" aria-label="Exhibitor directory pages">
+                <div
+                  className="flex items-center gap-2"
+                  role="navigation"
+                  aria-label="Exhibitor directory pages"
+                >
                   {Array.from({ length: totalPages }).map((_, dotIdx) => (
                     <button
                       key={dotIdx}
@@ -264,10 +270,10 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                       aria-label={`Page ${dotIdx + 1}`}
                       aria-current={dotIdx === safePage ? 'page' : undefined}
                       className={cn(
-                        'h-2.5 rounded-full transition-all',
+                        'h-1.5 rounded-full transition-colors',
                         dotIdx === safePage
-                          ? 'w-7 bg-atf-saffron'
-                          : 'w-2.5 bg-[#ebd7c3] hover:bg-atf-saffron/60',
+                          ? 'w-6 bg-atf-navy'
+                          : 'w-1.5 bg-atf-navy/20 hover:bg-atf-navy/40',
                       )}
                     />
                   ))}
@@ -276,7 +282,7 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                   type="button"
                   onClick={() => stepPage(1)}
                   aria-label="Next page"
-                  className="glass-border grid size-8 place-items-center rounded-full text-atf-navy sm:hidden"
+                  className="glass-border grid size-8 place-items-center rounded-full bg-[#f4efe7] text-atf-navy sm:hidden"
                 >
                   <ChevronRight className="size-4" aria-hidden="true" />
                 </button>

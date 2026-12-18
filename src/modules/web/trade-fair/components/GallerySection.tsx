@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { ArrowRight, ChevronLeft, ChevronRight, Image as ImageIcon, Play } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Play } from 'lucide-react'
 import { Modal } from '@/components/ui'
 import type { TradeFairPageData } from '../types'
+import { ActionPill } from './ActionPill'
 import { Reveal } from './Reveal'
 import { SectionIntro } from './SectionIntro'
 
@@ -9,10 +10,7 @@ interface GallerySectionProps {
   content: TradeFairPageData
 }
 
-/**
- * Asymmetric bento photo mosaic of authentic 2025 Trade Fair moments with interactive lightbox
- * and Drive Album/Video action buttons, matching Reference Image 2.
- */
+/** Photo mosaic of 2025 fair moments with an interactive lightbox. */
 export function GallerySection({ content }: GallerySectionProps) {
   const { gallery } = content
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
@@ -29,24 +27,26 @@ export function GallerySection({ content }: GallerySectionProps) {
   }
 
   return (
-    <section id="gallery" className="scroll-mt-[86px] sm:scroll-mt-[118px] bg-white py-12 sm:py-16">
+    <section
+      id="gallery"
+      className="scroll-mt-[86px] bg-white py-10 sm:scroll-mt-[118px] sm:py-14"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionIntro
-          eyebrow={gallery.eyebrow}
           title="Event"
-          accentTitle="Gallery"
+          accentTitle="gallery"
           description={gallery.subtitle}
         />
 
         <Reveal>
-          <div className="rounded-3xl border border-[#eedfce] bg-[#fffcf8] p-3.5 shadow-[0_18px_45px_-28px_rgba(16,29,63,0.18)] sm:p-4">
-            <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[1.06fr_1.44fr]">
+          <div className="rounded-3xl bg-[#f4efe7] p-2.5 sm:p-3">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.06fr_1.44fr]">
               {/* Left Featured Large Tile */}
               <button
                 type="button"
                 onClick={() => setActiveIndex(0)}
                 aria-label={`Open gallery highlights: ${gallery.featured.caption}`}
-                className="group relative block min-h-[240px] w-full overflow-hidden rounded-2xl border border-[#f2dfd0] bg-atf-ivory text-left lg:h-full"
+                className="group relative block min-h-[240px] w-full overflow-hidden rounded-2xl bg-atf-ivory text-left lg:h-full"
               >
                 <img
                   src={gallery.featured.image}
@@ -55,24 +55,24 @@ export function GallerySection({ content }: GallerySectionProps) {
                   height={372}
                   loading="lazy"
                   decoding="async"
-                  className="size-full object-cover transition duration-700 group-hover:scale-105"
+                  className="size-full object-cover"
                 />
                 <span
-                  className="absolute inset-0 bg-gradient-to-t from-atf-navy/80 via-atf-navy/15 to-transparent"
+                  className="absolute inset-0 bg-gradient-to-t from-atf-navy/80 via-atf-navy/10 to-transparent"
                   aria-hidden="true"
                 />
                 <span
-                  className="glass-border absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-atf-navy/70 text-white shadow-lg backdrop-blur transition duration-300 group-hover:scale-110 group-hover:bg-atf-saffron"
+                  className="glass-border absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-atf-navy/75 text-white backdrop-blur transition-colors duration-300 group-hover:bg-atf-saffron"
                   aria-hidden="true"
                 >
-                  <Play className="ml-0.5 size-6 fill-current" />
+                  <Play className="ml-0.5 size-5 fill-current" />
                 </span>
-                <span className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-2">
-                  <span className="font-sans text-base font-extrabold text-white sm:text-lg">
+                <span className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2">
+                  <span className="font-sans text-lg font-medium leading-tight tracking-[-0.02em] text-white">
                     {gallery.featured.caption}
                   </span>
-                  <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-bold text-atf-navy">
-                    {gallery.items.length} Photos
+                  <span className="text-[11px] font-medium text-white/80">
+                    {gallery.items.length} photos
                   </span>
                 </span>
               </button>
@@ -85,7 +85,7 @@ export function GallerySection({ content }: GallerySectionProps) {
                     type="button"
                     onClick={() => setActiveIndex(idx + 1)}
                     aria-label={`View photo: ${item.caption}`}
-                    className="group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#f2dfd0] bg-atf-ivory text-left"
+                    className="group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-atf-ivory text-left"
                   >
                     <img
                       src={item.image}
@@ -94,13 +94,13 @@ export function GallerySection({ content }: GallerySectionProps) {
                       height={372}
                       loading="lazy"
                       decoding="async"
-                      className="size-full object-cover transition duration-700 group-hover:scale-110"
+                      className="size-full object-cover"
                     />
                     <span
-                      className="absolute inset-0 bg-gradient-to-t from-atf-navy/80 via-transparent to-transparent opacity-80 transition group-hover:opacity-95"
+                      className="absolute inset-0 bg-gradient-to-t from-atf-navy/80 via-transparent to-transparent"
                       aria-hidden="true"
                     />
-                    <span className="absolute inset-x-2.5 bottom-2 line-clamp-1 text-[11px] font-semibold text-white">
+                    <span className="absolute inset-x-2.5 bottom-2 line-clamp-1 text-[11px] font-medium text-white">
                       {item.caption}
                     </span>
                   </button>
@@ -110,32 +110,26 @@ export function GallerySection({ content }: GallerySectionProps) {
           </div>
         </Reveal>
 
-        {/* Action Pills below gallery matching Reference Image 2 */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3.5">
-          <button
-            type="button"
+        {/* Gallery actions */}
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <ActionPill
+            label="View photo gallery"
             onClick={() => setActiveIndex(0)}
-            className="atf-shine relative inline-flex h-11 items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#ea5a13] to-[#f48224] px-6 text-sm font-bold text-white shadow-[0_12px_24px_-14px_rgba(234,90,19,0.9)] transition hover:-translate-y-0.5"
-          >
-            <ImageIcon className="size-4" aria-hidden="true" />
-            View Photo Gallery
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </button>
+            variant="ink"
+          />
 
           <a
             href={content.links.galleryDrive}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-11 items-center gap-2 rounded-full border border-atf-saffron/45 bg-white px-6 text-sm font-bold text-atf-navy shadow-sm transition hover:-translate-y-0.5 hover:border-atf-saffron hover:bg-[#fffaf4]"
+            className="inline-flex h-12 items-center gap-2 rounded-full px-5 text-sm font-medium text-atf-navy ring-1 ring-inset ring-atf-navy/20 transition-colors hover:ring-atf-navy/45"
           >
-            <Play className="size-4 text-atf-saffron" aria-hidden="true" />
-            Watch Videos & Full Album
-            <ArrowRight className="size-4 text-atf-saffron" aria-hidden="true" />
+            Watch videos &amp; full album
           </a>
         </div>
       </div>
 
-      {/* Lightbox Modal across all 10 authentic 2025 photos */}
+      {/* Lightbox Modal across all photos */}
       <Modal
         open={activeIndex !== null}
         onClose={() => setActiveIndex(null)}
@@ -166,8 +160,8 @@ export function GallerySection({ content }: GallerySectionProps) {
                   aria-label={`Select photo ${idx + 1}: ${thumb.caption}`}
                   className={
                     idx === activeIndex
-                      ? 'h-12 w-16 shrink-0 overflow-hidden rounded-lg ring-2 ring-atf-saffron ring-offset-1'
-                      : 'h-12 w-16 shrink-0 overflow-hidden rounded-lg opacity-65 transition hover:opacity-100'
+                      ? 'h-12 w-16 shrink-0 overflow-hidden rounded-xl ring-2 ring-atf-saffron ring-offset-1'
+                      : 'h-12 w-16 shrink-0 overflow-hidden rounded-xl opacity-65 transition-opacity hover:opacity-100'
                   }
                 >
                   <img
@@ -182,11 +176,11 @@ export function GallerySection({ content }: GallerySectionProps) {
               ))}
             </div>
 
-            <div className="mt-4 flex items-center justify-between gap-3">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <button
                 type="button"
                 onClick={() => step(-1)}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-atf-line px-4 text-xs font-bold text-atf-navy transition hover:bg-atf-ivory"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#f4efe7] px-4 text-xs font-medium text-atf-navy transition-colors hover:bg-atf-navy hover:text-white"
               >
                 <ChevronLeft className="size-4" aria-hidden="true" />
                 Previous
@@ -195,14 +189,14 @@ export function GallerySection({ content }: GallerySectionProps) {
                 href={content.links.galleryDrive}
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs font-bold text-atf-saffron hover:underline"
+                className="text-xs font-medium text-atf-saffron-dark hover:underline"
               >
-                Open Full 2025 Google Drive Archive →
+                Open full 2025 Google Drive archive →
               </a>
               <button
                 type="button"
                 onClick={() => step(1)}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-atf-line px-4 text-xs font-bold text-atf-navy transition hover:bg-atf-ivory"
+                className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#f4efe7] px-4 text-xs font-medium text-atf-navy transition-colors hover:bg-atf-navy hover:text-white"
               >
                 Next
                 <ChevronRight className="size-4" aria-hidden="true" />

@@ -2004,7 +2004,7 @@ export const TRADE_FAIR: TradeFairContent = {
           {
             id: 'sattva',
             name: 'SATTVA',
-            logo: imageAsset('trade-fair/sattva-logo.webp'),
+            logo: '/assets/Sattva_Logo.png',
             wordmark: 'sattva',
           },
         ],
@@ -2013,18 +2013,48 @@ export const TRADE_FAIR: TradeFairContent = {
         id: 'co-partner',
         label: 'Co-Partners',
         partners: [
-          { id: 'pride-group', name: 'Pride Group', wordmark: 'pride' },
-          { id: 'yokohama', name: 'Yokohama', wordmark: 'yokohama' },
-          { id: 'godrej-properties', name: 'Godrej Properties', wordmark: 'godrej' },
+          {
+            id: 'pride-group',
+            name: 'Pride Group',
+            logo: '/assets/Pride_Group_Logo.png',
+            wordmark: 'pride',
+          },
+          {
+            id: 'yokohama',
+            name: 'Yokohama',
+            logo: '/assets/Yokohama_Logo.png',
+            wordmark: 'yokohama',
+          },
+          {
+            id: 'godrej-properties',
+            name: 'Godrej Properties',
+            logo: '/assets/Godrej_Properties_Logo.svg',
+            wordmark: 'godrej',
+          },
         ],
       },
       {
         id: 'banking',
         label: 'Banking Partners',
         partners: [
-          { id: 'karur-vysya-bank', name: 'Karur Vysya Bank', wordmark: 'kvb' },
-          { id: 'au-small-finance-bank', name: 'AU Small Finance Bank', wordmark: 'au' },
-          { id: 'idfc-first-bank', name: 'IDFC FIRST Bank', wordmark: 'idfc' },
+          {
+            id: 'karur-vysya-bank',
+            name: 'Karur Vysya Bank',
+            logo: '/assets/Karur_Vysya_Bank_Logo.svg',
+            wordmark: 'kvb',
+          },
+          {
+            id: 'au-small-finance-bank',
+            name: 'AU Small Finance Bank',
+            logo: '/assets/AU_Small_Finance_Bank_Logo.svg',
+            wordmark: 'au',
+          },
+          {
+            id: 'idfc-first-bank',
+            name: 'IDFC FIRST Bank',
+            logo: '/assets/IDFC_First_Bank_Logo.svg',
+            wordmark: 'idfc',
+          },
         ],
       },
     ],

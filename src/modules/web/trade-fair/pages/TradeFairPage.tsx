@@ -37,7 +37,7 @@ export function TradeFairPage() {
   if (!content) return <PageLoading label="Loading Agrawal Trade Fair 2.0…" />
 
   return (
-    <div id="top" className="bg-white text-atf-navy">
+    <div id="top" className="bg-atf-ivory text-atf-navy">
       <TradeFairHero content={content} />
       <HighlightsStrip content={content} />
       <PillarsSection content={content} />
