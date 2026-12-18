@@ -117,7 +117,7 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
             <Reveal key={tier.id} delay={(index + 1) * 70} className="h-full">
               <article className="group flex h-full flex-col items-center justify-between rounded-3xl border border-[#eedfce] bg-gradient-to-b from-white to-[#fffaf4] p-5 text-center shadow-[0_14px_30px_-24px_rgba(16,29,63,0.2)] transition duration-300 hover:-translate-y-1 hover:border-atf-saffron/55 hover:shadow-atf-soft">
                 <div className="flex flex-col items-center">
-                  <span className="grid size-12 place-items-center rounded-full border border-atf-saffron/25 bg-[#fff4e8] text-atf-saffron transition duration-300 group-hover:bg-atf-saffron group-hover:text-white">
+                  <span className="glass-border grid size-12 place-items-center rounded-full bg-[#fff4e8] text-atf-saffron transition duration-300 group-hover:bg-atf-saffron group-hover:text-white">
                     <TradeFairIcon name={tier.icon} className="size-5" />
                   </span>
 
@@ -194,7 +194,7 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
                     key={benefit.title}
                     className="flex gap-3 rounded-2xl border border-[#eedfce] bg-[#fffaf4] p-3.5"
                   >
-                    <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-atf-saffron text-white">
+                    <span className="glass-border mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-atf-saffron text-white">
                       <Check className="size-3.5 stroke-[3]" aria-hidden="true" />
                     </span>
                     <div>
@@ -231,7 +231,7 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
                       'Direct B2B networking at Princess Shrine, Palace Ground',
                     ].map((point) => (
                       <li key={point} className="flex items-start gap-2 text-xs text-atf-navy">
-                        <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-atf-saffron/15 text-atf-saffron">
+                        <span className="glass-border mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-atf-saffron/15 text-atf-saffron">
                           <Check className="size-2.5 stroke-[3]" aria-hidden="true" />
                         </span>
                         <span>{point}</span>

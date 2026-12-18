@@ -72,7 +72,7 @@ export function PillarsSection({ content }: PillarsSectionProps) {
                           key={val}
                           className="flex items-center gap-2 text-sm font-bold text-atf-navy"
                         >
-                          <span className="grid size-5 shrink-0 place-items-center rounded-full bg-atf-saffron text-white">
+                          <span className="glass-border grid size-5 shrink-0 place-items-center rounded-full bg-atf-saffron text-white">
                             <Check className="size-3 stroke-[3]" aria-hidden="true" />
                           </span>
                           <span>{val}</span>

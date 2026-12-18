@@ -31,7 +31,7 @@ export function CommitteeSection({ content }: CommitteeSectionProps) {
               <li key={member.id} className="h-full last:col-span-2 sm:last:col-span-1">
                 <Reveal delay={index * 60} className="h-full">
                   <article className="group flex h-full flex-col items-center justify-center rounded-2xl border border-[#eedfce] bg-white px-3 py-5 text-center shadow-[0_12px_28px_-22px_rgba(16,29,63,0.2)] transition duration-300 hover:-translate-y-1 hover:border-atf-saffron/55 hover:shadow-atf-soft">
-                    <span className="grid size-12 place-items-center rounded-full border border-atf-saffron/25 bg-[#fff6ec] text-atf-saffron transition group-hover:bg-atf-saffron group-hover:text-white">
+                    <span className="glass-border grid size-12 place-items-center rounded-full bg-[#fff6ec] text-atf-saffron transition group-hover:bg-atf-saffron group-hover:text-white">
                       <User className="size-6" aria-hidden="true" />
                     </span>
 
@@ -58,7 +58,7 @@ export function CommitteeSection({ content }: CommitteeSectionProps) {
 
                 {/* All 5 Convenor Hotlines from PDF */}
                 <div className="mt-3 flex items-start gap-2.5">
-                  <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-atf-saffron text-white">
+                  <span className="glass-border mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-atf-saffron text-white">
                     <Phone className="size-3.5" aria-hidden="true" />
                   </span>
                   <div className="flex flex-wrap gap-x-2 gap-y-1 text-xs font-bold text-atf-navy">
@@ -86,7 +86,7 @@ export function CommitteeSection({ content }: CommitteeSectionProps) {
 
                 {/* Email */}
                 <div className="mt-3 flex items-center gap-2.5">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-atf-saffron/15 text-atf-saffron">
+                  <span className="glass-border grid size-7 shrink-0 place-items-center rounded-full bg-atf-saffron/15 text-atf-saffron">
                     <Mail className="size-3.5" aria-hidden="true" />
                   </span>
                   <a

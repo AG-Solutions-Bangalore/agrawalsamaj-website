@@ -1,4 +1,4 @@
-import { Check, Megaphone, Target } from 'lucide-react'
+import { Check, Megaphone } from 'lucide-react'
 import type { TradeFairPageData } from '../types'
 import { Reveal } from './Reveal'
 import { TradeFairIcon } from './icon-map'
@@ -62,7 +62,7 @@ export function PublicitySection({ content }: PublicitySectionProps) {
                   <ul className="flex-1 space-y-2.5 p-4 sm:p-5">
                     {column.items.map((item) => (
                       <li key={item} className="flex items-start gap-2.5 text-xs font-medium leading-snug text-atf-navy sm:text-[13px]">
-                        <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-atf-saffron text-white">
+                        <span className="glass-border mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-atf-saffron text-white">
                           <Check className="size-2.5 stroke-[3]" aria-hidden="true" />
                         </span>
                         <span>{item}</span>
@@ -74,14 +74,6 @@ export function PublicitySection({ content }: PublicitySectionProps) {
             ))}
           </div>
         </div>
-
-        {/* Bottom Highlighted White Pill Bar */}
-        <Reveal delay={140}>
-          <div className="mx-auto mt-7 flex max-w-2xl items-center justify-center gap-2.5 rounded-full bg-white px-5 py-2.5 text-center text-xs font-extrabold text-atf-navy shadow-lg sm:text-sm">
-            <Target className="size-4 shrink-0 text-[#d94d0c]" aria-hidden="true" />
-            <span>{publicity.tagline}</span>
-          </div>
-        </Reveal>
       </div>
     </section>
   )

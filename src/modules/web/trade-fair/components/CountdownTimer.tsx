@@ -12,7 +12,7 @@ interface CountdownTimerProps {
 }
 
 const UNITS: Array<{ key: keyof CountdownParts; label: string; pad: number }> = [
-  { key: 'days', label: 'Days', pad: 3 },
+  { key: 'days', label: 'Days', pad: 0 },
   { key: 'hours', label: 'Hours', pad: 2 },
   { key: 'minutes', label: 'Minutes', pad: 2 },
   { key: 'seconds', label: 'Seconds', pad: 2 },
@@ -94,7 +94,7 @@ export function CountdownTimer({
         </div>
 
         {/* Center live timer cards */}
-        <div className="flex items-center justify-center">
+        <div className="flex w-full items-center justify-center lg:w-auto">
           {state === 'live' ? (
             <div
               className="inline-flex items-center gap-2.5 rounded-full border border-emerald-300/35 bg-emerald-400/20 px-5 py-2.5 text-sm font-bold text-emerald-100"
@@ -112,22 +112,22 @@ export function CountdownTimer({
             </div>
           ) : (
             <div
-              className="grid grid-cols-4 gap-2.5 sm:gap-3.5"
+              className="grid w-full grid-cols-4 gap-2.5 sm:gap-3.5 lg:w-auto"
               role="timer"
               aria-label="Countdown to Agrawal Trade Fair 2.0"
             >
               {UNITS.map((unit) => {
                 const raw = parts ? String(parts[unit.key]) : null
                 const formatted = raw
-                  ? raw.padStart(unit.pad, '0')
-                  : unit.pad === 3
-                    ? '–––'
-                    : '––'
+                  ? unit.pad > 1
+                    ? raw.padStart(unit.pad, '0')
+                    : raw
+                  : '––'
 
                 return (
                   <div
                     key={unit.key}
-                    className="flex min-w-[66px] flex-col items-center justify-center rounded-xl bg-white px-2.5 py-2 text-center shadow-[0_10px_25px_-12px_rgba(0,0,0,0.5)] sm:min-w-[84px] sm:rounded-2xl sm:px-4 sm:py-2.5"
+                    className="flex w-full min-w-0 flex-col items-center justify-center rounded-xl bg-white px-2 py-2 text-center shadow-[0_10px_25px_-12px_rgba(0,0,0,0.5)] sm:rounded-2xl sm:px-3 sm:py-2.5 lg:w-[84px]"
                   >
                     <span className="font-sans text-xl font-extrabold leading-none tracking-tight text-atf-saffron tabular-nums sm:text-[1.75rem]">
                       {formatted}

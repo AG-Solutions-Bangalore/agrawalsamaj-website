@@ -62,7 +62,7 @@ export function GallerySection({ content }: GallerySectionProps) {
                   aria-hidden="true"
                 />
                 <span
-                  className="absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white/85 bg-atf-navy/70 text-white shadow-lg backdrop-blur transition duration-300 group-hover:scale-110 group-hover:bg-atf-saffron"
+                  className="glass-border absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-atf-navy/70 text-white shadow-lg backdrop-blur transition duration-300 group-hover:scale-110 group-hover:bg-atf-saffron"
                   aria-hidden="true"
                 >
                   <Play className="ml-0.5 size-6 fill-current" />

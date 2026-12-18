@@ -138,7 +138,7 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                     setPage(0)
                   }}
                   aria-label="Clear search"
-                  className="absolute right-2.5 top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded-full bg-atf-line text-atf-slate hover:bg-atf-saffron hover:text-white"
+                  className="glass-border absolute right-2.5 top-1/2 grid size-5 -translate-y-1/2 place-items-center rounded-full bg-atf-line text-atf-slate hover:bg-atf-saffron hover:text-white"
                 >
                   <X className="size-3" aria-hidden="true" />
                 </button>
@@ -171,7 +171,7 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                   type="button"
                   onClick={() => stepPage(-1)}
                   aria-label="Previous exhibitors page"
-                  className="hidden size-9 shrink-0 place-items-center rounded-full border border-[#eedfce] bg-white text-atf-navy shadow-sm transition hover:border-atf-saffron hover:bg-atf-saffron hover:text-white sm:grid"
+                  className="glass-border hidden size-9 shrink-0 place-items-center rounded-full bg-white text-atf-navy shadow-sm transition hover:bg-atf-saffron hover:text-white sm:grid"
                 >
                   <ChevronLeft className="size-4" aria-hidden="true" />
                 </button>
@@ -237,7 +237,7 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                   type="button"
                   onClick={() => stepPage(1)}
                   aria-label="Next exhibitors page"
-                  className="hidden size-9 shrink-0 place-items-center rounded-full border border-[#eedfce] bg-white text-atf-navy shadow-sm transition hover:border-atf-saffron hover:bg-atf-saffron hover:text-white sm:grid"
+                  className="glass-border hidden size-9 shrink-0 place-items-center rounded-full bg-white text-atf-navy shadow-sm transition hover:bg-atf-saffron hover:text-white sm:grid"
                 >
                   <ChevronRight className="size-4" aria-hidden="true" />
                 </button>
@@ -251,7 +251,7 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                   type="button"
                   onClick={() => stepPage(-1)}
                   aria-label="Previous page"
-                  className="grid size-8 place-items-center rounded-full border border-[#eedfce] text-atf-navy sm:hidden"
+                  className="glass-border grid size-8 place-items-center rounded-full text-atf-navy sm:hidden"
                 >
                   <ChevronLeft className="size-4" aria-hidden="true" />
                 </button>
@@ -276,7 +276,7 @@ export function ExhibitorsSection({ content }: ExhibitorsSectionProps) {
                   type="button"
                   onClick={() => stepPage(1)}
                   aria-label="Next page"
-                  className="grid size-8 place-items-center rounded-full border border-[#eedfce] text-atf-navy sm:hidden"
+                  className="glass-border grid size-8 place-items-center rounded-full text-atf-navy sm:hidden"
                 >
                   <ChevronRight className="size-4" aria-hidden="true" />
                 </button>

@@ -58,7 +58,7 @@ export function StallsSection({ content }: StallsSectionProps) {
           description={stalls.subtitle}
         />
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-[1fr_1fr_1fr_0.82fr] xl:items-stretch">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 md:items-stretch">
           {stalls.items.map((stall, index) => {
             const theme = STALL_THEMES[stall.id]
             const HeaderIcon = theme.icon
@@ -165,52 +165,54 @@ export function StallsSection({ content }: StallsSectionProps) {
             )
           })}
 
-          {/* 4th Column: Stall Facilities Panel */}
-          <Reveal delay={240} className="h-full">
-            <aside className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#eedfce] bg-white shadow-[0_18px_40px_-28px_rgba(16,29,63,0.22)]">
-              <div className="bg-gradient-to-r from-[#101d3f] to-[#1e3266] px-5 py-3.5 text-center text-white">
-                <h3 className="font-sans text-lg font-extrabold tracking-tight">
+        </div>
+
+        {/* Horizontal Stall Facilities Strip below the 3 stall cards */}
+        <Reveal delay={240} className="mt-5">
+          <aside className="overflow-hidden rounded-3xl border border-[#eedfce] bg-white shadow-[0_18px_40px_-28px_rgba(16,29,63,0.22)]">
+            <div className="grid gap-5 p-4 sm:p-5 lg:grid-cols-[auto_1fr_auto] lg:items-center lg:gap-6">
+              {/* Title Block */}
+              <div className="rounded-2xl bg-gradient-to-r from-[#101d3f] to-[#1e3266] px-5 py-4 text-white lg:max-w-[210px]">
+                <h3 className="font-sans text-lg font-extrabold leading-tight tracking-tight">
                   {stalls.facilitiesTitle}
                 </h3>
+                <p className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-atf-amber">
+                  Included Across All Stalls
+                </p>
               </div>
 
-              <div className="flex flex-1 flex-col justify-between gap-5 p-5 sm:p-6">
-                <div>
-                  <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-atf-saffron-dark">
-                    Included Across All Stalls
+              {/* Facilities List — horizontal wrap */}
+              <ul className="grid grid-cols-1 gap-x-5 gap-y-3 min-[420px]:grid-cols-2 lg:grid-cols-3 xl:flex xl:flex-wrap xl:items-center xl:gap-x-6 xl:gap-y-2.5">
+                {stalls.facilities.map((facility) => (
+                  <li
+                    key={facility}
+                    className="flex items-center gap-2.5 text-sm font-semibold text-atf-navy"
+                  >
+                    <span className="glass-border grid size-6 shrink-0 place-items-center rounded-full bg-atf-saffron text-white">
+                      <Check className="size-3.5 stroke-[3]" aria-hidden="true" />
+                    </span>
+                    <span>{facility}</span>
+                  </li>
+                ))}
+              </ul>
+
+              {/* Access Info + Note */}
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-stretch lg:flex-col lg:items-end lg:border-l lg:border-[#eedfce] lg:pl-6">
+                <div className="flex-1 rounded-2xl border border-[#eedfce] bg-[#fffcf8] px-3.5 py-2.5 text-center lg:text-right">
+                  <p className="text-xs font-bold text-atf-navy">2 Days Full Exhibition Access</p>
+                  <p className="mt-0.5 text-[11px] text-atf-slate">
+                    {content.dates.short} • {content.timings}
                   </p>
-                  <ul className="mt-4 space-y-3.5">
-                    {stalls.facilities.map((facility) => (
-                      <li
-                        key={facility}
-                        className="flex items-center gap-3 text-sm font-semibold text-atf-navy"
-                      >
-                        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-atf-saffron text-white">
-                          <Check className="size-3.5 stroke-[3]" aria-hidden="true" />
-                        </span>
-                        <span>{facility}</span>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
-
-                <div className="space-y-3">
-                  <div className="rounded-2xl border border-[#eedfce] bg-[#fffcf8] px-3.5 py-3 text-center">
-                    <p className="text-xs font-bold text-atf-navy">2 Days Full Exhibition Access</p>
-                    <p className="mt-0.5 text-[11px] text-atf-slate">
-                      {content.dates.short} • {content.timings}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-[#f2dfd0] bg-[#fffaf4] px-4 py-2.5 text-center">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-atf-saffron-dark">
-                      {stalls.note}
-                    </p>
-                  </div>
+                <div className="flex items-center justify-center rounded-2xl border border-[#f2dfd0] bg-[#fffaf4] px-4 py-2.5 text-center lg:justify-end">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-atf-saffron-dark">
+                    {stalls.note}
+                  </p>
                 </div>
               </div>
-            </aside>
-          </Reveal>
-        </div>
+            </div>
+          </aside>
+        </Reveal>
       </div>
     </section>
   )
