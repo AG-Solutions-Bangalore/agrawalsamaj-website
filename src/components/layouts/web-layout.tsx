@@ -235,8 +235,10 @@ export function WebLayout() {
     [resolvedCompany, companyError, reloadCompany],
   )
   const pageSlug = pathname === '/' ? 'home' : pathname.replace(/^\/+/, '').replace(/\//g, '-')
-  const isTradeFairPage =
-    pathname.toLowerCase().replace(/\/+$/, '') === ROUTES.tradeFair.toLowerCase()
+  const cleanPath = pathname.toLowerCase().replace(/\/+$/, '')
+  const isTradeFairPage = [ROUTES.tradeFair, ROUTES.tradeFairAlias].some(
+    (route) => cleanPath === route.toLowerCase(),
+  )
   const hasTopContact = Boolean(resolvedCompany?.mobile || resolvedCompany?.email || resolvedCompany?.address)
   const hasFooterContact = Boolean(
     resolvedCompany?.address || resolvedCompany?.mobile || resolvedCompany?.landline || resolvedCompany?.email,

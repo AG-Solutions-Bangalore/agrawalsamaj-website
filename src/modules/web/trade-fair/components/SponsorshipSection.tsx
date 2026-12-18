@@ -77,10 +77,10 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
                       <img
                         src={titleSponsor.logo}
                         alt={`${titleSponsor.name} — Confirmed Title Sponsor`}
-                        width={200}
-                        height={120}
+                        width={240}
+                        height={140}
                         loading="lazy"
-                        className="h-20 w-auto object-contain"
+                        className="h-24 w-auto object-contain"
                       />
                     ) : (
                       <span className="font-sans text-2xl font-extrabold text-atf-navy">
@@ -168,9 +168,9 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
                     <img
                       src={titleSponsor.logo}
                       alt={titleSponsor.name}
-                      width={160}
-                      height={90}
-                      className="h-10 w-auto rounded-lg object-contain"
+                      width={200}
+                      height={110}
+                      className="h-12 w-auto rounded-lg object-contain"
                     />
                   ) : null}
                   <div>

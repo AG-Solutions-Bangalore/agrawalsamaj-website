@@ -33,15 +33,8 @@ export const webRoutes: RouteObject = {
     { path: toChildPath(ROUTES.blogDetail), Component: BlogDetailPage },
     { path: toChildPath(ROUTES.contact), Component: ContactPage },
     { path: toChildPath(ROUTES.membership), Component: MembershipPage },
+    { path: toChildPath(ROUTES.tradeFair), Component: TradeFairPage },
+    { path: toChildPath(ROUTES.tradeFairAlias), Component: TradeFairPage },
     { path: '*', Component: NotFoundPage },
   ],
 }
-
-/**
- * Standalone public routes that ship their own navbar and footer instead of
- * the shared `WebLayout` chrome. `TradeFairPage` owns its full page frame.
- */
-export const standaloneWebRoutes: RouteObject[] = [
-  { path: ROUTES.tradeFair, Component: TradeFairPage },
-  { path: ROUTES.tradeFairAlias, Component: TradeFairPage },
-]

@@ -13,10 +13,10 @@ function PartnerLogo({ partner }: { partner: TradeFairPartner }) {
       <img
         src={partner.logo}
         alt={`${partner.name} logo`}
-        width={220}
-        height={130}
+        width={260}
+        height={150}
         loading="lazy"
-        className="mx-auto h-16 w-auto object-contain sm:h-20"
+        className="mx-auto h-20 w-auto object-contain sm:h-24"
       />
     )
   }

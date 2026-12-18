@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, Clock, Download, MapPin, Store, Users } from 'lucide-react'
+import { ArrowRight, CalendarDays, Clock, Download, MapPin, Store } from 'lucide-react'
 import type { TradeFairPageData } from '../types'
 import { CountdownTimer } from './CountdownTimer'
 
@@ -35,9 +35,9 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
   const titleSponsor = content.partners.groups.find((group) => group.id === 'title')?.partners[0]
 
   return (
-    <section className="relative min-h-screen overflow-hidden bg-white">
+    <section className="relative overflow-hidden bg-white">
       {/* Full-Width Widescreen Banner Container */}
-      <div className="relative w-full overflow-hidden bg-gradient-to-b from-white via-[#fffdfa] to-[#fff8f0] lg:min-h-[calc(100svh-102px)]">
+      <div className="relative w-full overflow-hidden bg-gradient-to-b from-white via-[#fffdfa] to-[#fff8f0] lg:min-h-[540px] xl:min-h-[580px]">
         <img
           src={content.hero.image}
           alt={content.hero.imageAlt}
@@ -58,22 +58,22 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
           aria-hidden="true"
         />
 
-        <div className="relative mx-auto flex h-full min-h-[inherit] max-w-[1400px] items-center px-4 pb-8 pt-7 sm:px-6 sm:pb-10 sm:pt-9 lg:px-10 lg:pb-16 lg:pt-12 xl:px-12 xl:pb-20 xl:pt-14">
-          <div className="grid w-full items-center gap-8 lg:grid-cols-[1.42fr_0.58fr] xl:grid-cols-[1.46fr_0.54fr]">
+        <div className="relative mx-auto flex h-full min-h-[inherit] max-w-[1400px] items-center px-4 pb-6 pt-5 sm:px-6 sm:pb-7 sm:pt-6 lg:px-10 lg:pb-9 lg:pt-7 xl:px-12 xl:pb-10 xl:pt-8">
+          <div className="grid w-full items-center gap-6 lg:grid-cols-[1.42fr_0.58fr] xl:grid-cols-[1.46fr_0.54fr]">
             {/* Left Overlay Content strictly confined left of the 58% S-curve */}
             <div className="ask-rise relative z-10 lg:max-w-[760px] xl:max-w-[900px]">
-              {/* SATTVA Presents + AGRAWAL TRADE FAIR 2.0 Lockup */}
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5 xl:gap-6">
+              {/* SATTVA Sponsors + AGRAWAL TRADE FAIR 2.0 Lockup */}
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4 xl:gap-5">
                 {titleSponsor ? (
                   <div className="flex shrink-0 flex-col items-start sm:items-center">
-                    <div className="rounded-xl bg-white/95 px-3 py-1.5 xl:px-4 xl:py-2">
+                    <div className="rounded-xl bg-white/95 px-3 py-1.5 shadow-sm xl:px-4 xl:py-2">
                       {titleSponsor.logo ? (
                         <img
                           src={titleSponsor.logo}
                           alt={`${titleSponsor.name} — Title Sponsor`}
-                          width={132}
-                          height={64}
-                          className="h-[42px] w-auto object-contain sm:h-[50px] xl:h-[65px]"
+                          width={180}
+                          height={88}
+                          className="h-[54px] w-auto object-contain sm:h-[64px] xl:h-[84px]"
                         />
                       ) : (
                         <span className="font-sans text-xl font-extrabold text-atf-navy">
@@ -81,13 +81,13 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
                         </span>
                       )}
                     </div>
-                    <span className="-mt-2 inline-flex items-center rounded bg-gradient-to-r from-[#dc440a] via-atf-saffron to-[#f58529] px-3.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white shadow-sm xl:px-4 xl:py-1 xl:text-xs">
-                      Presents
+                    <span className="-mt-2.5 inline-flex items-center rounded bg-gradient-to-r from-[#dc440a] via-atf-saffron to-[#f58529] px-3.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white shadow-sm xl:px-4 xl:py-1 xl:text-xs">
+                      Sponsors
                     </span>
                   </div>
                 ) : null}
 
-                <div className="hidden h-20 w-px bg-atf-navy/25 sm:block xl:h-28" aria-hidden="true" />
+                <div className="hidden h-16 w-px bg-atf-navy/25 sm:block xl:h-24" aria-hidden="true" />
 
                 <div>
                   <h1
@@ -121,12 +121,12 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
                 </div>
               </div>
 
-              <p className="mt-5 max-w-2xl text-[11px] font-bold italic leading-relaxed text-atf-navy/90 sm:text-[12.5px] xl:mt-6 xl:max-w-3xl xl:text-[20px]">
+              <p className="mt-3.5 max-w-2xl text-[11px] font-bold italic leading-relaxed text-atf-navy/90 sm:text-[12.5px] xl:mt-4 xl:max-w-3xl xl:text-[20px]">
                 “{content.quote}”
               </p>
 
               {/* 3 Compact Event Meta Items */}
-              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_1.45fr_1fr] sm:gap-4 xl:mt-7 xl:gap-5">
+              <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_1.45fr_1fr] sm:gap-4 xl:mt-5 xl:gap-5">
                 <div className="flex items-center gap-2.5 rounded-xl bg-white/90 p-2 shadow-sm sm:bg-transparent sm:p-0 sm:shadow-none xl:gap-3.5">
                   <span className="grid size-[32px] shrink-0 place-items-center rounded-lg border border-atf-saffron/40 bg-white text-atf-saffron shadow-sm xl:size-[44px] xl:rounded-xl">
                     <CalendarDays className="size-4 xl:size-[22px]" aria-hidden="true" />
@@ -170,8 +170,8 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
                 </div>
               </div>
 
-              {/* 3 Compact Hero CTA Buttons staying comfortably left of S-curve */}
-              <div className="mt-5 flex flex-wrap items-center gap-2.5 xl:mt-8 xl:gap-4">
+              {/* 2 Compact Hero CTA Buttons staying comfortably left of S-curve */}
+              <div className="mt-4 flex flex-wrap items-center gap-2.5 xl:mt-6 xl:gap-4">
                 <a
                   href={content.links.stallBooking}
                   target="_blank"
@@ -184,16 +184,6 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
                     className="size-[15px] transition-transform group-hover:translate-x-0.5 xl:size-[18px]"
                     aria-hidden="true"
                   />
-                </a>
-
-                <a
-                  href={content.links.visitorRegistration}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#eb9e6e] bg-white/95 px-[14px] text-[12.5px] font-extrabold text-atf-navy shadow-sm transition hover:-translate-y-0.5 hover:border-atf-saffron hover:bg-[#fffaf4] xl:h-[50px] xl:gap-2.5 xl:px-[22px] xl:text-base"
-                >
-                  <Users className="size-[15px] shrink-0 text-atf-saffron xl:size-[18px]" aria-hidden="true" />
-                  Register as Visitor
                 </a>
 
                 <a
@@ -249,7 +239,7 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
       </div>
 
       {/* Countdown & Duration Bar right beneath the full-width hero banner */}
-      <div className="relative z-10 mx-auto max-w-8xl px-5 pb-8 pt-4 sm:px-8 lg:px-10 lg:pt-5">
+      <div className="relative z-10 mx-auto max-w-8xl px-5 pb-6 pt-3 sm:px-8 lg:px-10 lg:pt-4">
         <CountdownTimer
           startIso={content.dates.isoStart}
           endIso={content.dates.isoEnd}
