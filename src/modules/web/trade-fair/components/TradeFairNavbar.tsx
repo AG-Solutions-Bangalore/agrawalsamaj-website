@@ -74,7 +74,7 @@ export function TradeFairNavbar({ content }: TradeFairNavbarProps) {
     <header className="sticky top-0 z-50">
       {/* Slim event info bar */}
       <div className="hidden bg-atf-navy text-white sm:block">
-        <div className="mx-auto flex max-w-8xl items-center justify-between gap-4 px-5 py-2 text-[11px] font-medium sm:px-8 lg:px-10">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-2 text-[11px] font-medium sm:px-8 lg:px-10">
           <div className="flex min-w-0 items-center gap-5">
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <CalendarDays className="size-3.5 text-atf-amber" aria-hidden="true" />
@@ -102,7 +102,7 @@ export function TradeFairNavbar({ content }: TradeFairNavbarProps) {
 
       {/* Main navbar */}
       <div className="border-b border-atf-line bg-white/95 shadow-[0_8px_28px_-24px_rgba(16,29,63,0.5)] backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-8xl items-center justify-between gap-3 px-5 sm:h-[68px] sm:px-8 lg:px-10">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-5 sm:h-[68px] sm:px-8 lg:px-10">
           <a
             href="#top"
             onClick={(event) => handleJump(event, '#top')}
@@ -178,7 +178,7 @@ export function TradeFairNavbar({ content }: TradeFairNavbarProps) {
           id="trade-fair-mobile-nav"
           className="ask-fade border-b border-atf-line bg-white shadow-atf lg:hidden"
         >
-          <nav className="mx-auto grid max-w-8xl grid-cols-2 gap-1.5 px-5 py-4 sm:px-8 lg:px-10" aria-label="Trade Fair sections">
+          <nav className="mx-auto grid max-w-7xl grid-cols-2 gap-1.5 px-5 py-4 sm:px-8 lg:px-10" aria-label="Trade Fair sections">
             {sectionLinks.map((link) => (
               <a
                 key={link.href}
@@ -190,7 +190,7 @@ export function TradeFairNavbar({ content }: TradeFairNavbarProps) {
               </a>
             ))}
           </nav>
-          <div className="mx-auto flex max-w-8xl gap-2 px-5 pb-4 sm:px-8 lg:px-10">
+          <div className="mx-auto flex max-w-7xl gap-2 px-5 pb-4 sm:px-8 lg:px-10">
             <a
               href={content.links.stallBooking}
               target="_blank"

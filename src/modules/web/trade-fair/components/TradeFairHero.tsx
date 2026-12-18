@@ -239,7 +239,7 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
       </div>
 
       {/* Countdown & Duration Bar right beneath the full-width hero banner */}
-      <div className="relative z-10 mx-auto max-w-8xl px-5 pb-6 pt-3 sm:px-8 lg:px-10 lg:pt-4">
+      <div className="relative z-10 mx-auto max-w-7xl px-5 pb-6 pt-3 sm:px-8 lg:px-10 lg:pt-4">
         <CountdownTimer
           startIso={content.dates.isoStart}
           endIso={content.dates.isoEnd}

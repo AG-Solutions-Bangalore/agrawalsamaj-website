@@ -24,7 +24,7 @@ export function PillarsSection({ content }: PillarsSectionProps) {
 
   return (
     <section id="about" className="scroll-mt-[86px] sm:scroll-mt-[118px] bg-white py-12 sm:py-16">
-      <div className="mx-auto max-w-8xl px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <SectionIntro title="Our Vision, Mission &" accentTitle="Values" />
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-3">

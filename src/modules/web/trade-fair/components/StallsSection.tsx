@@ -50,7 +50,7 @@ export function StallsSection({ content }: StallsSectionProps) {
         <div className="absolute -right-32 bottom-10 size-80 rounded-full bg-atf-amber/[0.08] blur-3xl" />
       </div>
 
-      <div className="relative mx-auto max-w-8xl px-5 sm:px-8 lg:px-10">
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <SectionIntro
           eyebrow={stalls.eyebrow}
           title="Exhibition Stalls &"

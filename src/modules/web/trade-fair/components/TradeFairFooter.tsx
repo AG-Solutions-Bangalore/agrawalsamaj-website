@@ -38,7 +38,7 @@ export function TradeFairFooter({ content }: TradeFairFooterProps) {
         </svg>
       </div>
 
-      <div className="relative mx-auto max-w-8xl px-5 pb-8 pt-12 sm:px-8 sm:pt-14 lg:px-10">
+      <div className="relative mx-auto max-w-7xl px-5 pb-8 pt-12 sm:px-8 sm:pt-14 lg:px-10">
         <div className="grid gap-9 lg:grid-cols-[1.35fr_0.75fr_1fr_1fr] lg:gap-10">
           {/* Brand */}
           <div>

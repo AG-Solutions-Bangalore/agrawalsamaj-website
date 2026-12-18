@@ -132,7 +132,7 @@ export function PartnersSection({ content }: PartnersSectionProps) {
 
   return (
     <section id="partners" className="scroll-mt-[86px] sm:scroll-mt-[118px] bg-white py-12 sm:py-16">
-      <div className="mx-auto max-w-8xl px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
         <SectionIntro
           eyebrow={partners.eyebrow}
           title="Our Sponsors &"
