@@ -442,6 +442,20 @@
   animation: atf-float-y var(--float-dur, 6s) ease-in-out var(--float-delay, 0ms) infinite alternate;
 }
 
+/* Icon-only chips keep a true square/circle footprint regardless of the
+   max-content width above. */
+.atf-chip-float.atf-chip-icon-sm {
+  width: 3rem;
+  min-width: 3rem;
+  height: 3rem;
+}
+
+.atf-chip-float.atf-chip-icon-lg {
+  width: 3.5rem;
+  min-width: 3.5rem;
+  height: 3.5rem;
+}
+
 @keyframes atf-float-y {
   from {
     transform: translate3d(0, 0, 0);

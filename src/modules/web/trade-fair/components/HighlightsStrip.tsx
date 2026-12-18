@@ -147,7 +147,7 @@ export function HighlightsStrip({ content }: HighlightsStripProps) {
         <div
           ref={stageRef}
           data-active={active ? 'true' : 'false'}
-          className="atf-highlight-stage relative mx-auto max-w-5xl overflow-hidden px-5 pb-14 pt-56"
+          className="atf-highlight-stage relative mx-auto max-w-5xl overflow-hidden px-5 pb-8 pt-6 sm:pt-10 lg:pb-20 lg:pt-[310px]"
         >
           {/* Pointer spotlight */}
           <div aria-hidden="true" className="atf-stage-spot pointer-events-none absolute inset-0 z-0" />
@@ -195,7 +195,7 @@ export function HighlightsStrip({ content }: HighlightsStripProps) {
 
                     <FloatingChip
                       angle={-38}
-                      chipClass="size-12 justify-center rounded-2xl bg-white p-0 ring-atf-navy/10 hover:ring-atf-saffron/40"
+                      chipClass="atf-chip-icon-sm shrink-0 justify-center rounded-2xl bg-white p-0 ring-atf-navy/10 hover:ring-atf-saffron/40"
                       depth={16}
                       delay={200}
                       floatDuration="5.8s"
@@ -217,7 +217,7 @@ export function HighlightsStrip({ content }: HighlightsStripProps) {
                     </FloatingChip>
 
                     <FloatingChip
-                      angle={54}
+                      angle={48}
                       chipClass="rounded-full bg-white px-3.5 py-2 ring-atf-navy/10 hover:ring-atf-saffron/40"
                       depth={12}
                       delay={260}
@@ -246,7 +246,7 @@ export function HighlightsStrip({ content }: HighlightsStripProps) {
 
                     <FloatingChip
                       angle={-24}
-                      chipClass="size-14 justify-center rounded-full bg-white p-0 ring-atf-navy/10 hover:ring-atf-saffron/40"
+                      chipClass="atf-chip-icon-lg shrink-0 justify-center rounded-full bg-white p-0 ring-atf-navy/10 hover:ring-atf-saffron/40"
                       depth={16}
                       delay={360}
                       floatDuration="5.4s"
@@ -257,7 +257,7 @@ export function HighlightsStrip({ content }: HighlightsStripProps) {
 
                     <FloatingChip
                       angle={24}
-                      chipClass="size-12 justify-center rounded-xl bg-white p-0 ring-atf-navy/10 hover:ring-atf-saffron/40"
+                      chipClass="atf-chip-icon-sm shrink-0 justify-center rounded-xl bg-white p-0 ring-atf-navy/10 hover:ring-atf-saffron/40"
                       depth={16}
                       delay={240}
                       floatDuration="6.1s"
@@ -267,7 +267,7 @@ export function HighlightsStrip({ content }: HighlightsStripProps) {
                     </FloatingChip>
 
                     <FloatingChip
-                      angle={54}
+                      angle={66}
                       chipClass="rounded-full bg-white px-3.5 py-2 ring-atf-navy/10 hover:ring-atf-saffron/40"
                       depth={20}
                       delay={420}
@@ -286,7 +286,7 @@ export function HighlightsStrip({ content }: HighlightsStripProps) {
           {/* Bottom fade so the rings dissolve into the section instead of being cut off */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 bg-gradient-to-t from-atf-ivory via-atf-ivory/85 to-transparent sm:h-36"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden h-28 bg-gradient-to-t from-atf-ivory via-atf-ivory/85 to-transparent lg:block lg:h-36"
           />
 
           {/* Center stats + heading + tags */}
