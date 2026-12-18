@@ -37,7 +37,7 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
   return (
     <section className="relative overflow-hidden bg-white">
       {/* Full-Width Widescreen Banner Container */}
-      <div className="relative w-full overflow-hidden bg-gradient-to-b from-white via-[#fffdfa] to-[#fff8f0] lg:min-h-[540px] xl:min-h-[580px]">
+      <div className="relative w-full overflow-hidden bg-gradient-to-b from-white via-[#fffdfa] to-[#fff8f0] lg:min-h-[450px] xl:min-h-[480px] 2xl:min-h-[520px]">
         <img
           src={content.hero.image}
           alt={content.hero.imageAlt}
@@ -58,22 +58,22 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
           aria-hidden="true"
         />
 
-        <div className="relative mx-auto flex h-full min-h-[inherit] max-w-[1400px] items-center px-4 pb-6 pt-5 sm:px-6 sm:pb-7 sm:pt-6 lg:px-10 lg:pb-9 lg:pt-7 xl:px-12 xl:pb-10 xl:pt-8">
-          <div className="grid w-full items-center gap-6 lg:grid-cols-[1.42fr_0.58fr] xl:grid-cols-[1.46fr_0.54fr]">
+        <div className="relative mx-auto flex h-full min-h-[inherit] max-w-7xl items-center px-4 pb-4 pt-4 sm:px-6 sm:pb-5 sm:pt-5 lg:pb-6 lg:pt-6 xl:pb-7 xl:pt-7">
+          <div className="grid w-full items-center gap-5 lg:grid-cols-[1.42fr_0.58fr] lg:gap-6 xl:grid-cols-[1.46fr_0.54fr]">
             {/* Left Overlay Content strictly confined left of the 58% S-curve */}
-            <div className="ask-rise relative z-10 lg:max-w-[760px] xl:max-w-[900px]">
+            <div className="ask-rise relative z-10 lg:max-w-[720px] xl:max-w-[780px]">
               {/* SATTVA Sponsors + AGRAWAL TRADE FAIR 2.0 Lockup */}
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4 xl:gap-5">
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3.5 xl:gap-4">
                 {titleSponsor ? (
                   <div className="flex shrink-0 flex-col items-start sm:items-center">
-                    <div className="rounded-xl bg-white/95 px-3 py-1.5 shadow-sm xl:px-4 xl:py-2">
+                    <div className="rounded-xl bg-white/95 px-3.5 py-2 shadow-sm xl:px-4 xl:py-2.5">
                       {titleSponsor.logo ? (
                         <img
                           src={titleSponsor.logo}
                           alt={`${titleSponsor.name} — Title Sponsor`}
-                          width={180}
-                          height={88}
-                          className="h-[54px] w-auto object-contain sm:h-[64px] xl:h-[84px]"
+                          width={220}
+                          height={108}
+                          className="h-16 w-auto object-contain sm:h-20 xl:h-24"
                         />
                       ) : (
                         <span className="font-sans text-xl font-extrabold text-atf-navy">
@@ -87,7 +87,7 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
                   </div>
                 ) : null}
 
-                <div className="hidden h-16 w-px bg-atf-navy/25 sm:block xl:h-24" aria-hidden="true" />
+                <div className="hidden h-20 w-px bg-atf-navy/25 sm:block xl:h-28" aria-hidden="true" />
 
                 <div>
                   <h1
@@ -121,12 +121,12 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
                 </div>
               </div>
 
-              <p className="mt-3.5 max-w-2xl text-[11px] font-bold italic leading-relaxed text-atf-navy/90 sm:text-[12.5px] xl:mt-4 xl:max-w-3xl xl:text-[20px]">
+              <p className="mt-2.5 max-w-2xl text-[11px] font-bold italic leading-relaxed text-atf-navy/90 sm:text-[12.5px] xl:mt-3.5 xl:max-w-3xl xl:text-[20px]">
                 “{content.quote}”
               </p>
 
               {/* 3 Compact Event Meta Items */}
-              <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_1.45fr_1fr] sm:gap-4 xl:mt-5 xl:gap-5">
+              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_1.45fr_1fr] sm:gap-4 xl:mt-4 xl:gap-4">
                 <div className="flex items-center gap-2.5 rounded-xl bg-white/90 p-2 shadow-sm sm:bg-transparent sm:p-0 sm:shadow-none xl:gap-3.5">
                   <span className="grid size-[32px] shrink-0 place-items-center rounded-lg border border-atf-saffron/40 bg-white text-atf-saffron shadow-sm xl:size-[44px] xl:rounded-xl">
                     <CalendarDays className="size-4 xl:size-[22px]" aria-hidden="true" />
@@ -171,12 +171,12 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
               </div>
 
               {/* 2 Compact Hero CTA Buttons staying comfortably left of S-curve */}
-              <div className="mt-4 flex flex-wrap items-center gap-2.5 xl:mt-6 xl:gap-4">
+              <div className="mt-3.5 flex flex-wrap items-center gap-2.5 xl:mt-5 xl:gap-4">
                 <a
                   href={content.links.stallBooking}
                   target="_blank"
                   rel="noreferrer"
-                  className="atf-shine group relative inline-flex h-10 items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#dc4d0a] via-atf-saffron to-[#f58529] px-[18px] text-[12.5px] font-extrabold text-white shadow-[0_12px_24px_-12px_rgba(238,106,31,0.95)] transition hover:-translate-y-0.5 xl:h-[50px] xl:gap-2.5 xl:px-[26px] xl:text-base"
+                  className="atf-shine group relative inline-flex h-10 items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#dc4d0a] via-atf-saffron to-[#f58529] px-[18px] text-[12.5px] font-extrabold text-white shadow-[0_12px_24px_-12px_rgba(238,106,31,0.95)] transition hover:-translate-y-0.5 xl:h-[46px] xl:gap-2.5 xl:px-[26px] xl:text-base"
                 >
                   <Store className="size-[15px] shrink-0 xl:size-[18px]" aria-hidden="true" />
                   Book Your Stall
@@ -190,7 +190,7 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
                   href={content.links.brochure}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#eb9e6e] bg-white/95 px-[14px] text-[12.5px] font-extrabold text-atf-navy shadow-sm transition hover:-translate-y-0.5 hover:border-atf-saffron hover:bg-[#fffaf4] xl:h-[50px] xl:gap-2.5 xl:px-[22px] xl:text-base"
+                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#eb9e6e] bg-white/95 px-[14px] text-[12.5px] font-extrabold text-atf-navy shadow-sm transition hover:-translate-y-0.5 hover:border-atf-saffron hover:bg-[#fffaf4] xl:h-[46px] xl:gap-2.5 xl:px-[22px] xl:text-base"
                 >
                   <Download className="size-[15px] shrink-0 text-atf-saffron xl:size-[18px]" aria-hidden="true" />
                   Download Brochure
@@ -199,7 +199,7 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
             </div>
 
             {/* Right Zone: Desktop Seal Badge + Mobile/Tablet Showcase Card */}
-            <div className="relative flex items-start justify-end lg:h-full lg:pt-1">
+            <div className="relative flex items-start justify-end lg:h-full">
               {/* Mobile/Tablet Framed Showcase (since full-bleed desktop banner hides below lg) */}
               <div className="relative w-full lg:hidden">
                 <div
@@ -230,7 +230,7 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
               </div>
 
               {/* Desktop Seal positioned at top-right of the exhibition hall photo */}
-              <div className="hidden lg:-mt-8 lg:block xl:-mt-11">
+              <div className="hidden lg:-mt-4 lg:block xl:-mt-5">
                 <EditionSealBadge src={content.hero.badgeImage} alt={content.hero.badgeAlt} />
               </div>
             </div>
@@ -239,7 +239,7 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
       </div>
 
       {/* Countdown & Duration Bar right beneath the full-width hero banner */}
-      <div className="relative z-10 mx-auto max-w-7xl px-5 pb-6 pt-3 sm:px-8 lg:px-10 lg:pt-4">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-5 pt-2.5 sm:px-6 lg:pt-3">
         <CountdownTimer
           startIso={content.dates.isoStart}
           endIso={content.dates.isoEnd}

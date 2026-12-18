@@ -11,7 +11,7 @@ interface HighlightsStripProps {
 export function HighlightsStrip({ content }: HighlightsStripProps) {
   return (
     <section aria-label="Event Highlights" className="bg-white py-12 sm:py-16">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionIntro title="Event" accentTitle="Highlights" />
 
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-5">

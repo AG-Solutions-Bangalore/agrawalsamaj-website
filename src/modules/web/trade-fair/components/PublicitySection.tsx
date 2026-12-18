@@ -27,7 +27,7 @@ export function PublicitySection({ content }: PublicitySectionProps) {
         <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-atf-saffron via-atf-amber to-atf-saffron" />
       </div>
 
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid gap-7 lg:grid-cols-[0.78fr_2.22fr] lg:items-center">
           {/* Left Campaign Intro */}
           <Reveal className="text-center lg:text-left">

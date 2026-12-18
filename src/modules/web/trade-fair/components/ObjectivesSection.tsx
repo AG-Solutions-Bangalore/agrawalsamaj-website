@@ -16,7 +16,7 @@ export function ObjectivesSection({ content }: ObjectivesSectionProps) {
 
   return (
     <section id="objectives" className="scroll-mt-[86px] sm:scroll-mt-[118px] bg-white py-12 sm:py-16">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionIntro
           title="Objectives of the"
           accentTitle="Trade Fair"

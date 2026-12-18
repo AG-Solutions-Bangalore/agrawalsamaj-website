@@ -44,7 +44,7 @@ export function ImpactSection({ content }: ImpactSectionProps) {
         aria-hidden="true"
       />
 
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <SectionIntro
           eyebrow={impact.eyebrow}
           title={impact.title}
