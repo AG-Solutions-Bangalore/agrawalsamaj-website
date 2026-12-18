@@ -162,7 +162,7 @@ export function EventBanner() {
       {/* --------------------------------------------------------------- */}
       {/* Large screens: artwork banner with lockup, meta and actions      */}
       {/* --------------------------------------------------------------- */}
-      <div className="relative hidden w-full overflow-hidden bg-[#f7f2ea] lg:block lg:min-h-[480px] xl:min-h-[520px] 2xl:min-h-[560px]">
+      <div className="relative hidden w-full overflow-hidden bg-[#f7f2ea] lg:block lg:min-h-[360px] xl:min-h-[390px] 2xl:min-h-[410px]">
         <img
           src={TRADE_FAIR.hero.image}
           alt={TRADE_FAIR.hero.imageAlt}
@@ -182,7 +182,7 @@ export function EventBanner() {
           aria-hidden="true"
         />
 
-        <div className="relative mx-auto flex h-full min-h-[inherit] max-w-7xl items-center px-6 py-8">
+        <div className="relative mx-auto flex h-full min-h-[inherit] max-w-7xl items-center px-6 py-5">
           <div className="grid w-full items-center gap-6 lg:grid-cols-[1.42fr_0.58fr] xl:grid-cols-[1.46fr_0.54fr]">
             <div className="relative z-10 lg:max-w-[720px] xl:max-w-[780px]">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4 xl:gap-5">
@@ -307,7 +307,7 @@ export function EventBanner() {
               </div>
             </div>
 
-            <div className="relative flex items-start justify-end lg:h-full">
+            <div className="relative flex items-start justify-end lg:h-full lg:self-start">
               <img
                 src={TRADE_FAIR.hero.badgeImage}
                 alt={TRADE_FAIR.hero.badgeAlt}
@@ -315,7 +315,7 @@ export function EventBanner() {
                 height={128}
                 loading="lazy"
                 decoding="async"
-                className="atf-seal-float size-[104px] select-none object-contain xl:size-[122px]"
+                className="atf-seal-float -mt-1 size-20 select-none object-contain lg:-mt-3 lg:size-[88px] xl:-mt-4 xl:size-[96px]"
               />
             </div>
           </div>

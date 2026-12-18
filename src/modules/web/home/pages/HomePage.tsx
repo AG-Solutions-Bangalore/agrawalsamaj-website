@@ -64,7 +64,7 @@ export function HomePage() {
         </section>
       )}
       */}
-      <section className="ask-page-bg py-8 sm:py-10">
+      <section className="ask-page-bg py-6 sm:py-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <EventBanner />
         </div>
