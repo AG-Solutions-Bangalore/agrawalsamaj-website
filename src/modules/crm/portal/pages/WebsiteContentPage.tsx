@@ -7,6 +7,7 @@ import { Switch } from '@/components/ui/liquid-glass/controls/Switch'
 import { toast } from '@/components/ui/liquid-glass/glass-toast'
 import { ROUTES, buildRoutePath } from '@/constants'
 import { ApiError } from '@/lib/http-client'
+import { cn, formatDate } from '@/lib/utils'
 import { useLoader } from '@/lib/use-loader'
 import {
   contentImageUrl,
@@ -251,24 +252,41 @@ function BlogList({
             key={id}
             className="overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-card"
           >
-            <div className="aspect-[16/9] w-full overflow-hidden bg-stone-100">
+            <div className="relative aspect-[16/9] w-full overflow-hidden bg-stone-100">
               <ContentImage
                 src={image}
                 alt={item.blog_banner_image_alt || item.blog_title || 'Blog image'}
                 className="size-full object-cover"
               />
-            </div>
-            <div className="p-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone={statusTone(item.blog_status)}>{statusLabel(item.blog_status)}</Badge>
+              <div
+                className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/35 to-transparent"
+                aria-hidden="true"
+              />
+              <div className="absolute left-3 top-3 z-10 flex flex-wrap items-center gap-1.5">
+                <span
+                  className={cn(
+                    'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] shadow-sm ring-1 ring-black/10',
+                    normalizeContentStatus(item.blog_status) === 'Active'
+                      ? 'bg-emerald-500 text-white'
+                      : 'bg-stone-700/90 text-white backdrop-blur-sm',
+                  )}
+                >
+                  {statusLabel(item.blog_status)}
+                </span>
                 {item.blog_featured === '1' || item.blog_featured === 'Yes' ? (
-                  <Badge tone="gold">Featured</Badge>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-gold-400 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-900 shadow-sm ring-1 ring-black/10">
+                    Featured
+                  </span>
                 ) : null}
                 {item.blog_front === '1' || item.blog_front === 'Yes' ? (
-                  <Badge tone="brand">Front</Badge>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-brand-700 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white shadow-sm ring-1 ring-black/10">
+                    Front
+                  </span>
                 ) : null}
               </div>
-              <h2 className="mt-2 font-display text-lg font-semibold text-stone-900">
+            </div>
+            <div className="p-4">
+              <h2 className="font-display text-lg font-semibold text-stone-900">
                 {item.blog_title || 'Untitled post'}
               </h2>
               {item.blog_slug ? (
@@ -285,7 +303,9 @@ function BlogList({
                 </p>
               ) : null}
               {item.blog_created_date ? (
-                <p className="mt-3 text-[11px] text-stone-500">{String(item.blog_created_date)}</p>
+                <p className="mt-3 text-[11px] text-stone-500">
+                  {formatDate(String(item.blog_created_date))}
+                </p>
               ) : null}
               <div className="mt-3 border-t border-black/[0.06] pt-3">
                 <RowActions

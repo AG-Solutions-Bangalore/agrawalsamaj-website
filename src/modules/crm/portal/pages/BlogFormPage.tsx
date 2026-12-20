@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Loader2, Save, Sparkles } from 'lucide-react'
+import { Loader2, Lock, Save } from 'lucide-react'
 import { PageError } from '@/components/common'
 import { Button, Card, Field, Input, Select, Textarea } from '@/components/ui'
 import { Switch } from '@/components/ui/liquid-glass/controls/Switch'
@@ -66,7 +66,7 @@ function blogToForm(blog: CrmBlog): CrmBlogFormValues {
   const title = String(raw.blog_title ?? raw.title ?? '')
   return {
     blog_title: title,
-    blog_slug: String(raw.blog_slug ?? raw.slug ?? slugify(title)),
+    blog_slug: slugify(title),
     blog_short_description: String(
       raw.blog_short_description ?? raw.short_description ?? raw.blog_meta_description ?? '',
     ),
@@ -106,7 +106,6 @@ function BlogFormContent() {
   const [existingImage, setExistingImage] = useState<string | null>(null)
   const [previewImage, setPreviewImage] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<BlogTab>('general')
-  const [manualSlug, setManualSlug] = useState(false)
   const [loading, setLoading] = useState(false)
   const [fetching, setFetching] = useState(isEditing)
   const [fetchError, setFetchError] = useState<string | null>(null)
@@ -133,7 +132,6 @@ function BlogFormContent() {
       .then((blog) => {
         if (!active) return
         setForm(blogToForm(blog))
-        setManualSlug(true)
         const rawImage = blog.blog_banner_image ?? (blog as Record<string, unknown>).banner_image
         if (typeof rawImage === 'string' && rawImage.trim()) {
           setExistingImage(contentImageUrl('blog', [], 'Blog', rawImage) ?? null)
@@ -162,7 +160,7 @@ function BlogFormContent() {
   ) {
     setForm((previous) => {
       const next = { ...previous, [key]: value }
-      if (key === 'blog_title' && !isEditing && !manualSlug) {
+      if (key === 'blog_title') {
         next.blog_slug = slugify(String(value ?? ''))
       }
       return next
@@ -249,7 +247,6 @@ function BlogFormContent() {
             fetchBlogById(id)
               .then((blog) => {
                 setForm(blogToForm(blog))
-                setManualSlug(true)
               })
               .catch(() => setFetchError('Could not load this blog post. Please try again.'))
               .finally(() => setFetching(false))
@@ -323,30 +320,24 @@ function BlogFormContent() {
                 />
               </Field>
               <Field label="URL Slug" required error={errors.blog_slug}>
-                <div className="flex min-w-0 items-center gap-2">
-                  <div className="min-w-0 flex-1">
-                    <Input
-                      id="blog_slug"
-                      value={form.blog_slug}
-                      onChange={(event) => {
-                        setManualSlug(true)
-                        updateField('blog_slug', event.target.value)
-                      }}
-                      placeholder="url-slug"
-                    />
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-12 shrink-0 px-4"
-                    onClick={() => {
-                      setManualSlug(true)
-                      updateField('blog_slug', slugify(form.blog_title))
-                    }}
-                  >
-                    <Sparkles className="size-3.5" /> Generate
-                  </Button>
+                <div className="relative min-w-0">
+                  <Input
+                    id="blog_slug"
+                    value={form.blog_slug}
+                    readOnly
+                    tabIndex={-1}
+                    aria-readonly="true"
+                    placeholder="Auto-generated from title"
+                    className="cursor-not-allowed bg-[#faf9f7] pr-10 text-stone-600 focus:border-black/[0.12] focus:ring-0"
+                  />
+                  <Lock
+                    className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-stone-400"
+                    aria-hidden="true"
+                  />
                 </div>
+                <p className="mt-1.5 text-[11px] text-stone-500">
+                  Auto-generated from the article title. It updates as you type.
+                </p>
               </Field>
             </div>
 

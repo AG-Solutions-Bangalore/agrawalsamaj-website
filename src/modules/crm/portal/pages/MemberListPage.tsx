@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Eye, KeyRound, Pencil, Printer, RefreshCw, Search } from 'lucide-react'
+import { Eye, KeyRound, Pencil, Printer, RefreshCw, Search, X } from 'lucide-react'
 import { PageError } from '@/components/common'
-import { Button, Input } from '@/components/ui'
+import { Button, Input, Select } from '@/components/ui'
 import { ROUTES, buildRoutePath } from '@/constants'
 import { formatDate, formatINR } from '@/lib/utils'
 import { useLoader } from '@/lib/use-loader'
@@ -62,10 +62,25 @@ function columnList(kind: CrmListKind): string[] {
   }
 }
 
+function columnWidths(kind: CrmListKind): string[] {
+  switch (kind) {
+    case 'new':
+      return ['4.5rem', '7rem', 'auto', '10.5rem', '11rem', '8rem', '12rem']
+    case 'pending':
+      return ['4.5rem', 'auto', '10.5rem', '7rem', '11rem', '8rem', '12rem']
+    default:
+      return ['4.5rem', '6.5rem', 'auto', '10.5rem', '13rem', '12rem']
+  }
+}
+
 export function MemberListPage({ kind }: MemberListPageProps) {
   const navigate = useNavigate()
   const location = useLocation()
   const [query, setQuery] = useState('')
+  const [contactFilter, setContactFilter] = useState<'all' | 'with-mobile' | 'without-mobile'>(
+    'all',
+  )
+  const deferredQuery = useDeferredValue(query)
   const superAdmin = isCrmSuperAdmin(getCrmSession())
   const meta = LIST_META[kind]
 
@@ -76,14 +91,27 @@ export function MemberListPage({ kind }: MemberListPageProps) {
 
   const rows = useMemo(() => {
     const list = data ?? []
-    const term = query.trim().toLowerCase()
-    if (!term) return list
-    return list.filter((member) =>
-      [member.name, member.user_mobile_number, member.user_mid, member.f_mintroby]
+    const term = deferredQuery.trim().toLowerCase()
+    return list.filter((member) => {
+      const mobile = String(member.user_mobile_number ?? '').trim()
+      if (contactFilter === 'with-mobile' && !mobile) return false
+      if (contactFilter === 'without-mobile' && mobile) return false
+      if (!term) return true
+      return [
+        member.name,
+        member.user_mobile_number,
+        member.user_mid,
+        member.f_mintroby,
+        member.email,
+        member.user_mid ? `MID ${member.user_mid}` : '',
+        member.reg_date ? formatDate(String(member.reg_date)) : '',
+      ]
         .filter(Boolean)
-        .some((value) => String(value).toLowerCase().includes(term)),
-    )
-  }, [data, query])
+        .some((value) => String(value).toLowerCase().includes(term))
+    })
+  }, [data, deferredQuery, contactFilter])
+
+  const hasFilters = Boolean(query.trim()) || contactFilter !== 'all'
 
   function goView(member: CrmMember) {
     if (!member.id) return
@@ -119,7 +147,7 @@ export function MemberListPage({ kind }: MemberListPageProps) {
 
   function renderActions(member: CrmMember, compact = false) {
     return (
-      <div className="flex items-center gap-1.5">
+      <div className={compact ? 'flex items-center gap-1.5' : 'flex items-center justify-end gap-1.5'}>
         {canAssignNew ? (
           <Button
             variant="ghost"
@@ -212,37 +240,81 @@ export function MemberListPage({ kind }: MemberListPageProps) {
         />
       ) : (
         <div className="rounded-3xl border border-black/[0.06] bg-white p-4 shadow-soft sm:p-5">
-          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <label className="relative block w-full sm:max-w-sm">
+          <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-black/[0.05] bg-[#faf9f7] p-3 sm:flex-row sm:items-center sm:justify-between">
+            <label className="relative block w-full sm:max-w-md">
               <span className="sr-only">Search {meta.title}</span>
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-500" />
               <Input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Search by name, mobile, MID..."
-                className="pl-9"
+                className="bg-white pl-9"
               />
             </label>
-            <p className="text-xs font-semibold text-stone-600">
-              {rows.length} {rows.length === 1 ? 'record' : 'records'}
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="w-full sm:w-48">
+                <span className="sr-only">Filter {meta.title}</span>
+                <Select
+                  value={contactFilter}
+                  onChange={(event) =>
+                    setContactFilter(
+                      event.target.value as 'all' | 'with-mobile' | 'without-mobile',
+                    )
+                  }
+                  className="[&>div]:w-full [&>div]:min-w-0 [&>div]:flex-row [&>div]:items-center"
+                >
+                  <option value="all">All members</option>
+                  <option value="with-mobile">With mobile number</option>
+                  <option value="without-mobile">Without mobile number</option>
+                </Select>
+              </label>
+              {hasFilters ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setQuery('')
+                    setContactFilter('all')
+                  }}
+                >
+                  <X className="size-3.5" /> Clear
+                </Button>
+              ) : null}
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-black/[0.06] bg-white px-3 py-1.5 text-xs font-semibold text-stone-600">
+                <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                {rows.length} {rows.length === 1 ? 'record' : 'records'}
+                {hasFilters ? ' matched' : ''}
+              </span>
+            </div>
           </div>
 
           {rows.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-black/10 bg-white px-4 py-14 text-center">
               <p className="text-sm font-semibold text-stone-600">
-                {query.trim() ? 'No records match your search.' : meta.empty}
+                {hasFilters ? 'No records match your search or filter.' : meta.empty}
               </p>
             </div>
           ) : (
             <>
               {/* Desktop table */}
               <div className="hidden overflow-x-auto md:block">
-                <table className="w-full min-w-[720px] text-left text-sm">
+                <table className="w-full min-w-[860px] table-fixed text-left text-sm">
+                  <colgroup>
+                    {columnWidths(kind).map((width, index) => (
+                      <col key={index} style={{ width }} />
+                    ))}
+                  </colgroup>
                   <thead>
-                    <tr className="border-b border-black/[0.06] text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
+                    <tr className="border-b border-black/[0.06] bg-[#faf9f7] text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
                       {columnList(kind).map((column) => (
-                        <th key={column} className="px-3 py-3">
+                        <th
+                          key={column}
+                          className={
+                            column === 'Actions'
+                              ? 'rounded-r-xl px-4 py-3 text-right'
+                              : 'px-4 py-3 first:rounded-l-xl'
+                          }
+                        >
                           {column}
                         </th>
                       ))}
@@ -252,39 +324,45 @@ export function MemberListPage({ kind }: MemberListPageProps) {
                     {rows.map((member, index) => (
                       <tr
                         key={`${member.id ?? index}-${index}`}
-                        className="border-b border-black/[0.04] last:border-0 hover:bg-[#faf9f7]"
+                        className="border-b border-black/[0.04] transition last:border-0 hover:bg-[#faf9f7]"
                       >
-                        <td className="px-3 py-3 text-stone-600">{index + 1}</td>
+                        <td className="px-4 py-3 text-xs font-semibold text-stone-500">
+                          {index + 1}
+                        </td>
                         {kind === 'life' || kind === 'patron' ? (
-                          <td className="px-3 py-3 font-bold text-brand-800">
-                            {member.user_mid || '—'}
+                          <td className="px-4 py-3">
+                            <span className="inline-flex rounded-lg bg-brand-50 px-2 py-1 text-xs font-bold text-brand-800">
+                              {member.user_mid || '—'}
+                            </span>
                           </td>
                         ) : null}
                         {kind === 'new' ? (
-                          <td className="px-3 py-3 font-semibold text-stone-600">
+                          <td className="px-4 py-3 font-semibold text-stone-600">
                             {amountLabel(member.priceaga)}
                           </td>
                         ) : null}
-                        <td className="px-3 py-3 font-semibold text-stone-900">
-                          {member.name || '—'}
+                        <td className="px-4 py-3">
+                          <span className="block truncate font-semibold text-stone-900">
+                            {member.name || '—'}
+                          </span>
                         </td>
-                        <td className="px-3 py-3 text-stone-600">
+                        <td className="px-4 py-3 text-stone-600">
                           {member.user_mobile_number || '—'}
                         </td>
                         {kind === 'pending' ? (
-                          <td className="px-3 py-3 font-semibold text-stone-600">
+                          <td className="px-4 py-3 font-semibold text-stone-600">
                             {amountLabel(member.priceaga)}
                           </td>
                         ) : null}
-                        <td className="px-3 py-3 text-stone-600">
+                        <td className="truncate px-4 py-3 text-stone-600">
                           {member.f_mintroby || '—'}
                         </td>
                         {kind === 'new' || kind === 'pending' ? (
-                          <td className="px-3 py-3 text-stone-600">
+                          <td className="px-4 py-3 text-stone-600">
                             {member.reg_date ? formatDate(String(member.reg_date)) : '—'}
                           </td>
                         ) : null}
-                        <td className="px-3 py-3">{renderActions(member)}</td>
+                        <td className="px-4 py-3">{renderActions(member)}</td>
                       </tr>
                     ))}
                   </tbody>

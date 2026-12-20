@@ -16,6 +16,7 @@ import {
 import { PageError } from '@/components/common'
 import { Badge, Button } from '@/components/ui'
 import { API_CONFIG, ROUTES, buildRoutePath } from '@/constants'
+import { resolveApiImageUrl } from '@/lib/http-client'
 import { formatDate } from '@/lib/utils'
 import { useLoader } from '@/lib/use-loader'
 import {
@@ -28,6 +29,141 @@ import { CrmDetailSkeleton } from '../components/skeletons'
 import { apiAssetUrl } from '../components/useFilePreview'
 import type { CrmFamilyMember, CrmMember, CrmMemberView } from '../types'
 
+type IconType = React.ComponentType<{ className?: string }>
+
+interface FieldDef {
+  key: string
+  label: string
+  icon?: IconType
+}
+
+interface FieldGroup {
+  title: string
+  icon: IconType
+  fields: FieldDef[]
+}
+
+/** Keys that must never be rendered in the member profile. */
+const HIDDEN_FIELDS = new Set(['token', 'user_password', 'agrawal_image', 'user_proof_doc'])
+
+const FIELD_GROUPS: FieldGroup[] = [
+  {
+    title: 'Personal Details',
+    icon: Users,
+    fields: [
+      { key: 'name', label: 'Full Name' },
+      { key: 'user_gender', label: 'Gender' },
+      { key: 'user_dob', label: 'Date of Birth', icon: Calendar },
+      { key: 'user_blood', label: 'Blood Group', icon: Heart },
+      { key: 'gotra', label: 'Gotra' },
+      { key: 'state', label: 'State', icon: MapPin },
+      { key: 'native_place', label: 'Native Place', icon: MapPin },
+      { key: 'user_qualification', label: 'Qualification' },
+      { key: 'user_proof_identification', label: 'Identification Type' },
+      { key: 'user_pan_no', label: 'PAN No' },
+      { key: 'user_mobile_number', label: 'Mobile', icon: Phone },
+      { key: 'whats_app', label: 'WhatsApp', icon: Phone },
+      { key: 'email', label: 'Email', icon: Mail },
+      { key: 'donate_blood', label: 'Donate Blood', icon: Heart },
+    ],
+  },
+  {
+    title: 'Family & Spouse',
+    icon: Heart,
+    fields: [
+      { key: 'married', label: 'Married' },
+      { key: 'father_name', label: 'Father Name' },
+      { key: 'father_dob', label: 'Father DOB', icon: Calendar },
+      { key: 'father_mobile', label: 'Father Mobile', icon: Phone },
+      { key: 'spouse_name', label: 'Spouse Name' },
+      { key: 'spouse_mobile', label: 'Spouse Mobile', icon: Phone },
+      { key: 'spouse_dob', label: 'Spouse DOB', icon: Calendar },
+      { key: 'spouse_blood_group', label: 'Spouse Blood Group', icon: Heart },
+      { key: 'spouse_qualification', label: 'Spouse Qualification' },
+    ],
+  },
+  {
+    title: 'Contact Details',
+    icon: Home,
+    fields: [
+      { key: 'residential_add', label: 'Residential Address', icon: MapPin },
+      { key: 'residential_landmark', label: 'Residential Landmark' },
+      { key: 'residential_city', label: 'Residential City' },
+      { key: 'residential_pin', label: 'Residential Pincode' },
+      { key: 'user_resident_to_bang_since', label: 'Resident in Bangalore Since' },
+      { key: 'office_add', label: 'Office Address', icon: MapPin },
+      { key: 'office_landmark', label: 'Office Landmark' },
+      { key: 'office_city', label: 'Office City' },
+      { key: 'office_pin', label: 'Office Pincode' },
+      { key: 'office_phone', label: 'Office Phone', icon: Phone },
+      { key: 'mailaddress', label: 'Mail Address' },
+    ],
+  },
+  {
+    title: 'Membership & Introduction',
+    icon: FileText,
+    fields: [
+      { key: 'user_mid', label: 'MID' },
+      { key: 'member_type', label: 'Member Type' },
+      { key: 'status', label: 'Status' },
+      { key: 'validity', label: 'Validity' },
+      { key: 'priceaga', label: 'Amount' },
+      { key: 'amount_num', label: 'Amount Number' },
+      { key: 'appli_amoumode', label: 'Application Mode' },
+      { key: 'user_paystatus', label: 'Payment Status' },
+      { key: 'customer_status', label: 'Customer Status' },
+      { key: 'verify_by', label: 'Verified By' },
+      { key: 'verify_status', label: 'Verify Status' },
+      { key: 'verfied_datatime', label: 'Verified Date Time', icon: Calendar },
+      { key: 'reg_date', label: 'Registration Date', icon: Calendar },
+      { key: 'profile_update', label: 'Profile Update' },
+      { key: 'no_of_family', label: 'Number of Family' },
+      { key: 'f_motherorga', label: 'Member of Other Organizations' },
+      { key: 'org_name', label: 'Organization Name' },
+      { key: 'org_type', label: 'Organization Type' },
+      { key: 'org_product', label: 'Organization Product' },
+      { key: 'f_mintroby', label: 'Introduced By' },
+      { key: 'f_mmemno', label: 'Introducer MID' },
+      { key: 'f_mintrophone', label: 'Introducer Phone', icon: Phone },
+      { key: 'f_mintroadd', label: 'Introducer Address' },
+      { key: 'f_mfilldate', label: 'Form Fill Date', icon: Calendar },
+      { key: 'f_mannidate', label: 'Anniversary Date', icon: Calendar },
+      { key: 'reregis', label: 'Re-registration' },
+      { key: 'user_type', label: 'User Type' },
+      { key: 'update_date', label: 'Update Date', icon: Calendar },
+    ],
+  },
+]
+
+function hasValue(value: unknown): boolean {
+  if (value === null || value === undefined) return false
+  if (typeof value === 'string') return value.trim() !== ''
+  return true
+}
+
+function humanizeKey(key: string): string {
+  return key
+    .split('_')
+    .filter(Boolean)
+    .map((part) => {
+      const lower = part.toLowerCase()
+      if (lower === 'dob') return 'DOB'
+      if (lower === 'mid') return 'MID'
+      if (lower === 'pan') return 'PAN'
+      if (lower === 'id') return 'ID'
+      return part.charAt(0).toUpperCase() + part.slice(1)
+    })
+    .join(' ')
+}
+
+function displayValue(key: string, value: unknown): string {
+  const text = String(value)
+  if (/(_dob|dob$|_date|date$|_datatime|validity$)/i.test(key)) {
+    return formatDate(text)
+  }
+  return text
+}
+
 function InfoItem({
   label,
   value,
@@ -35,16 +171,14 @@ function InfoItem({
 }: {
   label: string
   value?: string | number | null
-  icon?: React.ComponentType<{ className?: string }>
+  icon?: IconType
 }) {
   return (
     <div className="flex items-start gap-3 rounded-xl border border-black/[0.05] bg-[#faf9f7] px-3.5 py-3">
       {Icon ? <Icon className="mt-0.5 size-4 shrink-0 text-brand-600" /> : null}
       <div className="min-w-0">
         <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">{label}</p>
-        <p className="mt-0.5 break-words text-sm font-semibold text-stone-900">
-          {value === null || value === undefined || value === '' ? '—' : value}
-        </p>
+        <p className="mt-0.5 break-words text-sm font-semibold text-stone-900">{value}</p>
       </div>
     </div>
   )
@@ -56,7 +190,7 @@ function SectionCard({
   children,
 }: {
   title: string
-  icon: React.ComponentType<{ className?: string }>
+  icon: IconType
   children: React.ReactNode
 }) {
   return (
@@ -70,11 +204,6 @@ function SectionCard({
       {children}
     </section>
   )
-}
-
-function dateValue(value: unknown): string | undefined {
-  if (typeof value !== 'string' || !value.trim()) return undefined
-  return formatDate(value)
 }
 
 export function MemberViewPage() {
@@ -102,9 +231,33 @@ export function MemberViewPage() {
   if (!data) return <CrmDetailSkeleton label="Loading member profile..." />
 
   const member: CrmMember = data.member ?? {}
+  const memberRecord = member as Record<string, unknown>
   const family: CrmFamilyMember[] = data.family ?? []
-  const image = apiAssetUrl(API_CONFIG.memberImagesUrl, member.agrawal_image)
-  const doc = apiAssetUrl(API_CONFIG.documentImagesUrl, member.user_proof_doc)
+  const image =
+    resolveApiImageUrl(data.imageUrls, 'Member', member.agrawal_image) ??
+    apiAssetUrl(API_CONFIG.memberImagesUrl, member.agrawal_image)
+  const doc =
+    resolveApiImageUrl(data.imageUrls, 'Member Document', member.user_proof_doc) ??
+    apiAssetUrl(API_CONFIG.documentImagesUrl, member.user_proof_doc)
+
+  const shownKeys = new Set<string>()
+  const sections = FIELD_GROUPS.map((group) => {
+    const items = group.fields.filter((field) => {
+      if (HIDDEN_FIELDS.has(field.key) || shownKeys.has(field.key)) return false
+      if (!hasValue(memberRecord[field.key])) return false
+      shownKeys.add(field.key)
+      return true
+    })
+    return { ...group, items }
+  }).filter((group) => group.items.length > 0)
+
+  const otherItems = Object.keys(memberRecord)
+    .filter(
+      (key) => !HIDDEN_FIELDS.has(key) && !shownKeys.has(key) && hasValue(memberRecord[key]),
+    )
+    .map((key) => ({ key, label: humanizeKey(key) }))
+
+  const familyColumns = family.length > 0 ? Object.keys(family[0]) : []
 
   return (
     <div>
@@ -170,14 +323,14 @@ export function MemberViewPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft">
-            <h2 className="flex items-center gap-2 text-sm font-bold text-brand-900">
-              <FileText className="size-4" /> ID Proof Document
-            </h2>
-            <p className="mt-1 text-xs text-stone-500">
-              {member.user_proof_identification || 'Not specified'}
-            </p>
-            {doc ? (
+          {doc ? (
+            <div className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-brand-900">
+                <FileText className="size-4" /> ID Proof Document
+              </h2>
+              <p className="mt-1 text-xs text-stone-500">
+                {member.user_proof_identification || ''}
+              </p>
               <a
                 href={doc}
                 target="_blank"
@@ -186,122 +339,70 @@ export function MemberViewPage() {
               >
                 <img src={doc} alt="ID proof" className="h-32 w-full object-cover" />
               </a>
-            ) : (
-              <p className="mt-3 rounded-xl border border-dashed border-brand-900/15 px-3 py-6 text-center text-xs text-stone-500">
-                No document uploaded
-              </p>
-            )}
-          </div>
+            </div>
+          ) : null}
         </aside>
 
         <div className="space-y-6">
-          <SectionCard title="Personal Details" icon={Users}>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              <InfoItem label="Full Name" value={member.name} />
-              <InfoItem label="Gender" value={member.user_gender} />
-              <InfoItem label="Gotra" value={member.gotra} />
-              <InfoItem label="State" value={member.state} />
-              <InfoItem label="Date of Birth" value={dateValue(member.user_dob)} icon={Calendar} />
-              <InfoItem label="Blood Group" value={member.user_blood} icon={Heart} />
-              <InfoItem label="Qualification" value={member.user_qualification} />
-              <InfoItem label="Native Place" value={member.native_place} icon={MapPin} />
-              <InfoItem label="Identification Type" value={member.user_proof_identification} />
-              <InfoItem label="PAN No" value={member.user_pan_no} />
-              <InfoItem label="Mobile" value={member.user_mobile_number} icon={Phone} />
-              <InfoItem label="WhatsApp" value={member.whats_app} icon={Phone} />
-              <InfoItem label="Email" value={member.email} icon={Mail} />
-            </div>
-          </SectionCard>
+          {sections.map((group) => (
+            <SectionCard key={group.title} title={group.title} icon={group.icon}>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {group.items.map((field) => (
+                  <InfoItem
+                    key={field.key}
+                    label={field.label}
+                    icon={field.icon}
+                    value={displayValue(field.key, memberRecord[field.key])}
+                  />
+                ))}
+              </div>
+            </SectionCard>
+          ))}
 
-          <SectionCard title="Family & Spouse" icon={Heart}>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              <InfoItem label="Married" value={member.married} />
-              <InfoItem label="Father Name" value={member.father_name} />
-              <InfoItem label="Father DOB" value={dateValue(member.father_dob)} />
-              <InfoItem label="Father Mobile" value={member.father_mobile} />
-              {member.married === 'Yes' ? (
-                <>
-                  <InfoItem label="Anniversary Date" value={dateValue(member.anniversary_date)} />
-                  <InfoItem label="Spouse Name" value={member.spouse_name} />
-                  <InfoItem label="Spouse Mobile" value={member.spouse_mobile} />
-                  <InfoItem label="Spouse DOB" value={dateValue(member.spouse_dob)} />
-                  <InfoItem label="Spouse Blood Group" value={member.spouse_blood_group} />
-                  <InfoItem label="Spouse Qualification" value={member.spouse_qualification} />
-                </>
-              ) : null}
-            </div>
-          </SectionCard>
+          {otherItems.length > 0 ? (
+            <SectionCard title="Other Details" icon={FileText}>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {otherItems.map((field) => (
+                  <InfoItem
+                    key={field.key}
+                    label={field.label}
+                    value={displayValue(field.key, memberRecord[field.key])}
+                  />
+                ))}
+              </div>
+            </SectionCard>
+          ) : null}
 
-          <SectionCard title="Contact Details" icon={Home}>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              <InfoItem label="Residential Address" value={member.residential_add} icon={MapPin} />
-              <InfoItem label="Residential Landmark" value={member.residential_landmark} />
-              <InfoItem label="Residential City" value={member.residential_city} />
-              <InfoItem label="Residential Pincode" value={member.residential_pin} />
-              <InfoItem label="Resident in Bangalore Since" value={member.user_resident_to_bang_since} />
-              <InfoItem label="Office Address" value={member.office_add} icon={MapPin} />
-              <InfoItem label="Office Landmark" value={member.office_landmark} />
-              <InfoItem label="Office City" value={member.office_city} />
-              <InfoItem label="Office Pincode" value={member.office_pin} />
-              <InfoItem label="Office Phone" value={member.office_phone} />
-              <InfoItem label="Mail Address" value={member.mailaddress} />
-              <InfoItem label="Donate Blood" value={member.donate_blood} />
-            </div>
-          </SectionCard>
-
-          <SectionCard title="Community & Introduction" icon={Users}>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              <InfoItem label="Other Organizations" value={member.f_motherorga} />
-              {member.f_motherorga === 'Yes' ? (
-                <>
-                  <InfoItem label="Organization Name" value={member.org_name} />
-                  <InfoItem label="Organization Type" value={member.org_type} />
-                  <InfoItem label="Main Product / Service" value={member.org_product} />
-                </>
-              ) : null}
-              <InfoItem label="Introduced By" value={member.f_mintroby} />
-              <InfoItem label="Introducer MID" value={member.f_mmemno} />
-              <InfoItem label="Introducer Phone" value={member.f_mintrophone} />
-              <InfoItem label="Introducer Address" value={member.f_mintroadd} />
-            </div>
-          </SectionCard>
-
-          <SectionCard title="Family Members" icon={Users}>
-            {family.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-brand-900/15 px-4 py-8 text-center text-sm text-stone-500">
-                No family members added.
-              </p>
-            ) : (
+          {family.length > 0 ? (
+            <SectionCard title="Family Members" icon={Users}>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] text-left text-sm">
                   <thead>
                     <tr className="border-b border-black/[0.06] text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
-                      <th className="px-3 py-2">Name</th>
-                      <th className="px-3 py-2">Relation</th>
-                      <th className="px-3 py-2">Gender</th>
-                      <th className="px-3 py-2">DOB</th>
-                      <th className="px-3 py-2">Qualification</th>
-                      <th className="px-3 py-2">Occupation</th>
+                      {familyColumns.map((column) => (
+                        <th key={column} className="px-3 py-2">
+                          {humanizeKey(column)}
+                        </th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody>
                     {family.map((item, index) => (
                       <tr key={item.id ?? index} className="border-b border-black/[0.04] last:border-0">
-                        <td className="px-3 py-2.5 font-semibold text-stone-900">{item.family_member_name || '—'}</td>
-                        <td className="px-3 py-2.5 text-stone-600">{item.family_member_relation || '—'}</td>
-                        <td className="px-3 py-2.5 text-stone-600">{item.family_member_gender || '—'}</td>
-                        <td className="px-3 py-2.5 text-stone-600">
-                          {item.family_member_dob ? formatDate(String(item.family_member_dob)) : '—'}
-                        </td>
-                        <td className="px-3 py-2.5 text-stone-600">{item.family_member_qualification || '—'}</td>
-                        <td className="px-3 py-2.5 text-stone-600">{item.family_member_occupation || '—'}</td>
+                        {familyColumns.map((column) => (
+                          <td key={column} className="px-3 py-2.5 text-stone-600">
+                            {hasValue((item as Record<string, unknown>)[column])
+                              ? String((item as Record<string, unknown>)[column])
+                              : '—'}
+                          </td>
+                        ))}
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            )}
-          </SectionCard>
+            </SectionCard>
+          ) : null}
         </div>
       </div>
     </div>

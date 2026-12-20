@@ -5,6 +5,7 @@ import { PageError } from '@/components/common'
 import { Button, Field, Input, Select } from '@/components/ui'
 import { GENDER_OPTIONS, ROUTES } from '@/constants'
 import { ApiError } from '@/lib/http-client'
+import { toDateInputValue } from '@/lib/utils'
 import {
   hasErrors,
   validateDateRule,
@@ -37,13 +38,11 @@ function emptyFamilyMember(): FamilyMemberDraft {
 }
 
 function toDraft(member: CrmFamilyMember): FamilyMemberDraft {
-  const dob = member.family_member_dob
-  const dobValue = typeof dob === 'string' && dob.length >= 10 ? dob.slice(0, 10) : (dob ?? '')
   return {
     family_member_name: String(member.family_member_name ?? ''),
     family_member_relation: String(member.family_member_relation ?? ''),
     family_member_gender: String(member.family_member_gender ?? ''),
-    family_member_dob: String(dobValue),
+    family_member_dob: toDateInputValue(member.family_member_dob),
     family_member_qualification: String(member.family_member_qualification ?? ''),
     family_member_occupation: String(member.family_member_occupation ?? ''),
   }

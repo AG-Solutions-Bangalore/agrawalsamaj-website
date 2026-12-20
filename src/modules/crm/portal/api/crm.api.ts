@@ -12,6 +12,7 @@ import type {
   CrmEvent,
   CrmFamilyMember,
   CrmFiles,
+  CrmImageUrlEntry,
   CrmListKind,
   CrmLoginResponse,
   CrmMember,
@@ -231,9 +232,18 @@ type ListResponse = Record<string, unknown> & { data?: Record<string, unknown> }
 export async function fetchCrmMemberList(kind: CrmListKind): Promise<CrmMember[]> {
   const { endpoint, key } = LIST_CONFIG[kind]
   const response = await crmRequest<ListResponse>(endpoint, { method: 'GET' })
-  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
-  const list = scope?.[key]
-  return Array.isArray(list) ? (list as CrmMember[]) : []
+  const raw = response as Record<string, unknown>
+  const data = raw.data
+  // Some live endpoints return the rows directly under `data: [...]`.
+  if (Array.isArray(data)) return data as CrmMember[]
+  const scope = (data && typeof data === 'object' ? data : raw) as Record<string, unknown>
+  if (Array.isArray(scope[key])) return scope[key] as CrmMember[]
+  if (Array.isArray(raw[key])) return raw[key] as CrmMember[]
+  // Last resort: the first array value found in the scope or root.
+  for (const value of [...Object.values(scope), ...Object.values(raw)]) {
+    if (Array.isArray(value)) return value as CrmMember[]
+  }
+  return []
 }
 
 export async function fetchCrmMemberView(
@@ -243,12 +253,30 @@ export async function fetchCrmMemberView(
     CRM_ENDPOINTS.fetchFamilyMemberView(id),
     { method: 'GET' },
   )
-  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
-  const member = (scope?.userdata ?? scope?.member_data ?? {}) as CrmMember
-  const familyRaw = scope?.familydata
+  const raw = response as Record<string, unknown>
+  const data = raw.data
+  let member: CrmMember = {}
+  if (Array.isArray(data)) {
+    member = (data[0] ?? {}) as CrmMember
+  } else if (data && typeof data === 'object') {
+    const scope = data as Record<string, unknown>
+    const nested = (scope.userdata ?? scope.member_data) as Record<string, unknown> | undefined
+    member = (nested && typeof nested === 'object' ? nested : scope) as CrmMember
+  } else if (typeof raw.id !== 'undefined' || typeof raw.name !== 'undefined') {
+    member = raw as CrmMember
+  }
+  const familyRaw =
+    raw.familydata ??
+    (data && typeof data === 'object' && !Array.isArray(data)
+      ? (data as Record<string, unknown>).familydata
+      : undefined)
+  const imageUrls = Array.isArray(raw.image_url)
+    ? (raw.image_url as CrmImageUrlEntry[])
+    : []
   return {
     member,
     family: Array.isArray(familyRaw) ? (familyRaw as CrmFamilyMember[]) : [],
+    imageUrls,
   }
 }
 

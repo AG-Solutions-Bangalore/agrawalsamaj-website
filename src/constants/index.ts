@@ -144,9 +144,11 @@ export const API_CONFIG = {
   // files are served from this legacy public directory (the API `image_url`
   // entry points at `crmapi/.../event_images/`, which 404s for these photos).
   eventGalleryImagesUrl: 'https://www.agrawalsamaj.co/public/app_images/multiple_images/',
-  // Member photo / ID-proof document directories used by the CRM member screens.
-  memberImagesUrl: 'https://agrawalsamaj.co/public/app_images/members/',
-  documentImagesUrl: 'https://agrawalsamaj.co/public/app_images/documents/',
+  // Member photo / ID-proof document directories used by the CRM member screens
+  // (matches the `image_url` entries returned by the live CRM member endpoints).
+  memberImagesUrl: 'https://agrawalsamaj.co/crmapi/public/assets/images/members_images/',
+  documentImagesUrl:
+    'https://agrawalsamaj.co/crmapi/public/assets/images/members_document_images/',
   // Event thumbnails returned by the CRM `fetch-web-events` endpoints.
   crmEventImagesUrl: 'https://agrawalsamaj.co/crmapi/public/app_images/event/',
 } as const

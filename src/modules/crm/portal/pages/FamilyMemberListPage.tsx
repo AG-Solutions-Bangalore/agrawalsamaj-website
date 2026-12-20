@@ -1,7 +1,8 @@
+import { useDeferredValue, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Pencil, Plus, RefreshCw } from 'lucide-react'
+import { Pencil, Plus, RefreshCw, Search, X } from 'lucide-react'
 import { PageError } from '@/components/common'
-import { Button, ButtonLink } from '@/components/ui'
+import { Button, ButtonLink, Input } from '@/components/ui'
 import { ROUTES, buildRoutePath } from '@/constants'
 import { formatDate } from '@/lib/utils'
 import { useLoader } from '@/lib/use-loader'
@@ -13,12 +14,29 @@ import type { CrmFamilyMember } from '../types'
 export function FamilyMemberListPage() {
   const navigate = useNavigate()
   const location = useLocation()
+  const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
   const { data, error, reload } = useLoader<CrmFamilyMember[]>(
     fetchCrmFamilyMembers,
     'family-members',
   )
 
-  const rows = data ?? []
+  const allRows = data ?? []
+  const rows = useMemo(() => {
+    const term = deferredQuery.trim().toLowerCase()
+    if (!term) return allRows
+    return allRows.filter((member) =>
+      [
+        member.family_member_name,
+        member.family_member_relation,
+        member.family_member_gender,
+        member.family_member_qualification,
+        member.family_member_occupation,
+      ]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(term)),
+    )
+  }, [allRows, deferredQuery])
 
   return (
     <div>
@@ -49,7 +67,7 @@ export function FamilyMemberListPage() {
           showSearch={false}
           label="Loading family members..."
         />
-      ) : rows.length === 0 ? (
+      ) : allRows.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-black/10 bg-white px-4 py-14 text-center shadow-soft">
           <p className="text-sm font-semibold text-stone-600">
             No family members added yet.
@@ -60,18 +78,61 @@ export function FamilyMemberListPage() {
         </div>
       ) : (
         <div className="rounded-3xl border border-black/[0.06] bg-white p-4 shadow-soft sm:p-5">
-          <div className="hidden overflow-x-auto md:block">
-            <table className="w-full min-w-[760px] text-left text-sm">
+          <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-black/[0.05] bg-[#faf9f7] p-3 sm:flex-row sm:items-center sm:justify-between">
+            <label className="relative block w-full sm:max-w-md">
+              <span className="sr-only">Search family members</span>
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-500" />
+              <Input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search by name, relation, occupation..."
+                className="bg-white pl-9"
+              />
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              {query.trim() ? (
+                <Button variant="ghost" size="sm" onClick={() => setQuery('')}>
+                  <X className="size-3.5" /> Clear
+                </Button>
+              ) : null}
+              <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-black/[0.06] bg-white px-3 py-1.5 text-xs font-semibold text-stone-600">
+                <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                {rows.length} {rows.length === 1 ? 'record' : 'records'}
+                {query.trim() ? ' matched' : ''}
+              </span>
+            </div>
+          </div>
+
+          {rows.length === 0 ? (
+            <div className="rounded-3xl border border-dashed border-black/10 bg-white px-4 py-14 text-center">
+              <p className="text-sm font-semibold text-stone-600">
+                No family members match your search.
+              </p>
+            </div>
+          ) : null}
+
+          <div className={rows.length === 0 ? 'hidden' : 'hidden overflow-x-auto md:block'}>
+            <table className="w-full min-w-[860px] table-fixed text-left text-sm">
+              <colgroup>
+                <col style={{ width: '4.5rem' }} />
+                <col style={{ width: 'auto' }} />
+                <col style={{ width: '8rem' }} />
+                <col style={{ width: '6.5rem' }} />
+                <col style={{ width: '8rem' }} />
+                <col style={{ width: '10rem' }} />
+                <col style={{ width: '10rem' }} />
+                <col style={{ width: '7rem' }} />
+              </colgroup>
               <thead>
-                <tr className="border-b border-black/[0.06] text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
-                  <th className="px-3 py-3">SL No</th>
-                  <th className="px-3 py-3">Member Name</th>
-                  <th className="px-3 py-3">Relation</th>
-                  <th className="px-3 py-3">Gender</th>
-                  <th className="px-3 py-3">DOB</th>
-                  <th className="px-3 py-3">Qualification</th>
-                  <th className="px-3 py-3">Occupation</th>
-                  <th className="px-3 py-3">Action</th>
+                <tr className="border-b border-black/[0.06] bg-[#faf9f7] text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
+                  <th className="rounded-l-xl px-4 py-3">SL No</th>
+                  <th className="px-4 py-3">Member Name</th>
+                  <th className="px-4 py-3">Relation</th>
+                  <th className="px-4 py-3">Gender</th>
+                  <th className="px-4 py-3">DOB</th>
+                  <th className="px-4 py-3">Qualification</th>
+                  <th className="px-4 py-3">Occupation</th>
+                  <th className="rounded-r-xl px-4 py-3 text-right">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -80,22 +141,24 @@ export function FamilyMemberListPage() {
                     key={member.id ?? index}
                     className="border-b border-black/[0.04] transition last:border-0 hover:bg-[#faf9f7]"
                   >
-                    <td className="px-3 py-3 text-stone-600">{index + 1}</td>
-                    <td className="px-3 py-3 font-semibold text-stone-900">
+                    <td className="px-4 py-3 text-xs font-semibold text-stone-500">
+                      {index + 1}
+                    </td>
+                    <td className="truncate px-4 py-3 font-semibold text-stone-900">
                       {member.family_member_name || '—'}
                     </td>
-                    <td className="px-3 py-3 text-stone-600">{member.family_member_relation || '—'}</td>
-                    <td className="px-3 py-3 text-stone-600">{member.family_member_gender || '—'}</td>
-                    <td className="px-3 py-3 text-stone-600">
+                    <td className="px-4 py-3 text-stone-600">{member.family_member_relation || '—'}</td>
+                    <td className="px-4 py-3 text-stone-600">{member.family_member_gender || '—'}</td>
+                    <td className="px-4 py-3 text-stone-600">
                       {member.family_member_dob ? formatDate(String(member.family_member_dob)) : '—'}
                     </td>
-                    <td className="px-3 py-3 text-stone-600">
+                    <td className="truncate px-4 py-3 text-stone-600">
                       {member.family_member_qualification || '—'}
                     </td>
-                    <td className="px-3 py-3 text-stone-600">
+                    <td className="truncate px-4 py-3 text-stone-600">
                       {member.family_member_occupation || '—'}
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-4 py-3 text-right">
                       {member.id ? (
                         <Button
                           variant="ghost"

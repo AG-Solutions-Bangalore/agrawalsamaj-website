@@ -100,6 +100,7 @@ export interface CrmFamilyMember {
 export interface CrmMemberView {
   member: CrmMember
   family: CrmFamilyMember[]
+  imageUrls?: CrmImageUrlEntry[]
 }
 
 export interface CrmMidData {
