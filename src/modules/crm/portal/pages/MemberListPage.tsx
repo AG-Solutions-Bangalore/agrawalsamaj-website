@@ -211,11 +211,11 @@ export function MemberListPage({ kind }: MemberListPageProps) {
           label={`Loading ${meta.title.toLowerCase()}...`}
         />
       ) : (
-        <div className="rounded-2xl border border-brand-900/10 bg-white p-4 shadow-soft sm:p-5">
+        <div className="rounded-3xl border border-black/[0.06] bg-white p-4 shadow-soft sm:p-5">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <label className="relative block w-full sm:max-w-sm">
               <span className="sr-only">Search {meta.title}</span>
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-500" />
               <Input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -223,14 +223,14 @@ export function MemberListPage({ kind }: MemberListPageProps) {
                 className="pl-9"
               />
             </label>
-            <p className="text-xs font-semibold text-ink-soft">
+            <p className="text-xs font-semibold text-stone-600">
               {rows.length} {rows.length === 1 ? 'record' : 'records'}
             </p>
           </div>
 
           {rows.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-brand-900/15 bg-cream-50 px-4 py-12 text-center">
-              <p className="text-sm font-semibold text-ink-soft">
+            <div className="rounded-3xl border border-dashed border-black/10 bg-white px-4 py-14 text-center">
+              <p className="text-sm font-semibold text-stone-600">
                 {query.trim() ? 'No records match your search.' : meta.empty}
               </p>
             </div>
@@ -240,7 +240,7 @@ export function MemberListPage({ kind }: MemberListPageProps) {
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[720px] text-left text-sm">
                   <thead>
-                    <tr className="border-b border-brand-900/10 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+                    <tr className="border-b border-black/[0.06] text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
                       {columnList(kind).map((column) => (
                         <th key={column} className="px-3 py-3">
                           {column}
@@ -252,35 +252,35 @@ export function MemberListPage({ kind }: MemberListPageProps) {
                     {rows.map((member, index) => (
                       <tr
                         key={`${member.id ?? index}-${index}`}
-                        className="border-b border-brand-900/5 last:border-0 hover:bg-cream-50/70"
+                        className="border-b border-black/[0.04] last:border-0 hover:bg-[#faf9f7]"
                       >
-                        <td className="px-3 py-3 text-ink-soft">{index + 1}</td>
+                        <td className="px-3 py-3 text-stone-600">{index + 1}</td>
                         {kind === 'life' || kind === 'patron' ? (
                           <td className="px-3 py-3 font-bold text-brand-800">
                             {member.user_mid || '—'}
                           </td>
                         ) : null}
                         {kind === 'new' ? (
-                          <td className="px-3 py-3 font-semibold text-ink-soft">
+                          <td className="px-3 py-3 font-semibold text-stone-600">
                             {amountLabel(member.priceaga)}
                           </td>
                         ) : null}
-                        <td className="px-3 py-3 font-semibold text-ink">
+                        <td className="px-3 py-3 font-semibold text-stone-900">
                           {member.name || '—'}
                         </td>
-                        <td className="px-3 py-3 text-ink-soft">
+                        <td className="px-3 py-3 text-stone-600">
                           {member.user_mobile_number || '—'}
                         </td>
                         {kind === 'pending' ? (
-                          <td className="px-3 py-3 font-semibold text-ink-soft">
+                          <td className="px-3 py-3 font-semibold text-stone-600">
                             {amountLabel(member.priceaga)}
                           </td>
                         ) : null}
-                        <td className="px-3 py-3 text-ink-soft">
+                        <td className="px-3 py-3 text-stone-600">
                           {member.f_mintroby || '—'}
                         </td>
                         {kind === 'new' || kind === 'pending' ? (
-                          <td className="px-3 py-3 text-ink-soft">
+                          <td className="px-3 py-3 text-stone-600">
                             {member.reg_date ? formatDate(String(member.reg_date)) : '—'}
                           </td>
                         ) : null}
@@ -296,14 +296,14 @@ export function MemberListPage({ kind }: MemberListPageProps) {
                 {rows.map((member, index) => (
                   <article
                     key={`${member.id ?? index}-m`}
-                    className="rounded-2xl border border-brand-900/10 bg-cream-50/60 p-4"
+                    className="rounded-2xl border border-black/[0.06] bg-[#faf9f7] p-4"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
                           #{index + 1} {member.user_mid ? `• MID ${member.user_mid}` : ''}
                         </p>
-                        <h2 className="mt-1 truncate font-display text-lg font-bold text-brand-900">
+                        <h2 className="mt-1 truncate font-display text-lg font-semibold text-stone-900">
                           {member.name || '—'}
                         </h2>
                       </div>
@@ -315,23 +315,23 @@ export function MemberListPage({ kind }: MemberListPageProps) {
                     </div>
                     <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
                       <div>
-                        <dt className="font-bold uppercase tracking-wide text-muted">Mobile</dt>
-                        <dd className="mt-0.5 text-ink">{member.user_mobile_number || '—'}</dd>
+                        <dt className="font-bold uppercase tracking-wide text-stone-500">Mobile</dt>
+                        <dd className="mt-0.5 text-stone-900">{member.user_mobile_number || '—'}</dd>
                       </div>
                       <div>
-                        <dt className="font-bold uppercase tracking-wide text-muted">Intro By</dt>
-                        <dd className="mt-0.5 text-ink">{member.f_mintroby || '—'}</dd>
+                        <dt className="font-bold uppercase tracking-wide text-stone-500">Intro By</dt>
+                        <dd className="mt-0.5 text-stone-900">{member.f_mintroby || '—'}</dd>
                       </div>
                       {kind === 'new' || kind === 'pending' ? (
                         <div>
-                          <dt className="font-bold uppercase tracking-wide text-muted">Reg Date</dt>
-                          <dd className="mt-0.5 text-ink">
+                          <dt className="font-bold uppercase tracking-wide text-stone-500">Reg Date</dt>
+                          <dd className="mt-0.5 text-stone-900">
                             {member.reg_date ? formatDate(String(member.reg_date)) : '—'}
                           </dd>
                         </div>
                       ) : null}
                     </dl>
-                    <div className="mt-3 flex flex-wrap gap-2 border-t border-brand-900/10 pt-3">
+                    <div className="mt-3 flex flex-wrap gap-2 border-t border-black/[0.06] pt-3">
                       {renderActions(member, true)}
                     </div>
                   </article>

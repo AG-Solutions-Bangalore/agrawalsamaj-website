@@ -68,7 +68,7 @@ function StatusToggle({
         color="#8e1b2e"
       />
       <span
-        className={`text-xs font-semibold ${active ? 'text-emerald-700' : 'text-muted'}`}
+        className={`text-xs font-semibold ${active ? 'text-emerald-700' : 'text-stone-500'}`}
       >
         {active ? 'Active' : 'Inactive'}
       </span>
@@ -157,9 +157,11 @@ export function CategoryModal({
             compact
           />
         </Field>
-        <Field label="Status" compact>
-          <StatusToggle status={status} onChange={setStatus} />
-        </Field>
+        {item ? (
+          <Field label="Status" compact>
+            <StatusToggle status={status} onChange={setStatus} />
+          </Field>
+        ) : null}
       </div>
       <ModalFooter
         loading={loading}
@@ -275,13 +277,15 @@ export function ClientModal({
           />
         </Field>
         {preview ? (
-          <div className="grid h-28 place-items-center overflow-hidden rounded-xl border border-brand-900/10 bg-cream-50 p-2">
+          <div className="grid h-28 place-items-center overflow-hidden rounded-xl border border-black/[0.06] bg-[#faf9f7] p-2">
             <img src={preview} alt="Client preview" className="max-h-full max-w-full object-contain" />
           </div>
         ) : null}
-        <Field label="Status" compact>
-          <StatusToggle status={status} onChange={setStatus} />
-        </Field>
+        {item ? (
+          <Field label="Status" compact>
+            <StatusToggle status={status} onChange={setStatus} />
+          </Field>
+        ) : null}
       </div>
       <ModalFooter
         loading={loading}
@@ -391,16 +395,18 @@ export function GalleryModal({
           />
         </Field>
         {!item && files.length > 1 ? (
-          <p className="text-xs font-semibold text-ink-soft">{files.length} images selected</p>
+          <p className="text-xs font-semibold text-stone-600">{files.length} images selected</p>
         ) : null}
         {shownPreview ? (
-          <div className="overflow-hidden rounded-xl border border-brand-900/10 bg-cream-50">
+          <div className="overflow-hidden rounded-xl border border-black/[0.06] bg-[#faf9f7]">
             <img src={shownPreview} alt="Gallery preview" className="aspect-video w-full object-cover" />
           </div>
         ) : null}
-        <Field label="Status" compact>
-          <StatusToggle status={status} onChange={setStatus} />
-        </Field>
+        {item ? (
+          <Field label="Status" compact>
+            <StatusToggle status={status} onChange={setStatus} />
+          </Field>
+        ) : null}
       </div>
       <ModalFooter
         loading={loading}
@@ -564,7 +570,7 @@ export function TestimonialModal({
                 />
               </button>
             ))}
-            <span className="ml-2 text-xs font-semibold text-ink-soft">{rating}/5</span>
+            <span className="ml-2 text-xs font-semibold text-stone-600">{rating}/5</span>
           </div>
         </Field>
         <Field label="Description" required compact>
@@ -575,9 +581,11 @@ export function TestimonialModal({
             rows={3}
           />
         </Field>
-        <Field label="Status" compact>
-          <StatusToggle status={status} onChange={setStatus} />
-        </Field>
+        {item ? (
+          <Field label="Status" compact>
+            <StatusToggle status={status} onChange={setStatus} />
+          </Field>
+        ) : null}
       </div>
       <ModalFooter
         loading={loading}

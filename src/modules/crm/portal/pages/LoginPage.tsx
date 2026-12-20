@@ -12,6 +12,8 @@ import {
   getCrmSession,
 } from '../api/crm.api'
 
+const HIGHLIGHTS = ['Member records', 'MID assignment', 'Family details', 'Website content']
+
 export function LoginPage() {
   const navigate = useNavigate()
   const [step, setStep] = useState<'mobile' | 'otp'>('mobile')
@@ -81,35 +83,41 @@ export function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen bg-cream-100 lg:grid-cols-2">
+    <div className="crm-app grid min-h-screen text-stone-900 lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel */}
-      <div className="relative hidden overflow-hidden bg-brand-950 p-12 text-cream-50 lg:flex lg:flex-col lg:justify-between">
-        <div
-          className="pointer-events-none absolute inset-0"
-          aria-hidden="true"
-        >
-          <div className="absolute -right-24 -top-24 size-96 rounded-full border border-gold-400/25" />
-          <div className="absolute -right-10 -top-10 size-64 rounded-full border border-gold-400/20" />
-          <div className="absolute -bottom-28 -left-16 size-80 rounded-full bg-gold-500/10 blur-3xl" />
+      <div className="relative hidden overflow-hidden bg-[#1c1917] p-12 text-cream-50 lg:flex lg:flex-col lg:justify-between">
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          <div className="absolute -right-28 -top-28 size-[28rem] rounded-full bg-brand-700/45 blur-3xl" />
+          <div className="absolute -bottom-32 -left-24 size-96 rounded-full bg-gold-500/15 blur-3xl" />
+          <div className="absolute right-12 top-1/3 size-64 rounded-full border border-white/10" />
+          <div className="absolute right-24 top-1/3 size-44 rounded-full border border-gold-400/20" />
         </div>
         <div className="relative">
           <Logo tone="light" to={ROUTES.home} />
         </div>
         <div className="relative max-w-lg">
-          <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-gold-300">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-300">
             Member Portal
-          </p>
-          <h1 className="mt-4 font-display text-4xl font-bold leading-tight">
+          </span>
+          <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.1] tracking-[-0.03em]">
             {ORGANIZATION.shortName} CRM
           </h1>
-          <p className="mt-4 text-sm leading-relaxed text-cream-100/75">
+          <p className="mt-4 text-sm leading-relaxed text-white/60">
             Manage memberships, track new registrations, assign Membership IDs and update your
             family details from one place.
           </p>
+          <div className="mt-8 flex flex-wrap gap-2">
+            {HIGHLIGHTS.map((item) => (
+              <span
+                key={item}
+                className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-white/70"
+              >
+                {item}
+              </span>
+            ))}
+          </div>
         </div>
-        <p className="relative text-xs text-cream-100/50">
-          {ORGANIZATION.name}
-        </p>
+        <p className="relative text-xs text-white/40">{ORGANIZATION.name}</p>
       </div>
 
       {/* Login form */}
@@ -118,18 +126,18 @@ export function LoginPage() {
           <div className="mb-6 lg:hidden">
             <Logo compact to={ROUTES.home} />
           </div>
-          <Card className="p-6 shadow-card sm:p-8">
-            <span className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-800">
+          <Card className="rounded-3xl border-black/[0.06] bg-white p-6 shadow-card sm:p-8">
+            <span className="grid size-12 place-items-center rounded-2xl bg-stone-900 text-gold-300">
               {step === 'mobile' ? (
                 <Smartphone className="size-5" />
               ) : (
                 <KeyRound className="size-5" />
               )}
             </span>
-            <h2 className="mt-4 font-display text-2xl font-bold text-brand-900">
+            <h2 className="mt-5 font-display text-2xl font-semibold tracking-[-0.02em] text-stone-900">
               {step === 'mobile' ? 'Member Login' : 'Verify OTP'}
             </h2>
-            <p className="mt-1 text-sm text-ink-soft">
+            <p className="mt-1.5 text-sm leading-relaxed text-stone-500">
               {step === 'mobile'
                 ? 'If you are already a member, log in with your registered mobile number.'
                 : `Enter the OTP sent to ${username}.`}
@@ -214,7 +222,7 @@ export function LoginPage() {
             )}
           </Card>
 
-          <div className="mt-5 flex flex-col items-center gap-1 text-center text-xs text-ink-soft">
+          <div className="mt-5 flex flex-col items-center gap-1 text-center text-xs text-stone-500">
             <p>
               Not registered yet?{' '}
               <Link
@@ -224,7 +232,7 @@ export function LoginPage() {
                 Apply for membership
               </Link>
             </p>
-            <Link to={ROUTES.home} className="font-semibold text-muted hover:text-brand-800">
+            <Link to={ROUTES.home} className="font-semibold text-stone-500 hover:text-stone-900">
               Back to website
             </Link>
           </div>

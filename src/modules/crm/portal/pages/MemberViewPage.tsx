@@ -38,11 +38,11 @@ function InfoItem({
   icon?: React.ComponentType<{ className?: string }>
 }) {
   return (
-    <div className="flex items-start gap-3 rounded-xl border border-brand-900/8 bg-cream-50/60 px-3.5 py-3">
+    <div className="flex items-start gap-3 rounded-xl border border-black/[0.05] bg-[#faf9f7] px-3.5 py-3">
       {Icon ? <Icon className="mt-0.5 size-4 shrink-0 text-brand-600" /> : null}
       <div className="min-w-0">
-        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">{label}</p>
-        <p className="mt-0.5 break-words text-sm font-semibold text-ink">
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">{label}</p>
+        <p className="mt-0.5 break-words text-sm font-semibold text-stone-900">
           {value === null || value === undefined || value === '' ? '—' : value}
         </p>
       </div>
@@ -60,12 +60,12 @@ function SectionCard({
   children: React.ReactNode
 }) {
   return (
-    <section className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6">
+    <section className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft sm:p-6">
       <div className="mb-4 flex items-center gap-2">
-        <span className="grid size-8 place-items-center rounded-lg bg-brand-50 text-brand-800">
+        <span className="grid size-9 place-items-center rounded-xl bg-brand-50 text-brand-700">
           <Icon className="size-4" />
         </span>
-        <h2 className="font-display text-lg font-bold text-brand-900">{title}</h2>
+        <h2 className="font-display text-[17px] font-semibold text-stone-900">{title}</h2>
       </div>
       {children}
     </section>
@@ -151,17 +151,17 @@ export function MemberViewPage() {
 
       <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
         <aside className="space-y-4">
-          <div className="rounded-2xl border border-brand-900/10 bg-white p-5 text-center shadow-soft">
-            <div className="mx-auto size-28 overflow-hidden rounded-2xl border border-brand-900/10 bg-cream-100">
+          <div className="rounded-3xl border border-black/[0.06] bg-white p-5 text-center shadow-soft">
+            <div className="mx-auto size-28 overflow-hidden rounded-2xl border border-black/[0.06] bg-stone-100">
               {image ? (
                 <img src={image} alt={member.name ?? 'Member'} className="size-full object-cover" />
               ) : (
-                <span className="grid size-full place-items-center text-xs font-semibold text-muted">
+                <span className="grid size-full place-items-center text-xs font-semibold text-stone-500">
                   No photo
                 </span>
               )}
             </div>
-            <h2 className="mt-3 font-display text-xl font-bold text-brand-900">
+            <h2 className="mt-3 font-display text-xl font-semibold text-stone-900">
               {member.name || '—'}
             </h2>
             <div className="mt-2 flex flex-wrap justify-center gap-1.5">
@@ -170,11 +170,11 @@ export function MemberViewPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft">
+          <div className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft">
             <h2 className="flex items-center gap-2 text-sm font-bold text-brand-900">
               <FileText className="size-4" /> ID Proof Document
             </h2>
-            <p className="mt-1 text-xs text-muted">
+            <p className="mt-1 text-xs text-stone-500">
               {member.user_proof_identification || 'Not specified'}
             </p>
             {doc ? (
@@ -182,12 +182,12 @@ export function MemberViewPage() {
                 href={doc}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-3 block overflow-hidden rounded-xl border border-brand-900/10 bg-cream-100"
+                className="mt-3 block overflow-hidden rounded-xl border border-black/[0.06] bg-stone-100"
               >
                 <img src={doc} alt="ID proof" className="h-32 w-full object-cover" />
               </a>
             ) : (
-              <p className="mt-3 rounded-xl border border-dashed border-brand-900/15 px-3 py-6 text-center text-xs text-muted">
+              <p className="mt-3 rounded-xl border border-dashed border-brand-900/15 px-3 py-6 text-center text-xs text-stone-500">
                 No document uploaded
               </p>
             )}
@@ -268,14 +268,14 @@ export function MemberViewPage() {
 
           <SectionCard title="Family Members" icon={Users}>
             {family.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-brand-900/15 px-4 py-8 text-center text-sm text-muted">
+              <p className="rounded-xl border border-dashed border-brand-900/15 px-4 py-8 text-center text-sm text-stone-500">
                 No family members added.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] text-left text-sm">
                   <thead>
-                    <tr className="border-b border-brand-900/10 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+                    <tr className="border-b border-black/[0.06] text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
                       <th className="px-3 py-2">Name</th>
                       <th className="px-3 py-2">Relation</th>
                       <th className="px-3 py-2">Gender</th>
@@ -286,15 +286,15 @@ export function MemberViewPage() {
                   </thead>
                   <tbody>
                     {family.map((item, index) => (
-                      <tr key={item.id ?? index} className="border-b border-brand-900/5 last:border-0">
-                        <td className="px-3 py-2.5 font-semibold text-ink">{item.family_member_name || '—'}</td>
-                        <td className="px-3 py-2.5 text-ink-soft">{item.family_member_relation || '—'}</td>
-                        <td className="px-3 py-2.5 text-ink-soft">{item.family_member_gender || '—'}</td>
-                        <td className="px-3 py-2.5 text-ink-soft">
+                      <tr key={item.id ?? index} className="border-b border-black/[0.04] last:border-0">
+                        <td className="px-3 py-2.5 font-semibold text-stone-900">{item.family_member_name || '—'}</td>
+                        <td className="px-3 py-2.5 text-stone-600">{item.family_member_relation || '—'}</td>
+                        <td className="px-3 py-2.5 text-stone-600">{item.family_member_gender || '—'}</td>
+                        <td className="px-3 py-2.5 text-stone-600">
                           {item.family_member_dob ? formatDate(String(item.family_member_dob)) : '—'}
                         </td>
-                        <td className="px-3 py-2.5 text-ink-soft">{item.family_member_qualification || '—'}</td>
-                        <td className="px-3 py-2.5 text-ink-soft">{item.family_member_occupation || '—'}</td>
+                        <td className="px-3 py-2.5 text-stone-600">{item.family_member_qualification || '—'}</td>
+                        <td className="px-3 py-2.5 text-stone-600">{item.family_member_occupation || '—'}</td>
                       </tr>
                     ))}
                   </tbody>

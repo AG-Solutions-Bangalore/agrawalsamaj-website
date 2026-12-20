@@ -76,7 +76,7 @@ export function MemberPrintPage() {
     return (
       <div>
         <CrmPageHeader title="Member Profile" backTo={backTo} backLabel="Back" />
-        <Card className="p-6 text-sm text-ink-soft shadow-soft">
+        <Card className="p-6 text-sm text-stone-600 shadow-soft">
           Only a super admin can print member profiles.
         </Card>
       </div>

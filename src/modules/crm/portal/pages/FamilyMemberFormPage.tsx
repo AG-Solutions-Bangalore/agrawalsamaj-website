@@ -225,10 +225,10 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
         {rows.map((row, index) => (
           <section
             key={index}
-            className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6"
+            className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft sm:p-6"
           >
             <div className="mb-5 flex items-center justify-between gap-3">
-              <h2 className="font-display text-lg font-bold text-brand-900">
+              <h2 className="font-display text-lg font-semibold text-stone-900">
                 Member #{index + 1}
               </h2>
               {!isEdit && rows.length > 1 ? (

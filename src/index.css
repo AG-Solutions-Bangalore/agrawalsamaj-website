@@ -776,6 +776,32 @@
   }
 }
 
+/* CRM workspace theme: light neutral canvas, clean sans headings, soft neutral
+   depth. Scoped under `.crm-app` so the public website keeps its own look. */
+.crm-app {
+  --crm-canvas: #f4f3f1;
+  --crm-line: rgb(28 25 23 / 0.07);
+  background-color: var(--crm-canvas);
+  color: #1c1917;
+}
+
+.crm-app .font-display {
+  font-family: var(--font-sans);
+  letter-spacing: -0.025em;
+}
+
+.crm-app .shadow-soft {
+  box-shadow:
+    0 1px 2px rgb(28 25 23 / 0.04),
+    0 12px 32px -24px rgb(28 25 23 / 0.2);
+}
+
+.crm-app .shadow-card {
+  box-shadow:
+    0 1px 2px rgb(28 25 23 / 0.04),
+    0 28px 56px -36px rgb(28 25 23 / 0.25);
+}
+
 /* CKEditor v4 (CRM RichTextEditor): blend the default moono-lisa skin into the
    cream/brand form system and keep the editor from widening its grid column. */
 .ckeditor4-wrapper {

@@ -56,8 +56,8 @@ export function EventsPage({ category }: EventsPageProps) {
           label={`Loading ${meta.title.toLowerCase()}...`}
         />
       ) : events.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-brand-900/15 bg-white px-4 py-14 text-center shadow-soft">
-          <p className="text-sm font-semibold text-ink-soft">No events found.</p>
+        <div className="rounded-3xl border border-dashed border-black/10 bg-white px-4 py-14 text-center shadow-soft">
+          <p className="text-sm font-semibold text-stone-600">No events found.</p>
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -66,7 +66,7 @@ export function EventsPage({ category }: EventsPageProps) {
             return (
               <article
                 key={index}
-                className="overflow-hidden rounded-2xl border border-brand-900/10 bg-white shadow-soft transition hover:shadow-card"
+                className="overflow-hidden rounded-3xl border border-black/[0.06] bg-white shadow-soft transition hover:shadow-card"
               >
                 {image ? (
                   <img
@@ -76,7 +76,7 @@ export function EventsPage({ category }: EventsPageProps) {
                     className="h-44 w-full object-cover"
                   />
                 ) : (
-                  <div className="grid h-44 w-full place-items-center bg-cream-100 text-xs font-semibold text-muted">
+                  <div className="grid h-44 w-full place-items-center bg-stone-100 text-xs font-semibold text-stone-500">
                     No image
                   </div>
                 )}
@@ -85,9 +85,9 @@ export function EventsPage({ category }: EventsPageProps) {
                     {event.event_name || 'Untitled event'}
                   </h2>
                   {event.event_des ? (
-                    <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{event.event_des}</p>
+                    <p className="mt-1 line-clamp-2 text-sm text-stone-600">{event.event_des}</p>
                   ) : null}
-                  <dl className="mt-4 space-y-2 text-xs text-ink-soft">
+                  <dl className="mt-4 space-y-2 text-xs text-stone-600">
                     {event.event_date ? (
                       <div className="flex items-center gap-1.5">
                         <CalendarDays className="size-3.5 shrink-0 text-brand-600" />

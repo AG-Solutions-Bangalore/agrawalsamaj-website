@@ -88,7 +88,7 @@ export function BlogFormPage() {
     return (
       <div>
         <CrmPageHeader title="Blog" description="Manage website blog posts." />
-        <Card className="p-6 text-sm text-ink-soft shadow-soft">
+        <Card className="p-6 text-sm text-stone-600 shadow-soft">
           Only a super admin can manage website content.
         </Card>
       </div>
@@ -295,17 +295,16 @@ function BlogFormContent() {
       ) : null}
 
       <Card className="p-5 shadow-card sm:p-6">
-        <div className="-mx-1 flex gap-2 overflow-x-auto border-b border-brand-900/10 px-1 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="-mx-1 flex gap-2 overflow-x-auto border-b border-black/[0.06] px-1 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {TABS.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap transition ${
-                activeTab === tab.id
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap transition ${activeTab === tab.id
                   ? 'bg-brand-800 text-cream-50 shadow-soft'
-                  : 'border border-brand-900/15 bg-white text-ink-soft hover:bg-brand-50'
-              }`}
+                  : 'border border-brand-900/15 bg-white text-stone-600 hover:bg-brand-50'
+                }`}
             >
               {tab.label}
             </button>
@@ -370,7 +369,7 @@ function BlogFormContent() {
                   ))}
                 </Select>
                 {categories.length === 0 && categoriesData !== null ? (
-                  <p className="mt-1.5 rounded-lg bg-cream-100 px-3 py-2 text-xs font-medium text-ink-soft">
+                  <p className="mt-1.5 rounded-lg bg-stone-100 px-3 py-2 text-xs font-medium text-stone-600">
                     No category available yet.{' '}
                     <Link
                       to={ROUTES.crmWebsiteCategories}
@@ -415,7 +414,7 @@ function BlogFormContent() {
                   onChange={(event) => handleBannerChange(event.target.files?.[0] ?? null)}
                 />
               </Field>
-              <p className="mt-2 text-xs text-muted">
+              <p className="mt-2 text-xs text-stone-500">
                 {form.blog_banner_image
                   ? `Selected: ${form.blog_banner_image.name}`
                   : isEditing
@@ -423,7 +422,7 @@ function BlogFormContent() {
                     : 'Upload a .webp banner image for the article.'}
               </p>
             </div>
-            <div className="overflow-hidden rounded-xl border border-brand-900/10 bg-cream-50">
+            <div className="overflow-hidden rounded-xl border border-black/[0.06] bg-[#faf9f7]">
               {shownPreview ? (
                 <img
                   src={shownPreview}
@@ -431,7 +430,7 @@ function BlogFormContent() {
                   className="aspect-[16/9] w-full object-cover"
                 />
               ) : (
-                <div className="grid aspect-[16/9] place-items-center text-xs font-semibold text-muted">
+                <div className="grid aspect-[16/9] place-items-center text-xs font-semibold text-stone-500">
                   No banner selected
                 </div>
               )}
@@ -464,26 +463,27 @@ function BlogFormContent() {
               />
             </Field>
             <div className="grid content-start gap-5">
-              <Field label="Status">
-                <div className="flex min-h-12 items-center gap-3 rounded-2xl border border-brand-900/10 bg-cream-50/70 px-4">
-                  <Switch
-                    checked={form.blog_status === 'Active'}
-                    onChange={(checked) =>
-                      updateField('blog_status', checked ? 'Active' : 'Inactive')
-                    }
-                    label=""
-                    size="sm"
-                    color="#8e1b2e"
-                  />
-                  <span
-                    className={`text-xs font-semibold ${
-                      form.blog_status === 'Active' ? 'text-emerald-700' : 'text-muted'
-                    }`}
-                  >
-                    {form.blog_status === 'Active' ? 'Active' : 'Inactive'}
-                  </span>
-                </div>
-              </Field>
+              {isEditing ? (
+                <Field label="Status">
+                  <div className="flex min-h-12 items-center gap-3 rounded-2xl border border-black/[0.06] bg-[#faf9f7] px-4">
+                    <Switch
+                      checked={form.blog_status === 'Active'}
+                      onChange={(checked) =>
+                        updateField('blog_status', checked ? 'Active' : 'Inactive')
+                      }
+                      label=""
+                      size="sm"
+                      color="#8e1b2e"
+                    />
+                    <span
+                      className={`text-xs font-semibold ${form.blog_status === 'Active' ? 'text-emerald-700' : 'text-stone-500'
+                        }`}
+                    >
+                      {form.blog_status === 'Active' ? 'Active' : 'Inactive'}
+                    </span>
+                  </div>
+                </Field>
+              ) : null}
               <Field label="Index" hint="Search engines may index this article when enabled.">
                 <Select
                   id="blog_index"
@@ -495,7 +495,7 @@ function BlogFormContent() {
                 </Select>
               </Field>
             </div>
-            <div className="grid gap-4 rounded-2xl border border-brand-900/10 bg-cream-50/70 p-4 md:col-span-2 sm:grid-cols-2">
+            <div className="grid gap-4 rounded-2xl border border-black/[0.06] bg-[#faf9f7] p-4 md:col-span-2 sm:grid-cols-2">
               <Switch
                 checked={form.blog_front === '1'}
                 onChange={(checked) => updateField('blog_front', checked ? '1' : '0')}

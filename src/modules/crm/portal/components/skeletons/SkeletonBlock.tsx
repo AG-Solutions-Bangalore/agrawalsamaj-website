@@ -9,7 +9,7 @@ export function SkeletonBlock({ className }: SkeletonBlockProps) {
   return (
     <div
       aria-hidden="true"
-      className={cn('animate-pulse rounded-lg bg-cream-200/90', className)}
+      className={cn('animate-pulse rounded-lg bg-black/[0.07]', className)}
     />
   )
 }

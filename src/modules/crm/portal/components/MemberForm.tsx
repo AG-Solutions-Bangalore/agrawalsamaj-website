@@ -74,8 +74,8 @@ export function MemberForm({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6">
-        <h2 className="font-display text-lg font-bold text-brand-900">Personal Details</h2>
+      <section className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-lg font-semibold text-stone-900">Personal Details</h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Full Name" error={errors.name}>
             <Input
@@ -206,8 +206,8 @@ export function MemberForm({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6">
-        <h2 className="font-display text-lg font-bold text-brand-900">Family & Spouse</h2>
+      <section className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-lg font-semibold text-stone-900">Family & Spouse</h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Marital Status" error={errors.married}>
             <Select
@@ -301,8 +301,8 @@ export function MemberForm({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6">
-        <h2 className="font-display text-lg font-bold text-brand-900">Address & Contact</h2>
+      <section className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-lg font-semibold text-stone-900">Address & Contact</h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Residential Address" error={errors.residential_add} className="sm:col-span-2">
             <Input
@@ -406,8 +406,8 @@ export function MemberForm({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6">
-        <h2 className="font-display text-lg font-bold text-brand-900">
+      <section className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-lg font-semibold text-stone-900">
           Community & Introduction
         </h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -479,11 +479,11 @@ export function MemberForm({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6">
-        <h2 className="font-display text-lg font-bold text-brand-900">Photo & ID Proof</h2>
+      <section className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-lg font-semibold text-stone-900">Photo & ID Proof</h2>
         <div className="mt-5 grid gap-6 sm:grid-cols-2">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-            <div className="grid size-28 shrink-0 place-items-center overflow-hidden rounded-2xl border border-brand-900/10 bg-cream-100">
+            <div className="grid size-28 shrink-0 place-items-center overflow-hidden rounded-2xl border border-black/[0.06] bg-stone-100">
               {imagePreviewUrl ? (
                 <img
                   src={imagePreviewUrl}
@@ -491,7 +491,7 @@ export function MemberForm({
                   className="size-full object-cover"
                 />
               ) : (
-                <span className="px-2 text-center text-[10px] font-semibold text-muted">
+                <span className="px-2 text-center text-[10px] font-semibold text-stone-500">
                   No photo
                 </span>
               )}
@@ -509,7 +509,7 @@ export function MemberForm({
             </div>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-            <div className="grid size-28 shrink-0 place-items-center overflow-hidden rounded-2xl border border-brand-900/10 bg-cream-100">
+            <div className="grid size-28 shrink-0 place-items-center overflow-hidden rounded-2xl border border-black/[0.06] bg-stone-100">
               {docPreviewUrl ? (
                 <img
                   src={docPreviewUrl}
@@ -517,7 +517,7 @@ export function MemberForm({
                   className="size-full object-cover"
                 />
               ) : (
-                <span className="px-2 text-center text-[10px] font-semibold text-muted">
+                <span className="px-2 text-center text-[10px] font-semibold text-stone-500">
                   No document
                 </span>
               )}

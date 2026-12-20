@@ -22,7 +22,7 @@ export function CrmDetailSkeleton({
         aria-hidden="true"
       >
         <aside className="space-y-4">
-          <div className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft">
+          <div className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft">
             <SkeletonBlock className="mx-auto size-28 rounded-2xl" />
             <SkeletonBlock className="mx-auto mt-4 h-5 w-36" />
             <SkeletonBlock className="mx-auto mt-2 h-3.5 w-24" />
@@ -35,7 +35,7 @@ export function CrmDetailSkeleton({
               ))}
             </div>
           </div>
-          <div className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft">
+          <div className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft">
             <SkeletonBlock className="h-4 w-28" />
             <div className="mt-4 grid grid-cols-2 gap-3">
               <SkeletonBlock className="aspect-square rounded-xl" />
@@ -48,7 +48,7 @@ export function CrmDetailSkeleton({
           {Array.from({ length: 3 }).map((_, section) => (
             <div
               key={section}
-              className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6"
+              className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft sm:p-6"
             >
               <div className="flex items-center gap-2.5">
                 <SkeletonBlock className="size-9 rounded-xl" />

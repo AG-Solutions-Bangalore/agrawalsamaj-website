@@ -85,15 +85,15 @@ export function ReportsPage() {
           return (
             <section
               key={report.kind}
-              className="flex flex-col rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6"
+              className="flex flex-col rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft sm:p-6"
             >
               <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-800">
                 <Icon className="size-5" />
               </span>
-              <h2 className="mt-4 font-display text-xl font-bold text-brand-900">
+              <h2 className="mt-4 font-display text-xl font-semibold text-stone-900">
                 {report.title}
               </h2>
-              <p className="mt-1 flex-1 text-sm leading-relaxed text-ink-soft">
+              <p className="mt-1 flex-1 text-sm leading-relaxed text-stone-600">
                 {report.description}
               </p>
               <Button

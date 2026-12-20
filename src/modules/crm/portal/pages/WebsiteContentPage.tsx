@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
+import { Check, Copy, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { PageError } from '@/components/common'
 import { Badge, Button, Card, ConfirmDialog } from '@/components/ui'
 import { Switch } from '@/components/ui/liquid-glass/controls/Switch'
@@ -101,6 +101,31 @@ function statusLabel(status: unknown): string {
   return String(status)
 }
 
+async function copyToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text)
+      return true
+    }
+  } catch {
+    // fall through to legacy copy
+  }
+  try {
+    const area = document.createElement('textarea')
+    area.value = text
+    area.setAttribute('readonly', '')
+    area.style.position = 'fixed'
+    area.style.opacity = '0'
+    document.body.appendChild(area)
+    area.select()
+    const ok = document.execCommand('copy')
+    area.remove()
+    return ok
+  } catch {
+    return false
+  }
+}
+
 function EmptyState({
   message,
   onCreate,
@@ -109,8 +134,8 @@ function EmptyState({
   onCreate: () => void
 }) {
   return (
-    <div className="rounded-2xl border border-dashed border-brand-900/15 bg-cream-50 px-4 py-12 text-center">
-      <p className="text-sm font-semibold text-ink-soft">{message}</p>
+    <div className="rounded-3xl border border-dashed border-black/10 bg-white px-4 py-14 text-center">
+      <p className="text-sm font-semibold text-stone-600">{message}</p>
       <Button size="sm" className="mt-4" onClick={onCreate}>
         <Plus className="size-3.5" /> Create New
       </Button>
@@ -154,7 +179,7 @@ function RowActions({
         <button
           type="button"
           onClick={onEdit}
-          className="inline-flex items-center gap-1 rounded-full border border-brand-900/15 bg-white px-2.5 py-1 text-[11px] font-semibold text-brand-900 transition hover:bg-brand-50"
+          className="inline-flex items-center gap-1 rounded-full border border-black/[0.07] bg-white px-2.5 py-1 text-[11px] font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-50 hover:text-stone-900"
         >
           <Pencil className="size-3" /> Edit
         </button>
@@ -162,7 +187,7 @@ function RowActions({
           type="button"
           onClick={onDelete}
           aria-label="Delete"
-          className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-red-700 transition hover:bg-red-50"
+          className="inline-flex items-center gap-1 rounded-full border border-red-200/70 bg-white px-2.5 py-1 text-[11px] font-semibold text-red-600 transition hover:border-red-300 hover:bg-red-50"
         >
           <Trash2 className="size-3" /> Delete
         </button>
@@ -175,15 +200,17 @@ function ContentImage({
   src,
   alt,
   className,
+  fallback = 'No image',
 }: {
   src?: string
   alt: string
   className?: string
+  fallback?: string
 }) {
   if (!src) {
     return (
-      <div className="grid size-full min-h-24 place-items-center bg-cream-100 text-[10px] font-semibold text-muted">
-        No image
+      <div className="grid size-full place-items-center bg-stone-100 text-[10px] font-semibold text-stone-500">
+        {fallback}
       </div>
     )
   }
@@ -220,8 +247,11 @@ function BlogList({
             ? item.categories
             : ''
         return (
-          <Card key={id} className="overflow-hidden">
-            <div className="aspect-[16/9] w-full overflow-hidden bg-cream-100">
+          <Card
+            key={id}
+            className="overflow-hidden transition duration-300 hover:-translate-y-0.5 hover:shadow-card"
+          >
+            <div className="aspect-[16/9] w-full overflow-hidden bg-stone-100">
               <ContentImage
                 src={image}
                 alt={item.blog_banner_image_alt || item.blog_title || 'Blog image'}
@@ -238,11 +268,11 @@ function BlogList({
                   <Badge tone="brand">Front</Badge>
                 ) : null}
               </div>
-              <h2 className="mt-2 font-display text-lg font-bold text-brand-900">
+              <h2 className="mt-2 font-display text-lg font-semibold text-stone-900">
                 {item.blog_title || 'Untitled post'}
               </h2>
               {item.blog_slug ? (
-                <p className="mt-0.5 break-all text-[11px] font-semibold text-muted">
+                <p className="mt-0.5 break-all text-[11px] font-semibold text-stone-500">
                   /{item.blog_slug}
                 </p>
               ) : null}
@@ -250,14 +280,14 @@ function BlogList({
                 <p className="mt-1 text-xs font-semibold text-brand-700">{categories}</p>
               ) : null}
               {item.blog_short_description ? (
-                <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-ink-soft">
+                <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-stone-600">
                   {item.blog_short_description}
                 </p>
               ) : null}
               {item.blog_created_date ? (
-                <p className="mt-3 text-[11px] text-muted">{String(item.blog_created_date)}</p>
+                <p className="mt-3 text-[11px] text-stone-500">{String(item.blog_created_date)}</p>
               ) : null}
-              <div className="mt-3 border-t border-brand-900/10 pt-3">
+              <div className="mt-3 border-t border-black/[0.06] pt-3">
                 <RowActions
                   id={id}
                   status={item.blog_status}
@@ -286,47 +316,68 @@ function ClientList({
   actions: CardActions
 }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {items.map((item, index) => {
-        const id = itemId(item, index)
-        const image = contentImageUrl(
-          'client',
-          imageUrls,
-          String(item.id ?? index),
-          item.clients_image,
-        )
-        return (
-          <Card key={id} className="p-4">
-            <div className="grid h-32 place-items-center overflow-hidden rounded-xl bg-cream-50">
-              <ContentImage
-                src={image}
-                alt={item.clients_name || 'Client'}
-                className="max-h-full max-w-full object-contain"
-              />
-            </div>
-            <div className="mt-3 flex items-center justify-between gap-2">
-              <h2 className="truncate font-display text-base font-bold text-brand-900">
-                {item.clients_name || 'Unnamed client'}
-              </h2>
+    <Card className="overflow-hidden">
+      <div className="flex items-center justify-between gap-3 border-b border-black/[0.06] px-4 py-3">
+        <div>
+          <h2 className="font-display text-base font-semibold text-stone-900">Client List</h2>
+          <p className="mt-0.5 text-xs text-stone-500">
+            Client logos and names displayed on the website.
+          </p>
+        </div>
+        <span className="rounded-full bg-stone-100 px-2.5 py-1 text-[11px] font-semibold text-stone-600">
+          {items.length} {items.length === 1 ? 'client' : 'clients'}
+        </span>
+      </div>
+      <ul className="divide-y divide-black/[0.06]">
+        {items.map((item, index) => {
+          const id = itemId(item, index)
+          const image = contentImageUrl(
+            'client',
+            imageUrls,
+            String(item.id ?? index),
+            item.clients_image,
+          )
+          return (
+            <li
+              key={id}
+              className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 transition hover:bg-[#faf9f7]"
+            >
+              <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-black/[0.06] bg-[#faf9f7]">
+                <ContentImage
+                  src={image}
+                  alt={item.clients_name || 'Client'}
+                  className="size-full object-contain p-1"
+                  fallback=""
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="truncate font-display text-base font-semibold text-stone-900">
+                  {item.clients_name || 'Unnamed client'}
+                </h3>
+                <p className="mt-0.5 text-[11px] text-stone-500">
+                  {item.id !== undefined ? `ID ${String(item.id)}` : ''}
+                  {actions.busyId === id ? ' · Updating...' : ''}
+                </p>
+              </div>
               <Badge tone={statusTone(item.clients_status)}>
                 {statusLabel(item.clients_status)}
               </Badge>
-            </div>
-            <div className="mt-3 border-t border-brand-900/10 pt-3">
-              <RowActions
-                id={id}
-                status={item.clients_status}
-                busyId={actions.busyId}
-                statusResetKey={actions.statusResetKey}
-                onEdit={() => actions.onEdit(item as never)}
-                onToggleStatus={() => actions.onToggleStatus(item as never)}
-                onDelete={() => actions.onDelete(item as never)}
-              />
-            </div>
-          </Card>
-        )
-      })}
-    </div>
+              <div className="w-full sm:w-auto sm:min-w-[15rem]">
+                <RowActions
+                  id={id}
+                  status={item.clients_status}
+                  busyId={actions.busyId}
+                  statusResetKey={actions.statusResetKey}
+                  onEdit={() => actions.onEdit(item as never)}
+                  onToggleStatus={() => actions.onToggleStatus(item as never)}
+                  onDelete={() => actions.onDelete(item as never)}
+                />
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </Card>
   )
 }
 
@@ -339,35 +390,84 @@ function GalleryList({
   imageUrls: CrmImageUrlEntry[]
   actions: CardActions
 }) {
+  const [copiedId, setCopiedId] = useState<string | null>(null)
+
+  async function handleCopy(id: string, url: string | undefined) {
+    if (!url) {
+      toast.error('No image URL available to copy.')
+      return
+    }
+    const ok = await copyToClipboard(url)
+    if (!ok) {
+      toast.error('Could not copy image URL. Please try again.')
+      return
+    }
+    setCopiedId(id)
+    window.setTimeout(() => {
+      setCopiedId((current) => (current === id ? null : current))
+    }, 1600)
+    toast.success('Gallery image URL copied.')
+  }
+
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {items.map((item, index) => {
-        const id = itemId(item, index)
-        const image = contentImageUrl(
-          'gallery',
-          imageUrls,
-          String(item.id ?? index),
-          item.gallery_image,
-        )
-        return (
-          <Card key={id} className="overflow-hidden">
-            <div className="aspect-square w-full overflow-hidden bg-cream-100">
-              <ContentImage
-                src={image}
-                alt={`Gallery image ${index + 1}`}
-                className="size-full object-cover"
-              />
-            </div>
-            <div className="p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="truncate text-[11px] font-semibold text-muted">
-                  {typeof item.gallery_image === 'string' ? item.gallery_image : `#${index + 1}`}
-                </span>
-                <Badge tone={statusTone(item.gallery_status)}>
-                  {statusLabel(item.gallery_status)}
-                </Badge>
+    <Card className="overflow-hidden">
+      <div className="flex items-center justify-between gap-3 border-b border-black/[0.06] px-4 py-3">
+        <div>
+          <h2 className="font-display text-base font-semibold text-stone-900">Gallery List</h2>
+          <p className="mt-0.5 text-xs text-stone-500">
+            Copy any image URL to use it directly on the website.
+          </p>
+        </div>
+        <span className="rounded-full bg-stone-100 px-2.5 py-1 text-[11px] font-semibold text-stone-600">
+          {items.length} {items.length === 1 ? 'image' : 'images'}
+        </span>
+      </div>
+      <ul className="divide-y divide-black/[0.06]">
+        {items.map((item, index) => {
+          const id = itemId(item, index)
+          const image = contentImageUrl(
+            'gallery',
+            imageUrls,
+            String(item.id ?? index),
+            item.gallery_image,
+          )
+          const copied = copiedId === id
+          return (
+            <li
+              key={id}
+              className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 transition hover:bg-[#faf9f7]"
+            >
+              <div className="size-12 shrink-0 overflow-hidden rounded-xl border border-black/[0.06] bg-stone-100">
+                <ContentImage
+                  src={image}
+                  alt={`Gallery image ${index + 1}`}
+                  className="size-full object-cover"
+                  fallback=""
+                />
               </div>
-              <div className="mt-3 border-t border-brand-900/10 pt-3">
+              <div className="min-w-0 flex-1">
+                <h3 className="truncate font-display text-base font-semibold text-stone-900">
+                  {typeof item.gallery_image === 'string' ? item.gallery_image : `Gallery #${index + 1}`}
+                </h3>
+                <p className="mt-0.5 truncate text-[11px] text-stone-500" title={image}>
+                  {image || `ID ${String(item.id ?? index)}`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopy(id, image)}
+                disabled={!image}
+                aria-label="Copy image URL"
+                title={image ? 'Copy image URL' : 'No image URL available'}
+                className="inline-flex items-center gap-1 rounded-full border border-black/[0.07] bg-white px-2.5 py-1 text-[11px] font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-50 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                {copied ? <Check className="size-3 text-emerald-600" /> : <Copy className="size-3" />}
+                {copied ? 'Copied' : 'Copy URL'}
+              </button>
+              <Badge tone={statusTone(item.gallery_status)}>
+                {statusLabel(item.gallery_status)}
+              </Badge>
+              <div className="w-full sm:w-auto sm:min-w-[15rem]">
                 <RowActions
                   id={id}
                   status={item.gallery_status}
@@ -378,11 +478,11 @@ function GalleryList({
                   onDelete={() => actions.onDelete(item as never)}
                 />
               </div>
-            </div>
-          </Card>
-        )
-      })}
-    </div>
+            </li>
+          )
+        })}
+      </ul>
+    </Card>
   )
 }
 
@@ -398,17 +498,17 @@ function TestimonialList({
       {items.map((item, index) => {
         const id = itemId(item, index)
         return (
-          <Card key={id} className="p-5">
+          <Card key={id} className="p-5 transition duration-300 hover:shadow-card">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Badge tone="brand">{item.testimonial_for || 'General'}</Badge>
               <Badge tone={statusTone(item.testimonial_status)}>
                 {statusLabel(item.testimonial_status)}
               </Badge>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+            <p className="mt-3 text-sm leading-relaxed text-stone-600">
               “{item.testimonial_description || 'No description'}”
             </p>
-            <div className="mt-4 flex items-center justify-between gap-2 border-t border-brand-900/10 pt-3">
+            <div className="mt-4 flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3">
               <span className="text-sm font-bold text-brand-900">
                 {item.testimonial_client_name || 'Anonymous'}
               </span>
@@ -449,9 +549,9 @@ function FaqList({
         const id = itemId(group, index)
         const subs = Array.isArray(group.subs) ? group.subs : []
         return (
-          <Card key={id} className="p-5">
+          <Card key={id} className="p-5 transition duration-300 hover:shadow-card">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display text-lg font-bold text-brand-900">
+              <h2 className="font-display text-lg font-semibold text-stone-900">
                 {group.faq_for || `Group ${index + 1}`}
               </h2>
               <div className="flex items-center gap-2">
@@ -470,13 +570,13 @@ function FaqList({
               </div>
             </div>
             {subs.length === 0 ? (
-              <p className="mt-3 text-xs text-muted">No questions in this group.</p>
+              <p className="mt-3 text-xs text-stone-500">No questions in this group.</p>
             ) : (
               <div className="mt-3 space-y-3">
                 {subs.map((sub, subIndex) => (
                   <div
                     key={sub.id ?? subIndex}
-                    className="rounded-xl border border-brand-900/10 bg-cream-50/60 p-3.5"
+                    className="rounded-xl border border-black/[0.06] bg-[#faf9f7] p-3.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm font-bold text-brand-900">
@@ -487,9 +587,9 @@ function FaqList({
                       </Badge>
                     </div>
                     {sub.faq_heading && sub.faq_que ? (
-                      <p className="mt-1 text-xs font-semibold text-ink">{sub.faq_que}</p>
+                      <p className="mt-1 text-xs font-semibold text-stone-900">{sub.faq_que}</p>
                     ) : null}
-                    <p className="mt-1.5 text-xs leading-relaxed text-ink-soft">
+                    <p className="mt-1.5 text-xs leading-relaxed text-stone-600">
                       {sub.faq_ans || 'No answer provided.'}
                     </p>
                   </div>
@@ -512,31 +612,31 @@ function CategoryList({
 }) {
   return (
     <Card className="overflow-hidden">
-      <div className="flex items-center justify-between gap-3 border-b border-brand-900/10 px-4 py-3">
+      <div className="flex items-center justify-between gap-3 border-b border-black/[0.06] px-4 py-3">
         <div>
-          <h2 className="font-display text-base font-bold text-brand-900">Category List</h2>
-          <p className="mt-0.5 text-xs text-muted">
+          <h2 className="font-display text-base font-semibold text-stone-900">Category List</h2>
+          <p className="mt-0.5 text-xs text-stone-500">
             Toggle the switch to activate or deactivate a category.
           </p>
         </div>
-        <span className="rounded-full bg-cream-100 px-2.5 py-1 text-[11px] font-semibold text-ink-soft">
+        <span className="rounded-full bg-stone-100 px-2.5 py-1 text-[11px] font-semibold text-stone-600">
           {items.length} {items.length === 1 ? 'category' : 'categories'}
         </span>
       </div>
-      <ul className="divide-y divide-brand-900/10">
+      <ul className="divide-y divide-black/[0.06]">
         {items.map((item, index) => {
           const id = itemId(item, index)
           const busy = actions.busyId === id
           return (
             <li
               key={id}
-              className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 transition hover:bg-cream-50/60"
+              className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 transition hover:bg-[#faf9f7]"
             >
               <div className="min-w-0 flex-1">
-                <h3 className="truncate font-display text-base font-bold text-brand-900">
+                <h3 className="truncate font-display text-base font-semibold text-stone-900">
                   {item.category_name || `Category ${index + 1}`}
                 </h3>
-                <p className="mt-0.5 text-[11px] text-muted">
+                <p className="mt-0.5 text-[11px] text-stone-500">
                   {item.id !== undefined ? `ID ${String(item.id)}` : ''}
                   {busy ? ' · Updating...' : ''}
                 </p>
@@ -698,7 +798,7 @@ export function WebsiteContentPage({ kind }: WebsiteContentPageProps) {
     return (
       <div>
         <CrmPageHeader title={meta.title} description={meta.description} />
-        <Card className="p-6 text-sm text-ink-soft shadow-soft">
+        <Card className="p-6 text-sm text-stone-600 shadow-soft">
           Only a super admin can view website content.
         </Card>
       </div>

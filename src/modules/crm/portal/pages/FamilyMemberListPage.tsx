@@ -50,8 +50,8 @@ export function FamilyMemberListPage() {
           label="Loading family members..."
         />
       ) : rows.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-brand-900/15 bg-white px-4 py-14 text-center shadow-soft">
-          <p className="text-sm font-semibold text-ink-soft">
+        <div className="rounded-3xl border border-dashed border-black/10 bg-white px-4 py-14 text-center shadow-soft">
+          <p className="text-sm font-semibold text-stone-600">
             No family members added yet.
           </p>
           <ButtonLink to={ROUTES.crmFamilyMemberNew} size="sm" className="mt-4">
@@ -59,11 +59,11 @@ export function FamilyMemberListPage() {
           </ButtonLink>
         </div>
       ) : (
-        <div className="rounded-2xl border border-brand-900/10 bg-white p-4 shadow-soft sm:p-5">
+        <div className="rounded-3xl border border-black/[0.06] bg-white p-4 shadow-soft sm:p-5">
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead>
-                <tr className="border-b border-brand-900/10 text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+                <tr className="border-b border-black/[0.06] text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
                   <th className="px-3 py-3">SL No</th>
                   <th className="px-3 py-3">Member Name</th>
                   <th className="px-3 py-3">Relation</th>
@@ -76,20 +76,23 @@ export function FamilyMemberListPage() {
               </thead>
               <tbody>
                 {rows.map((member, index) => (
-                  <tr key={member.id ?? index} className="border-b border-brand-900/5 last:border-0">
-                    <td className="px-3 py-3 text-ink-soft">{index + 1}</td>
-                    <td className="px-3 py-3 font-semibold text-ink">
+                  <tr
+                    key={member.id ?? index}
+                    className="border-b border-black/[0.04] transition last:border-0 hover:bg-[#faf9f7]"
+                  >
+                    <td className="px-3 py-3 text-stone-600">{index + 1}</td>
+                    <td className="px-3 py-3 font-semibold text-stone-900">
                       {member.family_member_name || '—'}
                     </td>
-                    <td className="px-3 py-3 text-ink-soft">{member.family_member_relation || '—'}</td>
-                    <td className="px-3 py-3 text-ink-soft">{member.family_member_gender || '—'}</td>
-                    <td className="px-3 py-3 text-ink-soft">
+                    <td className="px-3 py-3 text-stone-600">{member.family_member_relation || '—'}</td>
+                    <td className="px-3 py-3 text-stone-600">{member.family_member_gender || '—'}</td>
+                    <td className="px-3 py-3 text-stone-600">
                       {member.family_member_dob ? formatDate(String(member.family_member_dob)) : '—'}
                     </td>
-                    <td className="px-3 py-3 text-ink-soft">
+                    <td className="px-3 py-3 text-stone-600">
                       {member.family_member_qualification || '—'}
                     </td>
-                    <td className="px-3 py-3 text-ink-soft">
+                    <td className="px-3 py-3 text-stone-600">
                       {member.family_member_occupation || '—'}
                     </td>
                     <td className="px-3 py-3">
@@ -119,34 +122,34 @@ export function FamilyMemberListPage() {
             {rows.map((member, index) => (
               <article
                 key={`${member.id ?? index}-m`}
-                className="rounded-2xl border border-brand-900/10 bg-cream-50/60 p-4"
+                className="rounded-2xl border border-black/[0.06] bg-[#faf9f7] p-4"
               >
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
                   #{index + 1} • {member.family_member_relation || 'Family member'}
                 </p>
-                <h2 className="mt-1 font-display text-lg font-bold text-brand-900">
+                <h2 className="mt-1 font-display text-lg font-semibold text-stone-900">
                   {member.family_member_name || '—'}
                 </h2>
                 <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <dt className="font-bold uppercase tracking-wide text-muted">Gender</dt>
-                    <dd className="mt-0.5 text-ink">{member.family_member_gender || '—'}</dd>
+                    <dt className="font-bold uppercase tracking-wide text-stone-500">Gender</dt>
+                    <dd className="mt-0.5 text-stone-900">{member.family_member_gender || '—'}</dd>
                   </div>
                   <div>
-                    <dt className="font-bold uppercase tracking-wide text-muted">DOB</dt>
-                    <dd className="mt-0.5 text-ink">
+                    <dt className="font-bold uppercase tracking-wide text-stone-500">DOB</dt>
+                    <dd className="mt-0.5 text-stone-900">
                       {member.family_member_dob ? formatDate(String(member.family_member_dob)) : '—'}
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-bold uppercase tracking-wide text-muted">Qualification</dt>
-                    <dd className="mt-0.5 text-ink">
+                    <dt className="font-bold uppercase tracking-wide text-stone-500">Qualification</dt>
+                    <dd className="mt-0.5 text-stone-900">
                       {member.family_member_qualification || '—'}
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-bold uppercase tracking-wide text-muted">Occupation</dt>
-                    <dd className="mt-0.5 text-ink">{member.family_member_occupation || '—'}</dd>
+                    <dt className="font-bold uppercase tracking-wide text-stone-500">Occupation</dt>
+                    <dd className="mt-0.5 text-stone-900">{member.family_member_occupation || '—'}</dd>
                   </div>
                 </dl>
                 {member.id ? (

@@ -63,7 +63,7 @@ export function FaqFormPage() {
     return (
       <div>
         <CrmPageHeader title="FAQ" description="Manage website FAQs." />
-        <Card className="p-6 text-sm text-ink-soft shadow-soft">
+        <Card className="p-6 text-sm text-stone-600 shadow-soft">
           Only a super admin can manage website content.
         </Card>
       </div>
@@ -277,34 +277,36 @@ function FaqFormContent() {
               ))}
             </Select>
           </Field>
-          <Field label="Topic Status" compact>
-            <div className="flex min-h-12 items-center gap-3 rounded-2xl border border-brand-900/10 bg-cream-50/70 px-4">
-              <Switch
-                checked={form.faq_status === 'Active'}
-                onChange={(checked) =>
-                  setForm((prev) => ({ ...prev, faq_status: checked ? 'Active' : 'Inactive' }))
-                }
-                label=""
-                size="sm"
-                color="#8e1b2e"
-              />
-              <span
-                className={`text-xs font-semibold ${
-                  form.faq_status === 'Active' ? 'text-emerald-700' : 'text-muted'
-                }`}
-              >
-                {form.faq_status === 'Active' ? 'Active' : 'Inactive'}
-              </span>
-            </div>
-          </Field>
+          {isEditing ? (
+            <Field label="Topic Status" compact>
+              <div className="flex min-h-12 items-center gap-3 rounded-2xl border border-black/[0.06] bg-[#faf9f7] px-4">
+                <Switch
+                  checked={form.faq_status === 'Active'}
+                  onChange={(checked) =>
+                    setForm((prev) => ({ ...prev, faq_status: checked ? 'Active' : 'Inactive' }))
+                  }
+                  label=""
+                  size="sm"
+                  color="#8e1b2e"
+                />
+                <span
+                  className={`text-xs font-semibold ${
+                    form.faq_status === 'Active' ? 'text-emerald-700' : 'text-stone-500'
+                  }`}
+                >
+                  {form.faq_status === 'Active' ? 'Active' : 'Inactive'}
+                </span>
+              </div>
+            </Field>
+          ) : null}
         </div>
       </Card>
 
       <Card className="mt-5 p-5 shadow-card sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-brand-900/10 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] pb-4">
           <div>
-            <h2 className="font-display text-lg font-bold text-brand-900">Questions &amp; Answers</h2>
-            <p className="text-xs text-muted">Define question and answer pairs belonging to this topic.</p>
+            <h2 className="font-display text-lg font-semibold text-stone-900">Questions &amp; Answers</h2>
+            <p className="text-xs text-stone-500">Define question and answer pairs belonging to this topic.</p>
           </div>
           <Button variant="outline" size="sm" onClick={addSub}>
             <Plus className="size-3.5" /> Add Question
@@ -315,32 +317,34 @@ function FaqFormContent() {
           {form.subs.map((sub, index) => (
             <div
               key={sub.id ?? index}
-              className="rounded-xl border border-brand-900/10 bg-cream-50/60 p-4"
+              className="rounded-xl border border-black/[0.06] bg-[#faf9f7] p-4"
             >
-              <div className="flex items-center justify-between gap-2 border-b border-brand-900/10 pb-3">
+              <div className="flex items-center justify-between gap-2 border-b border-black/[0.06] pb-3">
                 <span className="flex items-center gap-2 text-sm font-bold text-brand-900">
                   <Badge tone="gold">Q{index + 1}</Badge>
                   Question #{index + 1}
                 </span>
                 <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-2">
-                    <Switch
-                      checked={sub.faq_status === 'Active'}
-                      onChange={(checked) =>
-                        updateSub(index, 'faq_status', checked ? 'Active' : 'Inactive')
-                      }
-                      label=""
-                      size="sm"
-                      color="#8e1b2e"
-                    />
-                    <span
-                      className={`text-[11px] font-semibold ${
-                        sub.faq_status === 'Active' ? 'text-emerald-700' : 'text-muted'
-                      }`}
-                    >
-                      {sub.faq_status === 'Active' ? 'Active' : 'Inactive'}
-                    </span>
-                  </div>
+                  {isEditing ? (
+                    <div className="flex items-center gap-2">
+                      <Switch
+                        checked={sub.faq_status === 'Active'}
+                        onChange={(checked) =>
+                          updateSub(index, 'faq_status', checked ? 'Active' : 'Inactive')
+                        }
+                        label=""
+                        size="sm"
+                        color="#8e1b2e"
+                      />
+                      <span
+                        className={`text-[11px] font-semibold ${
+                          sub.faq_status === 'Active' ? 'text-emerald-700' : 'text-stone-500'
+                        }`}
+                      >
+                        {sub.faq_status === 'Active' ? 'Active' : 'Inactive'}
+                      </span>
+                    </div>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => setPendingDeleteIndex(index)}
@@ -351,7 +355,7 @@ function FaqFormContent() {
                         : 'Delete this question'
                     }
                     aria-label={`Delete question ${index + 1}`}
-                    className="grid size-8 place-items-center rounded-lg text-ink-soft transition hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="grid size-8 place-items-center rounded-lg text-stone-600 transition hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Trash2 className="size-3.5" />
                   </button>
@@ -388,7 +392,7 @@ function FaqFormContent() {
         <button
           type="button"
           onClick={addSub}
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-brand-900/20 py-3 text-xs font-semibold text-ink-soft transition hover:border-gold-500 hover:text-brand-900"
+          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-brand-900/20 py-3 text-xs font-semibold text-stone-600 transition hover:border-gold-500 hover:text-brand-900"
         >
           <Plus className="size-4" /> Add Another Question
         </button>

@@ -86,7 +86,7 @@ export function RichTextEditor({
 
   return (
     <div
-      className="ckeditor4-wrapper overflow-hidden rounded-xl border border-brand-900/15 bg-white text-ink shadow-soft"
+      className="ckeditor4-wrapper overflow-hidden rounded-2xl border border-black/[0.06] bg-white text-stone-900 shadow-soft"
       style={{ ['--ck-min-height' as string]: minHeight }}
     >
       <CKEditor

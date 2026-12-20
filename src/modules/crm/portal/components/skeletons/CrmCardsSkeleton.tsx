@@ -30,7 +30,7 @@ export function CrmCardsSkeleton({
         {cards.map((card) => (
           <div
             key={card}
-            className="overflow-hidden rounded-2xl border border-brand-900/10 bg-white shadow-soft"
+            className="overflow-hidden rounded-3xl border border-black/[0.06] bg-white shadow-soft"
           >
             <SkeletonBlock
               className={cn(
@@ -57,7 +57,7 @@ export function CrmCardsSkeleton({
               </div>
 
               {variant === 'content' ? (
-                <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-brand-900/5 pt-4">
+                <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-black/[0.04] pt-4">
                   <SkeletonBlock className="h-8 w-16 rounded-lg" />
                   <SkeletonBlock className="h-8 w-20 rounded-lg" />
                   <SkeletonBlock className="h-8 w-16 rounded-lg" />

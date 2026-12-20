@@ -98,37 +98,37 @@ export function AssignMidPage() {
             <span className="grid size-9 place-items-center rounded-xl bg-brand-50 text-brand-800">
               <KeyRound className="size-4" />
             </span>
-            <h2 className="font-display text-lg font-bold text-brand-900">Registration Summary</h2>
+            <h2 className="font-display text-lg font-semibold text-stone-900">Registration Summary</h2>
           </div>
 
-          <dl className="grid gap-3 rounded-xl border border-brand-900/10 bg-cream-50/70 p-4 text-sm sm:grid-cols-3">
+          <dl className="grid gap-3 rounded-xl border border-black/[0.06] bg-[#faf9f7] p-4 text-sm sm:grid-cols-3">
             <div>
-              <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+              <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
                 Full Name
               </dt>
-              <dd className="mt-1 font-semibold text-ink">{member?.name || '—'}</dd>
+              <dd className="mt-1 font-semibold text-stone-900">{member?.name || '—'}</dd>
             </div>
             <div>
-              <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+              <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
                 Mobile No
               </dt>
-              <dd className="mt-1 font-semibold text-ink">{member?.user_mobile_number || '—'}</dd>
+              <dd className="mt-1 font-semibold text-stone-900">{member?.user_mobile_number || '—'}</dd>
             </div>
             <div>
-              <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+              <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
                 Paid Amount
               </dt>
-              <dd className="mt-1 font-semibold text-ink">
+              <dd className="mt-1 font-semibold text-stone-900">
                 {Number.isFinite(amount) && amount > 0
                   ? formatINR(amount)
                   : String(member?.priceaga ?? '—')}
               </dd>
             </div>
             <div className="sm:col-span-3">
-              <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+              <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
                 Member Type
               </dt>
-              <dd className="mt-1 font-semibold text-ink">{member?.member_type || '—'}</dd>
+              <dd className="mt-1 font-semibold text-stone-900">{member?.member_type || '—'}</dd>
             </div>
           </dl>
 
@@ -190,14 +190,18 @@ export function AssignMidPage() {
           </div>
         </Card>
 
-        <aside className="h-fit rounded-2xl border border-gold-500/30 bg-cream-100/80 p-5 text-center shadow-soft">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-700">
+        <aside className="relative h-fit overflow-hidden rounded-3xl bg-[#1c1917] p-6 text-center text-white shadow-card">
+          <span
+            className="pointer-events-none absolute -right-8 -top-12 size-36 rounded-full bg-gold-500/25 blur-3xl"
+            aria-hidden="true"
+          />
+          <p className="relative text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-300">
             Suggested MID
           </p>
-          <p className="mt-2 font-display text-4xl font-bold text-brand-900">
+          <p className="relative mt-2 font-display text-4xl font-semibold text-white">
             {data.suggestedMid}
           </p>
-          <p className="mt-2 text-xs text-ink-soft">
+          <p className="relative mt-2 text-xs leading-relaxed text-white/55">
             Based on the latest Membership ID issued by the CRM.
           </p>
         </aside>

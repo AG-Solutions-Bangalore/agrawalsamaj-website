@@ -22,7 +22,7 @@ export function CrmTableSkeleton({
       role="status"
       aria-busy="true"
       aria-label={label}
-      className="rounded-2xl border border-brand-900/10 bg-white p-4 shadow-soft sm:p-5"
+      className="rounded-3xl border border-black/[0.06] bg-white p-4 shadow-soft sm:p-5"
     >
       <span className="sr-only">{label}</span>
 
@@ -36,7 +36,7 @@ export function CrmTableSkeleton({
       <div className="hidden overflow-hidden md:block">
         <table className="w-full min-w-[760px] text-left" aria-hidden="true">
           <thead>
-            <tr className="border-b border-brand-900/10">
+            <tr className="border-b border-black/[0.06]">
               {columnIndexes.map((index) => (
                 <th key={index} className="px-3 py-3">
                   <SkeletonBlock className="h-2.5 w-16" />
@@ -46,7 +46,7 @@ export function CrmTableSkeleton({
           </thead>
           <tbody>
             {rowIndexes.map((row) => (
-              <tr key={row} className="border-b border-brand-900/5 last:border-0">
+              <tr key={row} className="border-b border-black/[0.04] last:border-0">
                 {columnIndexes.map((column) => (
                   <td key={column} className="px-3 py-3.5">
                     <SkeletonBlock
@@ -70,7 +70,7 @@ export function CrmTableSkeleton({
         {rowIndexes.slice(0, 5).map((row) => (
           <div
             key={row}
-            className="rounded-xl border border-brand-900/10 bg-cream-50/60 p-4"
+            className="rounded-2xl border border-black/[0.06] bg-[#faf9f7] p-4"
           >
             <div className="flex items-center justify-between gap-3">
               <SkeletonBlock className="h-4 w-32" />
