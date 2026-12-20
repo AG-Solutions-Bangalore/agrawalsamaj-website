@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import {
   BadgeCheck,
-  Clock,
   Crown,
   Download,
   HeartHandshake,
@@ -10,7 +9,7 @@ import {
   Users,
 } from 'lucide-react'
 import { ButtonLink } from '@/components/ui'
-import { CRM_NAV_GROUPS, ROUTES } from '@/constants'
+import { ROUTES, getCrmNavGroupsForRole } from '@/constants'
 import { getCrmSession, isCrmAdmin, isCrmSuperAdmin } from '../api/crm.api'
 
 const METRIC_CARDS = [
@@ -35,13 +34,6 @@ const METRIC_CARDS = [
     to: ROUTES.crmNewRegistrations,
     icon: UserPlus,
   },
-  {
-    key: 'pending',
-    title: 'Pending MID',
-    description: 'Registrations waiting for a Membership ID.',
-    to: ROUTES.crmPendingMid,
-    icon: Clock,
-  },
 ] as const
 
 export function DashboardPage() {
@@ -49,6 +41,7 @@ export function DashboardPage() {
   const name = session?.user.name || 'Member'
   const admin = isCrmAdmin(session)
   const superAdmin = isCrmSuperAdmin(session)
+  const navGroups = getCrmNavGroupsForRole(session?.user.user_type_id)
 
   return (
     <div className="space-y-6">
@@ -84,24 +77,26 @@ export function DashboardPage() {
         </div>
       </section>
 
-      <section aria-label="Membership lists" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {METRIC_CARDS.map((card) => {
-          const Icon = card.icon
-          return (
-            <Link
-              key={card.key}
-              to={card.to}
-              className="group rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-card"
-            >
-              <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-800 transition group-hover:bg-brand-800 group-hover:text-cream-50">
-                <Icon className="size-5" />
-              </span>
-              <h2 className="mt-4 font-display text-lg font-bold text-brand-900">{card.title}</h2>
-              <p className="mt-1 text-xs leading-relaxed text-ink-soft">{card.description}</p>
-            </Link>
-          )
-        })}
-      </section>
+      {admin ? (
+        <section aria-label="Membership lists" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {METRIC_CARDS.map((card) => {
+            const Icon = card.icon
+            return (
+              <Link
+                key={card.key}
+                to={card.to}
+                className="group rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-card"
+              >
+                <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-800 transition group-hover:bg-brand-800 group-hover:text-cream-50">
+                  <Icon className="size-5" />
+                </span>
+                <h2 className="mt-4 font-display text-lg font-bold text-brand-900">{card.title}</h2>
+                <p className="mt-1 text-xs leading-relaxed text-ink-soft">{card.description}</p>
+              </Link>
+            )
+          })}
+        </section>
+      ) : null}
 
       <section className="grid gap-4 md:grid-cols-2">
         <div className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6">
@@ -121,46 +116,50 @@ export function DashboardPage() {
             </ButtonLink>
           </div>
         </div>
-        <div className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6">
-          <div className="flex items-center gap-2">
-            <HeartHandshake className="size-4 text-brand-700" />
-            <h2 className="font-display text-lg font-bold text-brand-900">Community Events</h2>
+        {admin ? (
+          <div className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6">
+            <div className="flex items-center gap-2">
+              <HeartHandshake className="size-4 text-brand-700" />
+              <h2 className="font-display text-lg font-bold text-brand-900">Community Events</h2>
+            </div>
+            <p className="mt-1 text-sm text-ink-soft">
+              Browse Mahila Mandal and Samaj events registered with the CRM.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <ButtonLink to={ROUTES.crmMahilaEvents} variant="outline" size="sm">
+                Mahila events
+              </ButtonLink>
+              <ButtonLink to={ROUTES.crmSamajEvents} variant="outline" size="sm">
+                Samaj events
+              </ButtonLink>
+            </div>
           </div>
-          <p className="mt-1 text-sm text-ink-soft">
-            Browse Mahila Mandal and Samaj events registered with the CRM.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <ButtonLink to={ROUTES.crmMahilaEvents} variant="outline" size="sm">
-              Mahila events
-            </ButtonLink>
-            <ButtonLink to={ROUTES.crmSamajEvents} variant="outline" size="sm">
-              Samaj events
-            </ButtonLink>
-          </div>
-        </div>
+        ) : null}
       </section>
 
       <section className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6">
         <h2 className="font-display text-lg font-bold text-brand-900">Quick Navigation</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {CRM_NAV_GROUPS.filter((group) => group.label !== 'Overview').map((group) => (
-            <div key={group.label}>
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
-                {group.label}
-              </p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {group.items.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className="rounded-full border border-brand-900/10 px-3 py-1 text-xs font-semibold text-brand-800 transition hover:border-brand-700 hover:bg-brand-50"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
+          {navGroups
+            .filter((group) => group.label !== 'Overview')
+            .map((group) => (
+              <div key={group.label}>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+                  {group.label}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {group.items.map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      className="rounded-full border border-brand-900/10 px-3 py-1 text-xs font-semibold text-brand-800 transition hover:border-brand-700 hover:bg-brand-50"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
         </div>
       </section>
     </div>

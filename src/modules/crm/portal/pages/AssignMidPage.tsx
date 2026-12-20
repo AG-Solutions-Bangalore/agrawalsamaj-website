@@ -1,20 +1,16 @@
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, KeyRound, Save } from 'lucide-react'
-import { PageError, PageLoading } from '@/components/common'
+import { PageError } from '@/components/common'
 import { Button, Card, Field, Input } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import { ApiError } from '@/lib/http-client'
 import { validateDigits } from '@/lib/validation'
 import { formatINR } from '@/lib/utils'
 import { useLoader } from '@/lib/use-loader'
-import {
-  assignCrmMid,
-  fetchCrmMidData,
-  getCrmSession,
-  isCrmSuperAdmin,
-} from '../api/crm.api'
+import { assignCrmMid, fetchCrmMidData } from '../api/crm.api'
 import { CrmPageHeader } from '../components/CrmPageHeader'
+import { CrmFormSkeleton } from '../components/skeletons'
 import type { CrmMidData } from '../types'
 
 export function AssignMidPage() {
@@ -22,7 +18,6 @@ export function AssignMidPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: string } | null)?.from
-  const superAdmin = isCrmSuperAdmin(getCrmSession())
 
   const [userMid, setUserMid] = useState('')
   const [amountNum, setAmountNum] = useState('')
@@ -34,21 +29,6 @@ export function AssignMidPage() {
     id,
   )
 
-  if (!superAdmin) {
-    return (
-      <div>
-        <CrmPageHeader
-          title="Assign New MID"
-          backTo={from ?? ROUTES.crmNewRegistrations}
-          backLabel="Back"
-        />
-        <Card className="p-6 text-sm text-ink-soft shadow-soft">
-          Only a super admin can assign a Membership ID.
-        </Card>
-      </div>
-    )
-  }
-
   if (loadError) {
     return (
       <PageError
@@ -57,7 +37,17 @@ export function AssignMidPage() {
       />
     )
   }
-  if (!data) return <PageLoading label="Loading registration..." />
+  if (!data) {
+    return (
+      <CrmFormSkeleton
+        withHeader
+        withActions={false}
+        sections={2}
+        fieldsPerSection={4}
+        label="Loading registration..."
+      />
+    )
+  }
 
   const member = data.member
   const amount = Number(member?.priceaga)

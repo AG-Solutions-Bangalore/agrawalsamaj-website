@@ -1,12 +1,13 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Pencil, Plus, RefreshCw } from 'lucide-react'
-import { PageError, PageLoading } from '@/components/common'
+import { PageError } from '@/components/common'
 import { Button, ButtonLink } from '@/components/ui'
 import { ROUTES, buildRoutePath } from '@/constants'
 import { formatDate } from '@/lib/utils'
 import { useLoader } from '@/lib/use-loader'
 import { fetchCrmFamilyMembers } from '../api/crm.api'
 import { CrmPageHeader } from '../components/CrmPageHeader'
+import { CrmTableSkeleton } from '../components/skeletons'
 import type { CrmFamilyMember } from '../types'
 
 export function FamilyMemberListPage() {
@@ -42,7 +43,12 @@ export function FamilyMemberListPage() {
           onRetry={reload}
         />
       ) : data === null ? (
-        <PageLoading label="Loading family members..." />
+        <CrmTableSkeleton
+          rows={6}
+          columns={7}
+          showSearch={false}
+          label="Loading family members..."
+        />
       ) : rows.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-brand-900/15 bg-white px-4 py-14 text-center shadow-soft">
           <p className="text-sm font-semibold text-ink-soft">

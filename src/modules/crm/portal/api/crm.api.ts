@@ -136,6 +136,11 @@ async function crmRequest<T>(endpoint: string, init: RequestInit = {}): Promise<
   }
 }
 
+/** Authenticated GET against the CRM API with the active session token. */
+export function crmGet<T>(endpoint: string, init: RequestInit = {}): Promise<T> {
+  return crmRequest<T>(endpoint, { ...init, method: 'GET' })
+}
+
 function crmPut<T>(endpoint: string, payload: unknown): Promise<T> {
   return crmRequest<T>(endpoint, {
     method: 'PUT',
@@ -368,7 +373,12 @@ export async function fetchCrmProfile(): Promise<CrmMember> {
     method: 'GET',
   })
   const scope = (unwrap(response).data ?? response) as Record<string, unknown>
-  return (scope?.userdata ?? {}) as CrmMember
+  // Live `fetch-web-register-user-edit` returns user fields directly under
+  // `data` (with a sibling `image_url` array); older/reference shapes nested
+  // them under `data.userdata`, so support both.
+  const nested = scope?.userdata as Record<string, unknown> | undefined
+  if (nested && typeof nested === 'object') return nested as CrmMember
+  return (scope ?? {}) as CrmMember
 }
 
 export async function updateCrmProfile(

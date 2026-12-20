@@ -13,7 +13,7 @@ import {
   Printer,
   Users,
 } from 'lucide-react'
-import { PageError, PageLoading } from '@/components/common'
+import { PageError } from '@/components/common'
 import { Badge, Button } from '@/components/ui'
 import { API_CONFIG, ROUTES, buildRoutePath } from '@/constants'
 import { formatDate } from '@/lib/utils'
@@ -24,6 +24,7 @@ import {
   isCrmSuperAdmin,
 } from '../api/crm.api'
 import { CrmPageHeader } from '../components/CrmPageHeader'
+import { CrmDetailSkeleton } from '../components/skeletons'
 import { apiAssetUrl } from '../components/useFilePreview'
 import type { CrmFamilyMember, CrmMember, CrmMemberView } from '../types'
 
@@ -83,6 +84,7 @@ export function MemberViewPage() {
   const state = location.state as { from?: string } | null
   const from = state?.from ?? ROUTES.crmNewRegistrations
   const superAdmin = isCrmSuperAdmin(getCrmSession())
+  const canAssignMid = superAdmin || from === ROUTES.crmPendingMid
 
   const { data, error, reload } = useLoader<CrmMemberView>(
     () => fetchCrmMemberView(id),
@@ -97,7 +99,7 @@ export function MemberViewPage() {
       />
     )
   }
-  if (!data) return <PageLoading label="Loading member profile..." />
+  if (!data) return <CrmDetailSkeleton label="Loading member profile..." />
 
   const member: CrmMember = data.member ?? {}
   const family: CrmFamilyMember[] = data.family ?? []
@@ -123,7 +125,7 @@ export function MemberViewPage() {
             >
               <Pencil className="size-3.5" /> Edit
             </Button>
-            {superAdmin ? (
+            {canAssignMid ? (
               <Button
                 variant="outline"
                 size="sm"
@@ -132,9 +134,17 @@ export function MemberViewPage() {
                 <KeyRound className="size-3.5" /> Assign MID
               </Button>
             ) : null}
-            <Button variant="outline" size="sm" onClick={() => window.print()}>
-              <Printer className="size-3.5" /> Print
-            </Button>
+            {superAdmin ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  navigate(buildRoutePath(ROUTES.crmMemberPrint, { id }), { state: { from } })
+                }
+              >
+                <Printer className="size-3.5" /> Print
+              </Button>
+            ) : null}
           </>
         }
       />
@@ -211,7 +221,7 @@ export function MemberViewPage() {
               <InfoItem label="Father Mobile" value={member.father_mobile} />
               {member.married === 'Yes' ? (
                 <>
-                  <InfoItem label="Anniversary Date" value={dateValue(member.f_mannidate ?? member.anniversary_date)} />
+                  <InfoItem label="Anniversary Date" value={dateValue(member.anniversary_date)} />
                   <InfoItem label="Spouse Name" value={member.spouse_name} />
                   <InfoItem label="Spouse Mobile" value={member.spouse_mobile} />
                   <InfoItem label="Spouse DOB" value={dateValue(member.spouse_dob)} />

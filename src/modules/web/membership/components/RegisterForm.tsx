@@ -21,7 +21,6 @@ import {
   createEmptyRegisterForm,
   fetchGotras,
   fetchStates,
-  getProofNumberConfig,
   isRegisterSuccess,
   readApiMessage,
   sendRegisterOtp,
@@ -101,9 +100,7 @@ export function RegisterForm() {
 
     const next = { ...values, [name]: value }
 
-    // Parent fields control whether their dependent fields are enabled.
-    // Clearing a parent also clears its child values and errors.
-    if (name === 'user_proof_identification') next.user_pan_no = ''
+    // Clearing a parent hides its dependent fields, so drop their values too.
     if (name === 'married' && value !== 'Yes') {
       next.spouse_name = ''
       next.spouse_mobile = ''
@@ -114,18 +111,11 @@ export function RegisterForm() {
       next.org_name = ''
       next.org_type = ''
     }
-    if (name === 'org_name' && !value.trim()) next.org_type = ''
-    if (name === 'f_mintroby' && !value.trim()) {
-      next.f_mmemno = ''
-      next.f_mintrophone = ''
-      next.f_mintroadd = ''
-    }
 
     const nextErrors: RegisterFieldErrors = {
       ...errors,
       [name]: validateRegisterField(name, next),
     }
-    if (name === 'user_proof_identification') delete nextErrors.user_pan_no
     if (name === 'married' && value !== 'Yes') {
       delete nextErrors.spouse_name
       delete nextErrors.spouse_mobile
@@ -136,12 +126,6 @@ export function RegisterForm() {
       delete nextErrors.org_name
       delete nextErrors.org_type
     }
-    if (name === 'org_name' && !value.trim()) delete nextErrors.org_type
-    if (name === 'f_mintroby' && !value.trim()) {
-      delete nextErrors.f_mmemno
-      delete nextErrors.f_mintrophone
-      delete nextErrors.f_mintroadd
-    }
 
     setValues(next)
     setErrors(nextErrors)
@@ -149,12 +133,7 @@ export function RegisterForm() {
   }
 
   function handleProofNumberInput(raw: string) {
-    const config = getProofNumberConfig(values.user_proof_identification)
-    let value = raw
-    if (config.numericOnly) value = value.replace(/\D/g, '')
-    if (config.alphanumericOnly) value = value.replace(/[^A-Za-z0-9]/g, '')
-    if (config.uppercase) value = value.toUpperCase()
-    updateField('user_pan_no', value)
+    updateField('user_pan_no', raw.toUpperCase())
   }
 
   function handleInput(event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
@@ -473,9 +452,6 @@ export function RegisterForm() {
   }
 
   function renderDocumentsStep() {
-    const proofConfig = getProofNumberConfig(values.user_proof_identification)
-    const proofSelected = Boolean(values.user_proof_identification)
-
     return (
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
@@ -495,31 +471,17 @@ export function RegisterForm() {
           </Select>
         </Field>
 
-        <Field
-          label={proofConfig.label}
-          required={proofSelected}
-          error={fieldError('user_pan_no')}
-          hint={proofConfig.hint}
-        >
+        <Field label="PAN No" required error={fieldError('user_pan_no')}>
           <Input
             id="user_pan_no"
             name="user_pan_no"
             value={values.user_pan_no}
             onChange={(event) => handleProofNumberInput(event.target.value)}
-            maxLength={proofConfig.maxLength}
-            inputMode={proofConfig.numericOnly ? 'numeric' : 'text'}
-            placeholder={proofConfig.placeholder}
-            disabled={!proofSelected}
-            className={proofConfig.uppercase ? 'uppercase' : undefined}
-            aria-describedby="user_pan_no_hint"
+            maxLength={10}
+            placeholder="ABCDE1234F"
+            className="uppercase"
           />
         </Field>
-
-        <p className="-mt-2 text-xs text-muted sm:col-span-2">
-          {proofSelected
-            ? `You selected ${values.user_proof_identification}. Make sure the number matches the uploaded document.`
-            : 'Select a proof identification type above to enable the proof number field.'}
-        </p>
 
         <Field
           label="Upload Document Proof"
@@ -562,25 +524,17 @@ export function RegisterForm() {
           </Select>
         </Field>
 
-        {values.married !== 'No' ? (
+        {values.married === 'Yes' ? (
           <>
-            {values.married !== 'Yes' ? (
-              <p className="rounded-xl border border-dashed border-brand-900/15 bg-cream-50 px-3 py-2 text-xs text-muted sm:col-span-2 lg:col-span-3">
-                Select <span className="font-bold text-brand-800">Yes</span> in “Are you
-                married?” to unlock the spouse details below.
-              </p>
-            ) : null}
-            <Field label="Spouse Name" required={values.married === 'Yes'} error={fieldError('spouse_name')}>
+            <Field label="Spouse Name" error={fieldError('spouse_name')}>
               <Input
                 id="spouse_name"
                 name="spouse_name"
                 value={values.spouse_name}
                 onChange={handleInput}
-                disabled={values.married !== 'Yes'}
-                placeholder={values.married === 'Yes' ? undefined : 'Select Yes above first'}
               />
             </Field>
-            <Field label="Spouse Mobile No" required={values.married === 'Yes'} error={fieldError('spouse_mobile')}>
+            <Field label="Spouse Mobile No" error={fieldError('spouse_mobile')}>
               <Input
                 id="spouse_mobile"
                 name="spouse_mobile"
@@ -589,10 +543,9 @@ export function RegisterForm() {
                 maxLength={10}
                 value={values.spouse_mobile}
                 onChange={handleInput}
-                disabled={values.married !== 'Yes'}
               />
             </Field>
-            <Field label="Spouse DOB" required={values.married === 'Yes'} error={fieldError('spouse_dob')}>
+            <Field label="Spouse DOB" error={fieldError('spouse_dob')}>
               <Input
                 id="spouse_dob"
                 name="spouse_dob"
@@ -600,14 +553,9 @@ export function RegisterForm() {
                 max={TODAY_ISO}
                 value={values.spouse_dob}
                 onChange={handleInput}
-                disabled={values.married !== 'Yes'}
               />
             </Field>
-            <Field
-              label="Spouse Anniversary Date"
-              required={values.married === 'Yes'}
-              error={fieldError('f_mannidate')}
-            >
+            <Field label="Spouse Anniversary Date" error={fieldError('f_mannidate')}>
               <Input
                 id="f_mannidate"
                 name="f_mannidate"
@@ -615,7 +563,6 @@ export function RegisterForm() {
                 max={TODAY_ISO}
                 value={values.f_mannidate}
                 onChange={handleInput}
-                disabled={values.married !== 'Yes'}
               />
             </Field>
           </>
@@ -805,9 +752,7 @@ export function RegisterForm() {
   }
 
   function renderIntroStep() {
-    const introducerReady = values.f_mintroby.trim().length > 0
     const orgSelected = values.f_motherorga === 'Yes'
-    const orgNameReady = values.org_name.trim().length > 0
 
     return (
       <div className="space-y-8">
@@ -817,7 +762,6 @@ export function RegisterForm() {
             required
             error={fieldError('f_mintroby')}
             className="sm:col-span-2"
-            hint="Fill this first to enable the introducer's membership, phone and address fields."
           >
             <Input
               id="f_mintroby"
@@ -826,28 +770,16 @@ export function RegisterForm() {
               onChange={handleInput}
             />
           </Field>
-          <Field
-            label="Membership No. of Introducer"
-            required={introducerReady}
-            error={fieldError('f_mmemno')}
-            hint={introducerReady ? undefined : 'Enter Introduced By name first'}
-          >
+          <Field label="Membership No. of Introducer" required error={fieldError('f_mmemno')}>
             <Input
               id="f_mmemno"
               name="f_mmemno"
               inputMode="numeric"
               value={values.f_mmemno}
               onChange={handleInput}
-              disabled={!introducerReady}
-              placeholder={introducerReady ? undefined : 'Locked'}
             />
           </Field>
-          <Field
-            label="Phone No. of Introducer"
-            required={introducerReady}
-            error={fieldError('f_mintrophone')}
-            hint={introducerReady ? undefined : 'Enter Introduced By name first'}
-          >
+          <Field label="Phone No. of Introducer" required error={fieldError('f_mintrophone')}>
             <Input
               id="f_mintrophone"
               name="f_mintrophone"
@@ -856,29 +788,23 @@ export function RegisterForm() {
               maxLength={10}
               value={values.f_mintrophone}
               onChange={handleInput}
-              disabled={!introducerReady}
-              placeholder={introducerReady ? undefined : 'Locked'}
             />
           </Field>
           <Field
             label="Address of Introducer"
-            required={introducerReady}
+            required
             error={fieldError('f_mintroadd')}
             className="sm:col-span-2"
-            hint={introducerReady ? undefined : 'Enter Introduced By name first'}
           >
             <Input
               id="f_mintroadd"
               name="f_mintroadd"
               value={values.f_mintroadd}
               onChange={handleInput}
-              disabled={!introducerReady}
-              placeholder={introducerReady ? undefined : 'Locked'}
             />
           </Field>
           <Field
             label="Member of any Other Organizations"
-            required
             error={fieldError('f_motherorga')}
           >
             <Select
@@ -892,50 +818,22 @@ export function RegisterForm() {
             </Select>
           </Field>
 
-          {values.f_motherorga !== 'No' ? (
+          {orgSelected ? (
             <>
-              {!orgSelected ? (
-                <p className="rounded-xl border border-dashed border-brand-900/15 bg-cream-50 px-3 py-2 text-xs text-muted sm:col-span-2 lg:col-span-4">
-                  Select <span className="font-bold text-brand-800">Yes</span> in “Member of any
-                  Other Organizations” to unlock the organization details below.
-                </p>
-              ) : null}
-              <Field
-                label="Organization Name"
-                required={orgSelected}
-                error={fieldError('org_name')}
-                hint={orgSelected ? undefined : 'Select Yes above first'}
-              >
+              <Field label="Organization Name" required error={fieldError('org_name')}>
                 <Input
                   id="org_name"
                   name="org_name"
                   value={values.org_name}
                   onChange={handleInput}
-                  disabled={!orgSelected}
-                  placeholder={orgSelected ? undefined : 'Locked'}
                 />
               </Field>
-              <Field
-                label="Organization Type"
-                required={orgSelected}
-                error={fieldError('org_type')}
-                hint={
-                  !orgSelected
-                    ? 'Select Yes above first'
-                    : orgNameReady
-                      ? undefined
-                      : 'Enter Organization Name first'
-                }
-              >
+              <Field label="Organization Type" required error={fieldError('org_type')}>
                 <Input
                   id="org_type"
                   name="org_type"
                   value={values.org_type}
                   onChange={handleInput}
-                  disabled={!orgSelected || !orgNameReady}
-                  placeholder={
-                    !orgSelected || !orgNameReady ? 'Locked' : undefined
-                  }
                 />
               </Field>
             </>

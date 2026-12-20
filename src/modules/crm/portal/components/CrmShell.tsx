@@ -2,13 +2,19 @@ import { useState, type ComponentType } from 'react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
   BadgeCheck,
+  Building2,
   CalendarDays,
   Clock,
   Crown,
   Download,
+  FileText,
   HeartHandshake,
+  HelpCircle,
+  Image,
   LayoutDashboard,
   LogOut,
+  MessageSquare,
+  Tags,
   UserPlus,
   UserRound,
   Users,
@@ -17,9 +23,10 @@ import { Logo } from '@/components/common'
 import { Button } from '@/components/ui'
 import {
   API_CONFIG,
-  CRM_NAV_GROUPS,
   ORGANIZATION,
   ROUTES,
+  getCrmNavGroupsForRole,
+  type CrmNavGroup,
   type CrmNavIconKey,
 } from '@/constants'
 import { cn, getInitials } from '@/lib/utils'
@@ -37,6 +44,12 @@ const NAV_ICONS: Record<CrmNavIconKey, ComponentType<{ className?: string }>> = 
   reports: Download,
   mahila: HeartHandshake,
   samaj: CalendarDays,
+  blog: FileText,
+  client: Building2,
+  gallery: Image,
+  testimonial: MessageSquare,
+  faq: HelpCircle,
+  category: Tags,
 }
 
 function roleLabel(session: CrmSession): string {
@@ -50,15 +63,15 @@ function roleLabel(session: CrmSession): string {
   }
 }
 
-function NavGroups({ onNavigate }: { onNavigate?: () => void }) {
+function NavGroups({ groups, onNavigate }: { groups: CrmNavGroup[]; onNavigate?: () => void }) {
   return (
-    <nav aria-label="CRM sections" className="space-y-5">
-      {CRM_NAV_GROUPS.map((group) => (
+    <nav aria-label="CRM sections" className="space-y-4 pb-2">
+      {groups.map((group) => (
         <div key={group.label}>
           <p className="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-cream-100/45">
             {group.label}
           </p>
-          <div className="mt-2 space-y-1">
+          <div className="mt-1.5 space-y-0.5">
             {group.items.map((item) => {
               const Icon = NAV_ICONS[item.icon]
               return (
@@ -69,7 +82,7 @@ function NavGroups({ onNavigate }: { onNavigate?: () => void }) {
                   onClick={onNavigate}
                   className={({ isActive }) =>
                     cn(
-                      'flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold transition',
+                      'group relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold transition',
                       isActive
                         ? 'bg-cream-100/12 text-cream-50 shadow-inner'
                         : 'text-cream-100/70 hover:bg-cream-100/8 hover:text-cream-50',
@@ -125,6 +138,8 @@ export function CrmShell() {
     return <Navigate to={ROUTES.login} replace />
   }
 
+  const navGroups = getCrmNavGroupsForRole(session.user.user_type_id)
+
   function handleLogout() {
     clearCrmSession()
     setSession(null)
@@ -134,7 +149,7 @@ export function CrmShell() {
   return (
     <div className="min-h-screen bg-cream-100">
       {/* Mobile header */}
-      <header className="sticky top-0 z-40 border-b border-brand-950/20 bg-brand-950 text-cream-50 lg:hidden">
+      <header className="sticky top-0 z-40 border-b border-brand-950/20 bg-brand-950 text-cream-50 lg:hidden print:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <Logo tone="light" compact />
           <div className="flex items-center gap-2">
@@ -152,8 +167,11 @@ export function CrmShell() {
             </Button>
           </div>
         </div>
-        <div className="flex gap-1 overflow-x-auto px-3 pb-3" aria-label="CRM sections">
-          {CRM_NAV_GROUPS.flatMap((group) => group.items).map((item) => {
+        <div
+          className="flex gap-1 overflow-x-auto px-3 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          aria-label="CRM sections"
+        >
+          {navGroups.flatMap((group) => group.items).map((item) => {
             const Icon = NAV_ICONS[item.icon]
             return (
               <NavLink
@@ -177,17 +195,23 @@ export function CrmShell() {
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1500px]">
+      <div className="flex w-full">
         {/* Desktop sidebar */}
-        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-brand-950 p-5 text-cream-50 lg:flex">
+        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-gradient-to-b from-brand-950 via-brand-950 to-brand-900 p-5 text-cream-50 shadow-[4px_0_24px_-12px_rgba(0,0,0,0.45)] lg:flex print:hidden">
           <Logo tone="light" compact to={ROUTES.crm} />
           <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300">
             {ORGANIZATION.shortName} CRM
           </p>
-          <div className="mt-6 flex-1 overflow-y-auto pr-1">
-            <NavGroups />
+          <div className="relative mt-5 min-h-0 flex-1">
+            <div className="h-full overflow-y-auto overscroll-contain pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <NavGroups groups={navGroups} />
+            </div>
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-brand-950 to-transparent"
+              aria-hidden="true"
+            />
           </div>
-          <div className="mt-6 space-y-3 border-t border-cream-100/10 pt-4">
+          <div className="mt-5 space-y-3 border-t border-cream-100/10 pt-4">
             <SessionBadge session={session} />
             <Button
               variant="outline"

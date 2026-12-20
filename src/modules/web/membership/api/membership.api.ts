@@ -164,66 +164,6 @@ export function createEmptyRegisterForm(priceaga: string): RegisterFormValues {
   }
 }
 
-export interface ProofNumberConfig {
-  label: string
-  placeholder: string
-  hint: string
-  maxLength: number
-  numericOnly: boolean
-  alphanumericOnly: boolean
-  uppercase: boolean
-}
-
-/**
- * The proof number stored in `user_pan_no` adapts to the selected proof
- * identification type, so an Aadhaar card asks for an Aadhaar number instead
- * of "PAN No".
- */
-export function getProofNumberConfig(proofType: string): ProofNumberConfig {
-  switch (proofType) {
-    case 'Aadhar Card':
-      return {
-        label: 'Aadhaar Number',
-        placeholder: '12-digit Aadhaar number',
-        hint: 'Enter the 12-digit Aadhaar number printed on your card.',
-        maxLength: 12,
-        numericOnly: true,
-        alphanumericOnly: false,
-        uppercase: false,
-      }
-    case 'Pan Card':
-      return {
-        label: 'PAN Number',
-        placeholder: 'ABCDE1234F',
-        hint: '10-character PAN, for example ABCDE1234F.',
-        maxLength: 10,
-        numericOnly: false,
-        alphanumericOnly: true,
-        uppercase: true,
-      }
-    case 'PassPort':
-      return {
-        label: 'Passport Number',
-        placeholder: 'e.g. A1234567',
-        hint: '6 to 12 letters and numbers as printed on your passport.',
-        maxLength: 12,
-        numericOnly: false,
-        alphanumericOnly: true,
-        uppercase: true,
-      }
-    default:
-      return {
-        label: 'Proof Number',
-        placeholder: 'Select a proof type first',
-        hint: 'Choose a proof identification type above to enable this field.',
-        maxLength: 12,
-        numericOnly: false,
-        alphanumericOnly: false,
-        uppercase: false,
-      }
-  }
-}
-
 /**
  * The live API answers OTP-send with `code: 201` and registration with `200`,
  * so any 2xx code is treated as success (200 / "200" / 201 / "201" ...).
@@ -279,7 +219,10 @@ export function validateRegisterField(
       return validateTextRule(value, {
         label: 'Name',
         minLength: 2,
-        messages: { required: 'Name is required' },
+        messages: {
+          required: 'Name is required',
+          min: 'Name must be at least 2 characters',
+        },
       })
     case 'user_gender':
       return validateTextRule(value, {
@@ -326,31 +269,13 @@ export function validateRegisterField(
         label: 'Proof Identification',
         messages: { required: 'Proof Identification is required' },
       })
-    case 'user_pan_no': {
-      const proofType = values.user_proof_identification
-      // The proof number only becomes active after a proof type is chosen.
-      if (!proofType) return undefined
-      const config = getProofNumberConfig(proofType)
-      if (proofType === 'Aadhar Card') {
-        return validatePattern(value, {
-          pattern: /^\d{12}$/,
-          requiredMessage: `${config.label} is required`,
-          message: 'Enter a valid 12-digit Aadhaar number',
-        })
-      }
-      if (proofType === 'Pan Card') {
-        return validatePattern(value, {
-          pattern: /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/,
-          requiredMessage: `${config.label} is required`,
-          message: 'Enter a valid PAN (e.g., ABCDE1234F)',
-        })
-      }
+    case 'user_pan_no':
       return validatePattern(value, {
-        pattern: /^[A-Z0-9]{6,12}$/,
-        requiredMessage: `${config.label} is required`,
-        message: 'Enter a valid passport number (6 to 12 letters/numbers)',
+        pattern: /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/,
+        required: true,
+        requiredMessage: 'PAN No is required',
+        message: 'Enter a valid PAN (e.g., ABCDE1234F)',
       })
-    }
     case 'father_name':
       return validateTextRule(value, {
         label: 'Father Name',
@@ -381,7 +306,10 @@ export function validateRegisterField(
       return validateTextRule(value, {
         label: 'Native Place',
         minLength: 2,
-        messages: { required: 'Native Place is required' },
+        messages: {
+          required: 'Native Place is required',
+          min: 'Native Place must be at least 2 characters',
+        },
       })
     case 'residential_add':
       return validateTextRule(value, {
@@ -396,13 +324,19 @@ export function validateRegisterField(
       return validateTextRule(value, {
         label: 'Residential Landmark',
         minLength: 2,
-        messages: { min: 'Landmark must be at least 2 characters' },
+        messages: {
+          required: 'Residential Landmark is required',
+          min: 'Landmark must be at least 2 characters',
+        },
       })
     case 'residential_city':
       return validateTextRule(value, {
         label: 'Residential City',
         minLength: 2,
-        messages: { min: 'City must be at least 2 characters' },
+        messages: {
+          required: 'Residential City is required',
+          min: 'City must be at least 2 characters',
+        },
       })
     case 'residential_pin':
       return validatePattern(value, {
@@ -427,84 +361,68 @@ export function validateRegisterField(
       return validateTextRule(value, {
         label: 'Introduced By (Member Name)',
         minLength: 2,
-        messages: { min: 'Introducer name must be at least 2 characters' },
+        messages: {
+          required: 'Introduced By (Member Name) is required',
+          min: 'Introducer name must be at least 2 characters',
+        },
       })
     case 'f_mmemno':
-      if (!values.f_mintroby.trim()) return undefined
       return validateTextRule(value, {
         label: 'Membership No. of Introducer',
+        messages: { required: 'Membership No. of Introducer is required' },
       })
     case 'f_mintrophone':
-      if (!values.f_mintroby.trim()) return undefined
       return validateDigits(value, {
         length: 10,
         requiredMessage: 'Phone No. of Introducer is required',
         lengthMessage: 'Phone No. of Introducer must be 10 digits',
       })
     case 'f_mintroadd':
-      if (!values.f_mintroby.trim()) return undefined
       return validateTextRule(value, {
         label: 'Address of Introducer',
         minLength: 3,
-        messages: { min: 'Address must be at least 3 characters' },
+        messages: {
+          required: 'Address of Introducer is required',
+          min: 'Address must be at least 3 characters',
+        },
       })
     case 'married':
-      return validateTextRule(value, {
-        label: 'Marital status',
-        messages: { required: 'Marital status is required' },
-      })
     case 'donate_blood':
-      return validateTextRule(value, {
-        label: 'Blood donation preference',
-        messages: { required: 'Please select whether you can donate blood' },
-      })
     case 'mailaddress':
-      return validateTextRule(value, {
-        label: 'Mail Address',
-        messages: { required: 'Mail Address is required' },
-      })
     case 'f_motherorga':
-      return validateTextRule(value, {
-        label: 'Other organization membership',
-        messages: { required: 'Please select an option' },
-      })
+    case 'f_mblood':
+    case 'office_add':
+    case 'office_landmark':
+    case 'office_city':
+    case 'office_pin':
+    case 'office_phone':
+    case 'priceaga':
+      return undefined
     case 'spouse_name':
       if (values.married !== 'Yes') return undefined
-      return validateTextRule(value, { label: 'Spouse Name' })
+      return undefined
     case 'spouse_mobile':
       if (values.married !== 'Yes') return undefined
-      return validateDigits(value, {
-        length: 10,
-        requiredMessage: 'Spouse Mobile No is required',
-        lengthMessage: 'Enter a 10-digit mobile number starting with 6-9',
-        pattern: /^[6-9]\d{9}$/,
-        patternMessage: 'Enter a 10-digit mobile number starting with 6-9',
-      })
+      if (value && !/^[6-9]\d{9}$/.test(value))
+        return 'Enter a 10-digit mobile number starting with 6-9'
+      return undefined
     case 'spouse_dob':
       if (values.married !== 'Yes') return undefined
-      return validateDateRule(value, {
-        label: 'Spouse DOB',
-        futureMessage: 'Date of Birth cannot be in the future',
-      })
+      if (value && new Date(value) > new Date()) return 'Date of Birth cannot be in the future'
+      return undefined
     case 'f_mannidate':
       if (values.married !== 'Yes') return undefined
-      return validateDateRule(value, {
-        label: 'Anniversary date',
-        futureMessage: 'Anniversary date cannot be in the future',
-      })
+      if (value && new Date(value) > new Date())
+        return 'Anniversary date cannot be in the future'
+      return undefined
     case 'org_name':
       if (values.f_motherorga !== 'Yes') return undefined
-      return validateTextRule(value, {
-        label: 'Organization Name',
-        messages: { required: 'Organization Name is required' },
-      })
+      if (!value.trim()) return 'Organization Name is required'
+      return undefined
     case 'org_type':
       if (values.f_motherorga !== 'Yes') return undefined
-      if (!values.org_name.trim()) return undefined
-      return validateTextRule(value, {
-        label: 'Organization Type',
-        messages: { required: 'Organization Type is required' },
-      })
+      if (!value.trim()) return 'Organization Type is required'
+      return undefined
     default:
       return undefined
   }
@@ -537,7 +455,6 @@ const REQUIRED_FIELDS: RegisterFieldName[] = [
   'married',
   'donate_blood',
   'mailaddress',
-  'f_motherorga',
 ]
 
 /** Full submit validation, matching the reference `validateForm`. */
@@ -548,12 +465,6 @@ export function validateRegisterForm(
   const errors: RegisterFieldErrors = {}
 
   for (const field of REQUIRED_FIELDS) {
-    const error = validateRegisterField(field, values)
-    if (error) errors[field] = error
-  }
-
-  // Optional fields still have format rules when filled in.
-  for (const field of ['f_mfdob', 'f_mannidate', 'spouse_dob'] as const) {
     const error = validateRegisterField(field, values)
     if (error) errors[field] = error
   }

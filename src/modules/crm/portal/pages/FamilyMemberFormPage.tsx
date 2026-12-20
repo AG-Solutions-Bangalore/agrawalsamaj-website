@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Plus, Save, Trash2 } from 'lucide-react'
-import { PageError, PageLoading } from '@/components/common'
+import { PageError } from '@/components/common'
 import { Button, Field, Input, Select } from '@/components/ui'
 import { GENDER_OPTIONS, ROUTES } from '@/constants'
 import { ApiError } from '@/lib/http-client'
@@ -16,6 +16,7 @@ import {
   updateCrmFamilyMember,
 } from '../api/crm.api'
 import { CrmPageHeader } from '../components/CrmPageHeader'
+import { CrmFormSkeleton } from '../components/skeletons'
 import type { CrmFamilyMember, FamilyMemberDraft } from '../types'
 
 interface FamilyMemberFormPageProps {
@@ -119,7 +120,15 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
     )
   }
   if (mode === 'edit' && loading) {
-    return <PageLoading label="Loading family member..." />
+    return (
+      <CrmFormSkeleton
+        withHeader
+        withActions
+        sections={1}
+        fieldsPerSection={4}
+        label="Loading family member..."
+      />
+    )
   }
 
   function updateRow(index: number, field: keyof FamilyMemberDraft, value: string) {

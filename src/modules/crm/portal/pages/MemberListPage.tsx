@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Eye, KeyRound, Pencil, RefreshCw, Search } from 'lucide-react'
-import { PageError, PageLoading } from '@/components/common'
+import { Eye, KeyRound, Pencil, Printer, RefreshCw, Search } from 'lucide-react'
+import { PageError } from '@/components/common'
 import { Button, Input } from '@/components/ui'
 import { ROUTES, buildRoutePath } from '@/constants'
 import { formatDate, formatINR } from '@/lib/utils'
@@ -12,6 +12,7 @@ import {
   isCrmSuperAdmin,
 } from '../api/crm.api'
 import { CrmPageHeader } from '../components/CrmPageHeader'
+import { CrmTableSkeleton } from '../components/skeletons'
 import type { CrmListKind, CrmMember } from '../types'
 
 interface MemberListPageProps {
@@ -105,9 +106,33 @@ export function MemberListPage({ kind }: MemberListPageProps) {
     })
   }
 
+  function goPrint(member: CrmMember) {
+    if (!member.id) return
+    navigate(buildRoutePath(ROUTES.crmMemberPrint, { id: String(member.id) }), {
+      state: { from: location.pathname },
+    })
+  }
+
+  const canAssignNew = superAdmin && kind === 'new'
+  const canPrint = superAdmin && kind !== 'pending'
+  const canEdit = kind !== 'pending'
+
   function renderActions(member: CrmMember, compact = false) {
     return (
       <div className="flex items-center gap-1.5">
+        {canAssignNew ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => goAssign(member)}
+            aria-label={`Assign MID to ${member.name ?? 'member'}`}
+            title="Assign MID"
+            className="px-2.5 text-brand-700"
+          >
+            <KeyRound className="size-4" />
+            {compact ? 'Assign MID' : null}
+          </Button>
+        ) : null}
         <Button
           variant="ghost"
           size="sm"
@@ -119,18 +144,20 @@ export function MemberListPage({ kind }: MemberListPageProps) {
           <Eye className="size-4" />
           {compact ? 'View' : null}
         </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => goEdit(member)}
-          aria-label={`Edit ${member.name ?? 'member'}`}
-          title="Edit"
-          className="px-2.5"
-        >
-          <Pencil className="size-4" />
-          {compact ? 'Edit' : null}
-        </Button>
-        {superAdmin && (kind === 'new' || kind === 'pending') ? (
+        {canEdit ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => goEdit(member)}
+            aria-label={`Edit ${member.name ?? 'member'}`}
+            title="Edit"
+            className="px-2.5"
+          >
+            <Pencil className="size-4" />
+            {compact ? 'Edit' : null}
+          </Button>
+        ) : null}
+        {kind === 'pending' ? (
           <Button
             variant="ghost"
             size="sm"
@@ -139,8 +166,21 @@ export function MemberListPage({ kind }: MemberListPageProps) {
             title="Assign MID"
             className="px-2.5 text-brand-700"
           >
-            <KeyRound className="size-4" />
+            <Pencil className="size-4" />
             {compact ? 'Assign MID' : null}
+          </Button>
+        ) : null}
+        {canPrint ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => goPrint(member)}
+            aria-label={`Print ${member.name ?? 'member'}`}
+            title="Print"
+            className="px-2.5"
+          >
+            <Printer className="size-4" />
+            {compact ? 'Print' : null}
           </Button>
         ) : null}
       </div>
@@ -165,7 +205,11 @@ export function MemberListPage({ kind }: MemberListPageProps) {
           onRetry={reload}
         />
       ) : data === null ? (
-        <PageLoading label={`Loading ${meta.title.toLowerCase()}...`} />
+        <CrmTableSkeleton
+          rows={8}
+          columns={8}
+          label={`Loading ${meta.title.toLowerCase()}...`}
+        />
       ) : (
         <div className="rounded-2xl border border-brand-900/10 bg-white p-4 shadow-soft sm:p-5">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

@@ -1,0 +1,6 @@
+export { CrmCardsSkeleton } from './CrmCardsSkeleton'
+export { CrmDetailSkeleton } from './CrmDetailSkeleton'
+export { CrmFormSkeleton } from './CrmFormSkeleton'
+export { CrmHeaderSkeleton } from './CrmHeaderSkeleton'
+export { CrmTableSkeleton } from './CrmTableSkeleton'
+export { SkeletonBlock } from './SkeletonBlock'

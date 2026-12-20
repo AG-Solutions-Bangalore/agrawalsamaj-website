@@ -219,57 +219,61 @@ export function MemberForm({
               {renderOptions(optionsWithCurrent(MARITAL_OPTIONS, text('married')))}
             </Select>
           </Field>
-          <Field label="Anniversary Date" error={errors.f_mannidate}>
-            <Input
-              type="date"
-              name="f_mannidate"
-              value={text('f_mannidate')}
-              onChange={(event) => handleInput('f_mannidate', event.target.value)}
-            />
-          </Field>
-          <Field label="Spouse Name" error={errors.spouse_name}>
-            <Input
-              name="spouse_name"
-              value={text('spouse_name')}
-              onChange={(event) => handleInput('spouse_name', event.target.value)}
-            />
-          </Field>
-          <Field label="Spouse Mobile" error={errors.spouse_mobile}>
-            <Input
-              name="spouse_mobile"
-              inputMode="numeric"
-              maxLength={10}
-              value={text('spouse_mobile')}
-              onChange={(event) => handleInput('spouse_mobile', event.target.value)}
-            />
-          </Field>
-          <Field label="Spouse DOB" error={errors.spouse_dob}>
-            <Input
-              type="date"
-              name="spouse_dob"
-              value={text('spouse_dob')}
-              onChange={(event) => handleInput('spouse_dob', event.target.value)}
-            />
-          </Field>
-          <Field label="Spouse Blood Group" error={errors.spouse_blood_group}>
-            <Select
-              name="spouse_blood_group"
-              value={text('spouse_blood_group')}
-              onChange={(event) => handleInput('spouse_blood_group', event.target.value)}
-            >
-              <option value="">Select</option>
-              {renderOptions(
-                optionsWithCurrent(BLOOD_GROUP_OPTIONS, text('spouse_blood_group')),
-              )}
-            </Select>
-          </Field>
-          <Field label="Spouse Qualification" error={errors.spouse_qualification}>
-            <Input
-              name="spouse_qualification"
-              value={text('spouse_qualification')}
-              onChange={(event) => handleInput('spouse_qualification', event.target.value)}
-            />
-          </Field>
+          {value.married === 'Yes' ? (
+            <>
+              <Field label="Anniversary Date" error={errors.f_mannidate}>
+                <Input
+                  type="date"
+                  name="f_mannidate"
+                  value={text('f_mannidate')}
+                  onChange={(event) => handleInput('f_mannidate', event.target.value)}
+                />
+              </Field>
+              <Field label="Spouse Name" error={errors.spouse_name}>
+                <Input
+                  name="spouse_name"
+                  value={text('spouse_name')}
+                  onChange={(event) => handleInput('spouse_name', event.target.value)}
+                />
+              </Field>
+              <Field label="Spouse Mobile" error={errors.spouse_mobile}>
+                <Input
+                  name="spouse_mobile"
+                  inputMode="numeric"
+                  maxLength={10}
+                  value={text('spouse_mobile')}
+                  onChange={(event) => handleInput('spouse_mobile', event.target.value)}
+                />
+              </Field>
+              <Field label="Spouse DOB" error={errors.spouse_dob}>
+                <Input
+                  type="date"
+                  name="spouse_dob"
+                  value={text('spouse_dob')}
+                  onChange={(event) => handleInput('spouse_dob', event.target.value)}
+                />
+              </Field>
+              <Field label="Spouse Blood Group" error={errors.spouse_blood_group}>
+                <Select
+                  name="spouse_blood_group"
+                  value={text('spouse_blood_group')}
+                  onChange={(event) => handleInput('spouse_blood_group', event.target.value)}
+                >
+                  <option value="">Select</option>
+                  {renderOptions(
+                    optionsWithCurrent(BLOOD_GROUP_OPTIONS, text('spouse_blood_group')),
+                  )}
+                </Select>
+              </Field>
+              <Field label="Spouse Qualification" error={errors.spouse_qualification}>
+                <Input
+                  name="spouse_qualification"
+                  value={text('spouse_qualification')}
+                  onChange={(event) => handleInput('spouse_qualification', event.target.value)}
+                />
+              </Field>
+            </>
+          ) : null}
           <Field label="Father Name" error={errors.father_name}>
             <Input
               name="father_name"
@@ -417,27 +421,31 @@ export function MemberForm({
               {renderOptions(optionsWithCurrent(OTHER_ORG_OPTIONS, text('f_motherorga')))}
             </Select>
           </Field>
-          <Field label="Organization Name" error={errors.org_name}>
-            <Input
-              name="org_name"
-              value={text('org_name')}
-              onChange={(event) => handleInput('org_name', event.target.value)}
-            />
-          </Field>
-          <Field label="Organization Type" error={errors.org_type}>
-            <Input
-              name="org_type"
-              value={text('org_type')}
-              onChange={(event) => handleInput('org_type', event.target.value)}
-            />
-          </Field>
-          <Field label="Main Product / Service" error={errors.org_product}>
-            <Input
-              name="org_product"
-              value={text('org_product')}
-              onChange={(event) => handleInput('org_product', event.target.value)}
-            />
-          </Field>
+          {value.f_motherorga === 'Yes' ? (
+            <>
+              <Field label="Organization Name" error={errors.org_name}>
+                <Input
+                  name="org_name"
+                  value={text('org_name')}
+                  onChange={(event) => handleInput('org_name', event.target.value)}
+                />
+              </Field>
+              <Field label="Organization Type" error={errors.org_type}>
+                <Input
+                  name="org_type"
+                  value={text('org_type')}
+                  onChange={(event) => handleInput('org_type', event.target.value)}
+                />
+              </Field>
+              <Field label="Main Product / Service" error={errors.org_product}>
+                <Input
+                  name="org_product"
+                  value={text('org_product')}
+                  onChange={(event) => handleInput('org_product', event.target.value)}
+                />
+              </Field>
+            </>
+          ) : null}
           <Field label="Introduced By" error={errors.f_mintroby}>
             <Input
               name="f_mintroby"

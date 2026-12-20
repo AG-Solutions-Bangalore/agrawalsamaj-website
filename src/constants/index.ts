@@ -37,6 +37,7 @@ export const ROUTES = {
   crmPendingMid: '/crm/pending-mid',
   crmMemberView: '/crm/members/:id',
   crmMemberEdit: '/crm/members/:id/edit',
+  crmMemberPrint: '/crm/members/:id/print',
   crmAssignMid: '/crm/members/:id/assign-mid',
   crmFamilyMembers: '/crm/family-members',
   crmFamilyMemberNew: '/crm/family-members/new',
@@ -45,6 +46,16 @@ export const ROUTES = {
   crmReports: '/crm/reports',
   crmMahilaEvents: '/crm/events/mahila',
   crmSamajEvents: '/crm/events/samaj',
+  crmWebsiteBlog: '/crm/website/blog',
+  crmWebsiteBlogNew: '/crm/website/blog/new',
+  crmWebsiteBlogEdit: '/crm/website/blog/:id/edit',
+  crmWebsiteClients: '/crm/website/clients',
+  crmWebsiteGallery: '/crm/website/gallery',
+  crmWebsiteTestimonials: '/crm/website/testimonials',
+  crmWebsiteFaq: '/crm/website/faq',
+  crmWebsiteFaqNew: '/crm/website/faq/new',
+  crmWebsiteFaqEdit: '/crm/website/faq/:id/edit',
+  crmWebsiteCategories: '/crm/website/categories',
 } as const
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES]
@@ -2566,6 +2577,8 @@ export const SOCIAL_LINKS: SocialLink[] = [
   },
 ]
 
+export type CrmUserTypeId = '1' | '2' | '3'
+
 export type CrmNavIconKey =
   | 'dashboard'
   | 'lifetime'
@@ -2577,12 +2590,20 @@ export type CrmNavIconKey =
   | 'reports'
   | 'mahila'
   | 'samaj'
+  | 'blog'
+  | 'client'
+  | 'gallery'
+  | 'testimonial'
+  | 'faq'
+  | 'category'
 
 export interface CrmNavItem {
   label: string
   to: string
   icon: CrmNavIconKey
   end?: boolean
+  /** User types allowed to see this item. Omit to allow every role. */
+  roles?: CrmUserTypeId[]
 }
 
 export interface CrmNavGroup {
@@ -2598,10 +2619,30 @@ export const CRM_NAV_GROUPS: CrmNavGroup[] = [
   {
     label: 'Membership',
     items: [
-      { label: 'Life Time Members', to: ROUTES.crmLifeTimeMembers, icon: 'lifetime' },
-      { label: 'Patron Members', to: ROUTES.crmPatronMembers, icon: 'patron' },
-      { label: 'New Registrations', to: ROUTES.crmNewRegistrations, icon: 'newRegistrations' },
-      { label: 'Pending MID', to: ROUTES.crmPendingMid, icon: 'pendingMid' },
+      {
+        label: 'Life Time Members',
+        to: ROUTES.crmLifeTimeMembers,
+        icon: 'lifetime',
+        roles: ['2', '3'],
+      },
+      {
+        label: 'Patron Members',
+        to: ROUTES.crmPatronMembers,
+        icon: 'patron',
+        roles: ['2', '3'],
+      },
+      {
+        label: 'New Registrations',
+        to: ROUTES.crmNewRegistrations,
+        icon: 'newRegistrations',
+        roles: ['2', '3'],
+      },
+      {
+        label: 'Pending MID',
+        to: ROUTES.crmPendingMid,
+        icon: 'pendingMid',
+        roles: ['2', '3'],
+      },
       { label: 'Family Members', to: ROUTES.crmFamilyMembers, icon: 'family' },
     ],
   },
@@ -2609,14 +2650,60 @@ export const CRM_NAV_GROUPS: CrmNavGroup[] = [
     label: 'Account',
     items: [
       { label: 'My Profile', to: ROUTES.crmProfile, icon: 'profile' },
-      { label: 'Reports & Downloads', to: ROUTES.crmReports, icon: 'reports' },
+      {
+        label: 'Reports & Downloads',
+        to: ROUTES.crmReports,
+        icon: 'reports',
+        roles: ['2', '3'],
+      },
     ],
   },
   {
     label: 'Events',
     items: [
-      { label: 'Mahila Events', to: ROUTES.crmMahilaEvents, icon: 'mahila' },
-      { label: 'Samaj Events', to: ROUTES.crmSamajEvents, icon: 'samaj' },
+      {
+        label: 'Mahila Events',
+        to: ROUTES.crmMahilaEvents,
+        icon: 'mahila',
+        roles: ['2', '3'],
+      },
+      {
+        label: 'Samaj Events',
+        to: ROUTES.crmSamajEvents,
+        icon: 'samaj',
+        roles: ['2', '3'],
+      },
+    ],
+  },
+  {
+    label: 'Website',
+    items: [
+      { label: 'Blog', to: ROUTES.crmWebsiteBlog, icon: 'blog', roles: ['3'] },
+      { label: 'Client', to: ROUTES.crmWebsiteClients, icon: 'client', roles: ['3'] },
+      { label: 'Blog Gallery', to: ROUTES.crmWebsiteGallery, icon: 'gallery', roles: ['3'] },
+      {
+        label: 'Testimonial',
+        to: ROUTES.crmWebsiteTestimonials,
+        icon: 'testimonial',
+        roles: ['3'],
+      },
+      { label: 'FAQ', to: ROUTES.crmWebsiteFaq, icon: 'faq', roles: ['3'] },
+      { label: 'Category', to: ROUTES.crmWebsiteCategories, icon: 'category', roles: ['3'] },
     ],
   },
 ]
+
+function normalizeCrmUserType(userTypeId: string | undefined): CrmUserTypeId {
+  if (userTypeId === '3') return '3'
+  if (userTypeId === '2') return '2'
+  return '1'
+}
+
+/** Returns the nav groups visible to a CRM user type (1 = member, 2 = admin, 3 = super admin). */
+export function getCrmNavGroupsForRole(userTypeId: string | undefined): CrmNavGroup[] {
+  const role = normalizeCrmUserType(userTypeId)
+  return CRM_NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => !item.roles || item.roles.includes(role)),
+  })).filter((group) => group.items.length > 0)
+}

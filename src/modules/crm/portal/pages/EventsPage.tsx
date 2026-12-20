@@ -1,10 +1,11 @@
 import { CalendarDays, Clock, MapPin, RefreshCw } from 'lucide-react'
-import { PageError, PageLoading } from '@/components/common'
+import { PageError } from '@/components/common'
 import { Button } from '@/components/ui'
 import { formatDate } from '@/lib/utils'
 import { useLoader } from '@/lib/use-loader'
 import { crmEventImageUrl, fetchCrmEvents } from '../api/crm.api'
 import { CrmPageHeader } from '../components/CrmPageHeader'
+import { CrmCardsSkeleton } from '../components/skeletons'
 import type { CrmEvent } from '../types'
 
 interface EventsPageProps {
@@ -49,7 +50,11 @@ export function EventsPage({ category }: EventsPageProps) {
           onRetry={reload}
         />
       ) : data === null ? (
-        <PageLoading label={`Loading ${meta.title.toLowerCase()}...`} />
+        <CrmCardsSkeleton
+          variant="events"
+          count={6}
+          label={`Loading ${meta.title.toLowerCase()}...`}
+        />
       ) : events.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-brand-900/15 bg-white px-4 py-14 text-center shadow-soft">
           <p className="text-sm font-semibold text-ink-soft">No events found.</p>
