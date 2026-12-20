@@ -149,8 +149,9 @@ export const API_CONFIG = {
   memberImagesUrl: 'https://agrawalsamaj.co/crmapi/public/assets/images/members_images/',
   documentImagesUrl:
     'https://agrawalsamaj.co/crmapi/public/assets/images/members_document_images/',
-  // Event thumbnails returned by the CRM `fetch-web-events` endpoints.
-  crmEventImagesUrl: 'https://agrawalsamaj.co/crmapi/public/app_images/event/',
+  // Event thumbnails returned by the CRM `fetch-web-events` endpoints
+  // (matches the `image_url` entries returned by the live CRM event endpoints).
+  crmEventImagesUrl: 'https://agrawalsamaj.co/crmapi/public/assets/images/event_images/',
 } as const
 
 /** Home page SEO defaults. Mirrored statically in index.html for crawlers. */

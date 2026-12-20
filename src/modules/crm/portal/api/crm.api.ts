@@ -313,12 +313,34 @@ export async function fetchCrmMidData(id: string | number): Promise<CrmMidData> 
   const response = await crmRequest<ListResponse>(CRM_ENDPOINTS.fetchMemberData(id), {
     method: 'GET',
   })
-  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
-  const member = (scope?.member_data ?? scope?.userdata ?? null) as CrmMember | null
-  const newMid = scope?.new_mid as { numid?: string | number } | undefined
+  const raw = response as Record<string, unknown>
+  const data = raw.data
+  let member: CrmMember | null = null
+  if (Array.isArray(data)) {
+    member = (data[0] ?? null) as CrmMember | null
+  } else if (data && typeof data === 'object') {
+    const scope = data as Record<string, unknown>
+    const nested = (scope.member_data ?? scope.userdata) as
+      | Record<string, unknown>
+      | undefined
+    member = (nested && typeof nested === 'object' ? nested : scope) as CrmMember
+  } else if (typeof raw.id !== 'undefined' || typeof raw.name !== 'undefined') {
+    member = raw as CrmMember
+  } else if (raw.member_data && typeof raw.member_data === 'object') {
+    member = raw.member_data as CrmMember
+  }
+
+  const scope =
+    data && typeof data === 'object' && !Array.isArray(data)
+      ? (data as Record<string, unknown>)
+      : {}
+  const newMid = (raw.new_mid ?? scope.new_mid) as
+    | { user_mid?: string | number; numid?: string | number }
+    | undefined
+  const lastMid = Number.parseInt(String(newMid?.numid ?? newMid?.user_mid ?? 0), 10)
   return {
     member,
-    suggestedMid: String(parseInt(String(newMid?.numid ?? 0), 10) + 1),
+    suggestedMid: String((Number.isFinite(lastMid) ? lastMid : 0) + 1),
   }
 }
 
@@ -346,9 +368,17 @@ export async function fetchCrmFamilyMembers(): Promise<CrmFamilyMember[]> {
   const response = await crmRequest<ListResponse>(CRM_ENDPOINTS.fetchFamilyMember, {
     method: 'GET',
   })
-  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
-  const list = scope?.familydata
-  return Array.isArray(list) ? (list as CrmFamilyMember[]) : []
+  const raw = response as Record<string, unknown>
+  const data = raw.data
+  // Live endpoint returns the rows directly under `data: [...]`.
+  if (Array.isArray(data)) return data as CrmFamilyMember[]
+  const scope = (data && typeof data === 'object' ? data : raw) as Record<string, unknown>
+  if (Array.isArray(scope.familydata)) return scope.familydata as CrmFamilyMember[]
+  if (Array.isArray(raw.familydata)) return raw.familydata as CrmFamilyMember[]
+  for (const value of [...Object.values(scope), ...Object.values(raw)]) {
+    if (Array.isArray(value)) return value as CrmFamilyMember[]
+  }
+  return []
 }
 
 export async function fetchCrmFamilyMember(
@@ -358,8 +388,21 @@ export async function fetchCrmFamilyMember(
     CRM_ENDPOINTS.fetchFamilyMemberData(id),
     { method: 'GET' },
   )
-  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
-  return (scope?.familydata ?? {}) as CrmFamilyMember
+  const raw = response as Record<string, unknown>
+  const data = raw.data
+  if (Array.isArray(data)) return (data[0] ?? {}) as CrmFamilyMember
+  if (data && typeof data === 'object') {
+    const scope = data as Record<string, unknown>
+    const nested = scope.familydata
+    if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+      return nested as CrmFamilyMember
+    }
+    return scope as CrmFamilyMember
+  }
+  if (raw.familydata && typeof raw.familydata === 'object') {
+    return raw.familydata as CrmFamilyMember
+  }
+  return {}
 }
 
 export async function createCrmFamilyMembers(
@@ -519,14 +562,25 @@ export async function fetchCrmEvents(category: 'mahila' | 'samaj'): Promise<CrmE
   const endpoint =
     category === 'mahila' ? CRM_ENDPOINTS.fetchMahilaEvents : CRM_ENDPOINTS.fetchSamajEvents
   const response = await crmRequest<ListResponse>(endpoint, { method: 'GET' })
-  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
-  const list = scope?.eventsdata
-  return Array.isArray(list) ? (list as CrmEvent[]) : []
+  const raw = response as Record<string, unknown>
+  const data = raw.data
+  // Live endpoint returns the rows directly under `data: [...]`.
+  if (Array.isArray(data)) return data as CrmEvent[]
+  const scope = (data && typeof data === 'object' ? data : raw) as Record<string, unknown>
+  if (Array.isArray(scope.eventsdata)) return scope.eventsdata as CrmEvent[]
+  if (Array.isArray(raw.eventsdata)) return raw.eventsdata as CrmEvent[]
+  for (const value of [...Object.values(scope), ...Object.values(raw)]) {
+    if (Array.isArray(value)) return value as CrmEvent[]
+  }
+  return []
 }
+
+const NON_IMAGE_EVENT_FILE = /\.(zip|rar|7z|tar|gz|pdf|docx?|xlsx?|pptx?|mp4|mov|avi|mkv)$/i
 
 export function crmEventImageUrl(fileName: string | undefined): string | undefined {
   const trimmed = fileName?.trim()
   if (!trimmed) return undefined
+  if (NON_IMAGE_EVENT_FILE.test(trimmed.split(/[?#]/)[0])) return undefined
   if (/^https?:\/\//i.test(trimmed)) return encodeURI(trimmed)
   return `${API_CONFIG.crmEventImagesUrl}${encodeURIComponent(trimmed)}`
 }

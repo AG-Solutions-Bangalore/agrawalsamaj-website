@@ -4,7 +4,8 @@ import { ArrowLeft, FileText, Loader2, Printer } from 'lucide-react'
 import { PageError } from '@/components/common'
 import { Button, Card } from '@/components/ui'
 import { API_CONFIG, ORGANIZATION, ROUTES } from '@/constants'
-import { formatDate } from '@/lib/utils'
+import { resolveApiImageUrl } from '@/lib/http-client'
+import { formatDate, parseDate } from '@/lib/utils'
 import { useLoader } from '@/lib/use-loader'
 import {
   fetchCrmMemberView,
@@ -18,11 +19,8 @@ import type { CrmMember, CrmMemberView } from '../types'
 
 function printDate(value: unknown): string {
   if (typeof value !== 'string' || !value.trim()) return 'N/A'
-  try {
-    return formatDate(value)
-  } catch {
-    return value
-  }
+  if (!parseDate(value)) return 'N/A'
+  return formatDate(value)
 }
 
 function PrintSection({ title, children }: { title: string; children: React.ReactNode }) {
@@ -94,7 +92,12 @@ export function MemberPrintPage() {
   if (!data) return <CrmDetailSkeleton label="Loading member profile..." />
 
   const member: CrmMember = data.member ?? {}
-  const profileImage = apiAssetUrl(API_CONFIG.memberImagesUrl, member.agrawal_image)
+  const profileImage =
+    resolveApiImageUrl(data.imageUrls, 'Member', member.agrawal_image) ??
+    apiAssetUrl(API_CONFIG.memberImagesUrl, member.agrawal_image)
+  const noImageUrl = data.imageUrls?.find(
+    (entry) => entry.image_for.toLowerCase() === 'no image',
+  )?.image_url
 
   async function handleSavePdf() {
     const input = printRef.current
@@ -103,15 +106,19 @@ export function MemberPrintPage() {
     setPdfError(null)
     try {
       const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
-        import('html2canvas'),
+        import('html2canvas-pro'),
         import('jspdf'),
       ])
       const canvas = await html2canvas(input, {
         scale: 2.5,
         useCORS: true,
-        allowTaint: true,
+        allowTaint: false,
         logging: false,
-        imageTimeout: 0,
+        imageTimeout: 8000,
+        backgroundColor: '#ffffff',
+        onError: () => {
+          // A cross-origin photo without CORS headers is skipped instead of failing the export.
+        },
       })
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
       const pageWidth = 210
@@ -131,12 +138,17 @@ export function MemberPrintPage() {
           contentWidth,
           imgHeight,
           '',
-          'NONE',
+          'FAST',
         )
         position += pageHeight - 2 * margin
       }
-      pdf.save(`${member.name || 'member'}.pdf`)
-    } catch {
+      const safeName = String(member.name || 'member')
+        .replace(/[\\/:*?"<>|]+/g, ' ')
+        .trim()
+      const midPart = member.user_mid ? `-${member.user_mid}` : id ? `-${id}` : ''
+      pdf.save(`${safeName || 'member'}${midPart}.pdf`)
+    } catch (err) {
+      console.error('Member PDF export failed:', err)
       setPdfError('Could not generate the PDF. Please try again.')
     } finally {
       setGeneratingPdf(false)
@@ -221,6 +233,14 @@ export function MemberPrintPage() {
                       src={profileImage}
                       alt="Profile"
                       className="h-40 w-32 rounded-lg border-4 border-white bg-slate-100 object-cover shadow-md print:h-28 print:w-24"
+                      onError={(event) => {
+                        const img = event.currentTarget
+                        if (noImageUrl && img.src !== noImageUrl) {
+                          img.src = noImageUrl
+                        } else {
+                          img.style.display = 'none'
+                        }
+                      }}
                     />
                   ) : (
                     <div className="grid h-40 w-32 place-items-center rounded-lg border-4 border-white bg-slate-100 text-xs font-semibold text-slate-500 shadow-md print:h-28 print:w-24">

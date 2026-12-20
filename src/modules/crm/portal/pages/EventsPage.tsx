@@ -1,7 +1,7 @@
-import { CalendarDays, Clock, MapPin, RefreshCw } from 'lucide-react'
+import { CalendarDays, MapPin, RefreshCw } from 'lucide-react'
 import { PageError } from '@/components/common'
 import { Button } from '@/components/ui'
-import { formatDate } from '@/lib/utils'
+import { formatDate, formatTime } from '@/lib/utils'
 import { useLoader } from '@/lib/use-loader'
 import { crmEventImageUrl, fetchCrmEvents } from '../api/crm.api'
 import { CrmPageHeader } from '../components/CrmPageHeader'
@@ -88,16 +88,17 @@ export function EventsPage({ category }: EventsPageProps) {
                     <p className="mt-1 line-clamp-2 text-sm text-stone-600">{event.event_des}</p>
                   ) : null}
                   <dl className="mt-4 space-y-2 text-xs text-stone-600">
-                    {event.event_date ? (
+                    {event.event_date || event.event_time ? (
                       <div className="flex items-center gap-1.5">
                         <CalendarDays className="size-3.5 shrink-0 text-brand-600" />
-                        <span>{formatDate(String(event.event_date))}</span>
-                      </div>
-                    ) : null}
-                    {event.event_time ? (
-                      <div className="flex items-center gap-1.5">
-                        <Clock className="size-3.5 shrink-0 text-brand-600" />
-                        <span>{event.event_time}</span>
+                        <span>
+                          {[
+                            event.event_date ? formatDate(String(event.event_date)) : '',
+                            event.event_time ? formatTime(event.event_time) : '',
+                          ]
+                            .filter(Boolean)
+                            .join(' ')}
+                        </span>
                       </div>
                     ) : null}
                     {event.event_address ? (

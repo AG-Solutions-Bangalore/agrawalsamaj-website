@@ -62,6 +62,24 @@ export function formatDateTime(value: unknown): string {
   return `${day}, ${hours}:${minutes}`
 }
 
+/**
+ * Human-friendly 12-hour time from API time/datetime strings.
+ * `12:47:00` → `12:47 PM`, `03:00:00` → `3:00 AM`. Falls back to the raw text.
+ */
+export function formatTime(value: unknown): string {
+  if (value === null || value === undefined) return ''
+  const text = String(value).trim()
+  if (!text) return ''
+  const match = text.match(/(?:^|[T ])(\d{1,2}):(\d{2})(?::\d{2})?/)
+  if (!match) return text
+  const hour = Number(match[1])
+  const minute = Number(match[2])
+  if (hour > 23 || minute > 59) return text
+  const period = hour >= 12 ? 'PM' : 'AM'
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12
+  return `${hour12}:${pad2(minute)} ${period}`
+}
+
 /** `YYYY-MM-DD` for `<input type="date">` values, from any parseable date. */
 export function toDateInputValue(value: unknown): string {
   const date = parseDate(value)

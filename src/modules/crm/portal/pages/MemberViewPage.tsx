@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -137,7 +138,13 @@ const FIELD_GROUPS: FieldGroup[] = [
 
 function hasValue(value: unknown): boolean {
   if (value === null || value === undefined) return false
-  if (typeof value === 'string') return value.trim() !== ''
+  if (typeof value === 'string') {
+    const text = value.trim()
+    if (!text) return false
+    // MySQL zero dates (`0000-00-00 00:00:00`) mean "no date" in the API.
+    if (/^0000-00-00/.test(text)) return false
+    return true
+  }
   return true
 }
 
@@ -162,6 +169,110 @@ function displayValue(key: string, value: unknown): string {
     return formatDate(text)
   }
   return text
+}
+
+const NON_IMAGE_EXTENSION = /\.(pdf|docx?|xlsx?|pptx?|zip|rar|7z)$/i
+
+function fileUrlFromApi(
+  imageUrls: CrmMemberView['imageUrls'],
+  imageFor: string,
+  filename: string | null | undefined,
+  fallbackBase: string,
+): string | undefined {
+  const trimmed = filename?.trim()
+  if (!trimmed) return undefined
+  if (/^https?:\/\//i.test(trimmed)) return trimmed
+  const entry = imageUrls?.find(
+    (item) => item.image_for.toLowerCase() === imageFor.toLowerCase(),
+  )
+  const rawBase = entry?.image_url || fallbackBase
+  const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`
+  return `${base}${encodeURIComponent(trimmed)}`
+}
+
+function MemberPhoto({
+  src,
+  fallbackSrc,
+  alt,
+}: {
+  src?: string
+  fallbackSrc?: string
+  alt: string
+}) {
+  const [current, setCurrent] = useState(src)
+  useEffect(() => setCurrent(src), [src])
+
+  if (!current) {
+    return (
+      <span className="grid size-full place-items-center text-xs font-semibold text-stone-500">
+        No photo
+      </span>
+    )
+  }
+
+  return (
+    <img
+      src={current}
+      alt={alt}
+      className="size-full object-cover"
+      onError={() => {
+        if (fallbackSrc && current !== fallbackSrc) setCurrent(fallbackSrc)
+        else setCurrent(undefined)
+      }}
+    />
+  )
+}
+
+function DocumentCard({
+  url,
+  fileName,
+  identification,
+}: {
+  url?: string
+  fileName?: string
+  identification?: string
+}) {
+  const [failed, setFailed] = useState(false)
+  useEffect(() => setFailed(false), [url])
+
+  if (!url) return null
+  const isFile = NON_IMAGE_EXTENSION.test(fileName ?? url)
+
+  return (
+    <div className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft">
+      <h2 className="flex items-center gap-2 text-sm font-bold text-brand-900">
+        <FileText className="size-4" /> ID Proof Document
+      </h2>
+      <p className="mt-1 text-xs text-stone-500">{identification || ''}</p>
+      {isFile || failed ? (
+        <a
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-3 flex items-center gap-2.5 rounded-xl border border-black/[0.06] bg-[#faf9f7] px-3 py-2.5 text-sm font-semibold text-brand-800 transition hover:border-brand-300"
+        >
+          <FileText className="size-4 shrink-0" />
+          <span className="min-w-0 truncate">
+            {failed && !isFile ? 'Document unavailable' : 'Open document'}
+          </span>
+        </a>
+      ) : (
+        <a
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-3 block overflow-hidden rounded-xl border border-black/[0.06] bg-stone-100"
+        >
+          <img
+            src={url}
+            alt="ID proof"
+            className="h-32 w-full object-cover"
+            onError={() => setFailed(true)}
+          />
+        </a>
+      )}
+    </div>
+  )
 }
 
 function InfoItem({
@@ -236,9 +347,15 @@ export function MemberViewPage() {
   const image =
     resolveApiImageUrl(data.imageUrls, 'Member', member.agrawal_image) ??
     apiAssetUrl(API_CONFIG.memberImagesUrl, member.agrawal_image)
-  const doc =
-    resolveApiImageUrl(data.imageUrls, 'Member Document', member.user_proof_doc) ??
-    apiAssetUrl(API_CONFIG.documentImagesUrl, member.user_proof_doc)
+  const noImageUrl = data.imageUrls?.find(
+    (entry) => entry.image_for.toLowerCase() === 'no image',
+  )?.image_url
+  const docUrl = fileUrlFromApi(
+    data.imageUrls,
+    'Member Document',
+    member.user_proof_doc,
+    API_CONFIG.documentImagesUrl,
+  )
 
   const shownKeys = new Set<string>()
   const sections = FIELD_GROUPS.map((group) => {
@@ -306,13 +423,11 @@ export function MemberViewPage() {
         <aside className="space-y-4">
           <div className="rounded-3xl border border-black/[0.06] bg-white p-5 text-center shadow-soft">
             <div className="mx-auto size-28 overflow-hidden rounded-2xl border border-black/[0.06] bg-stone-100">
-              {image ? (
-                <img src={image} alt={member.name ?? 'Member'} className="size-full object-cover" />
-              ) : (
-                <span className="grid size-full place-items-center text-xs font-semibold text-stone-500">
-                  No photo
-                </span>
-              )}
+              <MemberPhoto
+                src={image}
+                fallbackSrc={noImageUrl}
+                alt={member.name ?? 'Member'}
+              />
             </div>
             <h2 className="mt-3 font-display text-xl font-semibold text-stone-900">
               {member.name || '—'}
@@ -323,24 +438,11 @@ export function MemberViewPage() {
             </div>
           </div>
 
-          {doc ? (
-            <div className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-brand-900">
-                <FileText className="size-4" /> ID Proof Document
-              </h2>
-              <p className="mt-1 text-xs text-stone-500">
-                {member.user_proof_identification || ''}
-              </p>
-              <a
-                href={doc}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-3 block overflow-hidden rounded-xl border border-black/[0.06] bg-stone-100"
-              >
-                <img src={doc} alt="ID proof" className="h-32 w-full object-cover" />
-              </a>
-            </div>
-          ) : null}
+          <DocumentCard
+            url={docUrl}
+            fileName={member.user_proof_doc}
+            identification={member.user_proof_identification}
+          />
         </aside>
 
         <div className="space-y-6">
