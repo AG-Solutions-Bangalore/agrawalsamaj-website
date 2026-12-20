@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Loader2, Save, Sparkles } from 'lucide-react'
 import { PageError } from '@/components/common'
 import { Button, Card, Field, Input, Select, Textarea } from '@/components/ui'
+import { Switch } from '@/components/ui/liquid-glass/controls/Switch'
 import { ROUTES } from '@/constants'
 import { ApiError } from '@/lib/http-client'
 import { useLoader } from '@/lib/use-loader'
@@ -294,15 +295,15 @@ function BlogFormContent() {
       ) : null}
 
       <Card className="p-5 shadow-card sm:p-6">
-        <div className="flex flex-wrap gap-2 border-b border-brand-900/10 pb-4">
+        <div className="-mx-1 flex gap-2 overflow-x-auto border-b border-brand-900/10 px-1 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {TABS.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap transition ${
                 activeTab === tab.id
-                  ? 'bg-brand-800 text-cream-50'
+                  ? 'bg-brand-800 text-cream-50 shadow-soft'
                   : 'border border-brand-900/15 bg-white text-ink-soft hover:bg-brand-50'
               }`}
             >
@@ -323,19 +324,22 @@ function BlogFormContent() {
                 />
               </Field>
               <Field label="URL Slug" required error={errors.blog_slug}>
-                <div className="flex items-center gap-2">
-                  <Input
-                    id="blog_slug"
-                    value={form.blog_slug}
-                    onChange={(event) => {
-                      setManualSlug(true)
-                      updateField('blog_slug', event.target.value)
-                    }}
-                    placeholder="url-slug"
-                  />
+                <div className="flex min-w-0 items-center gap-2">
+                  <div className="min-w-0 flex-1">
+                    <Input
+                      id="blog_slug"
+                      value={form.blog_slug}
+                      onChange={(event) => {
+                        setManualSlug(true)
+                        updateField('blog_slug', event.target.value)
+                      }}
+                      placeholder="url-slug"
+                    />
+                  </div>
                   <Button
                     variant="outline"
                     size="sm"
+                    className="h-12 shrink-0 px-4"
                     onClick={() => {
                       setManualSlug(true)
                       updateField('blog_slug', slugify(form.blog_title))
@@ -459,18 +463,28 @@ function BlogFormContent() {
                 rows={3}
               />
             </Field>
-            <div className="grid gap-5">
+            <div className="grid content-start gap-5">
               <Field label="Status">
-                <Select
-                  id="blog_status"
-                  value={form.blog_status}
-                  onChange={(event) => updateField('blog_status', event.target.value)}
-                >
-                  <option value="Active">Active</option>
-                  <option value="Inactive">Inactive</option>
-                </Select>
+                <div className="flex min-h-12 items-center gap-3 rounded-2xl border border-brand-900/10 bg-cream-50/70 px-4">
+                  <Switch
+                    checked={form.blog_status === 'Active'}
+                    onChange={(checked) =>
+                      updateField('blog_status', checked ? 'Active' : 'Inactive')
+                    }
+                    label=""
+                    size="sm"
+                    color="#8e1b2e"
+                  />
+                  <span
+                    className={`text-xs font-semibold ${
+                      form.blog_status === 'Active' ? 'text-emerald-700' : 'text-muted'
+                    }`}
+                  >
+                    {form.blog_status === 'Active' ? 'Active' : 'Inactive'}
+                  </span>
+                </div>
               </Field>
-              <Field label="Index">
+              <Field label="Index" hint="Search engines may index this article when enabled.">
                 <Select
                   id="blog_index"
                   value={form.blog_index}
@@ -481,27 +495,23 @@ function BlogFormContent() {
                 </Select>
               </Field>
             </div>
-            <div className="flex flex-wrap gap-6 md:col-span-2">
-              <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-brand-900">
-                <input
-                  type="checkbox"
-                  checked={form.blog_front === '1'}
-                  onChange={(event) => updateField('blog_front', event.target.checked ? '1' : '0')}
-                  className="size-4 accent-brand-700"
-                />
-                Show on Front / Home
-              </label>
-              <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-brand-900">
-                <input
-                  type="checkbox"
-                  checked={form.blog_featured === '1'}
-                  onChange={(event) =>
-                    updateField('blog_featured', event.target.checked ? '1' : '0')
-                  }
-                  className="size-4 accent-brand-700"
-                />
-                Featured Article
-              </label>
+            <div className="grid gap-4 rounded-2xl border border-brand-900/10 bg-cream-50/70 p-4 md:col-span-2 sm:grid-cols-2">
+              <Switch
+                checked={form.blog_front === '1'}
+                onChange={(checked) => updateField('blog_front', checked ? '1' : '0')}
+                label="Show on Front / Home"
+                description="Display this article on the home page."
+                size="sm"
+                color="#8e1b2e"
+              />
+              <Switch
+                checked={form.blog_featured === '1'}
+                onChange={(checked) => updateField('blog_featured', checked ? '1' : '0')}
+                label="Featured Article"
+                description="Highlight this article in featured sections."
+                size="sm"
+                color="#8e1b2e"
+              />
             </div>
           </div>
         ) : null}

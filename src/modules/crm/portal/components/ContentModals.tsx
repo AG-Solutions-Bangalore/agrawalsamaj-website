@@ -50,6 +50,32 @@ function ModalFooter({
   )
 }
 
+function StatusToggle({
+  status,
+  onChange,
+}: {
+  status: string
+  onChange: (next: string) => void
+}) {
+  const active = status === 'Active'
+  return (
+    <div className="flex items-center gap-2.5 py-1">
+      <Switch
+        checked={active}
+        onChange={(checked) => onChange(checked ? 'Active' : 'Inactive')}
+        label=""
+        size="sm"
+        color="#8e1b2e"
+      />
+      <span
+        className={`text-xs font-semibold ${active ? 'text-emerald-700' : 'text-muted'}`}
+      >
+        {active ? 'Active' : 'Inactive'}
+      </span>
+    </div>
+  )
+}
+
 function ErrorBanner({ message }: { message: string | null }) {
   if (!message) return null
   return (
@@ -131,26 +157,9 @@ export function CategoryModal({
             compact
           />
         </Field>
-        {item ? (
-          <Field label="Status" compact>
-            <div className="flex items-center gap-3">
-              <Switch
-                checked={status === 'Active'}
-                onChange={(checked) => setStatus(checked ? 'Active' : 'Inactive')}
-                label=""
-                size="sm"
-                color="#a8283c"
-              />
-              <span
-                className={`text-xs font-semibold ${
-                  status === 'Active' ? 'text-green-700' : 'text-muted'
-                }`}
-              >
-                {status === 'Active' ? 'Active' : 'Inactive'}
-              </span>
-            </div>
-          </Field>
-        ) : null}
+        <Field label="Status" compact>
+          <StatusToggle status={status} onChange={setStatus} />
+        </Field>
       </div>
       <ModalFooter
         loading={loading}
@@ -270,14 +279,9 @@ export function ClientModal({
             <img src={preview} alt="Client preview" className="max-h-full max-w-full object-contain" />
           </div>
         ) : null}
-        {item ? (
-          <Field label="Status" compact>
-            <Select value={status} onChange={(event) => setStatus(event.target.value)} compact>
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </Select>
-          </Field>
-        ) : null}
+        <Field label="Status" compact>
+          <StatusToggle status={status} onChange={setStatus} />
+        </Field>
       </div>
       <ModalFooter
         loading={loading}
@@ -394,14 +398,9 @@ export function GalleryModal({
             <img src={shownPreview} alt="Gallery preview" className="aspect-video w-full object-cover" />
           </div>
         ) : null}
-        {item ? (
-          <Field label="Status" compact>
-            <Select value={status} onChange={(event) => setStatus(event.target.value)} compact>
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </Select>
-          </Field>
-        ) : null}
+        <Field label="Status" compact>
+          <StatusToggle status={status} onChange={setStatus} />
+        </Field>
       </div>
       <ModalFooter
         loading={loading}
@@ -576,14 +575,9 @@ export function TestimonialModal({
             rows={3}
           />
         </Field>
-        {item ? (
-          <Field label="Status" compact>
-            <Select value={status} onChange={(event) => setStatus(event.target.value)} compact>
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </Select>
-          </Field>
-        ) : null}
+        <Field label="Status" compact>
+          <StatusToggle status={status} onChange={setStatus} />
+        </Field>
       </div>
       <ModalFooter
         loading={loading}

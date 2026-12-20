@@ -775,3 +775,148 @@
     color: #fff;
   }
 }
+
+/* CKEditor v4 (CRM RichTextEditor): blend the default moono-lisa skin into the
+   cream/brand form system and keep the editor from widening its grid column. */
+.ckeditor4-wrapper {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.ckeditor4-wrapper .cke_chrome {
+  width: 100% !important;
+  max-width: 100% !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.ckeditor4-wrapper .cke_inner {
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.ckeditor4-wrapper .cke_top {
+  border: 0 !important;
+  border-bottom: 1px solid rgb(94 17 32 / 0.1) !important;
+  background: var(--color-cream-100) !important;
+  padding: 8px 10px !important;
+  white-space: normal !important;
+  box-shadow: none !important;
+}
+
+.ckeditor4-wrapper .cke_toolbox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 0;
+}
+
+.ckeditor4-wrapper .cke_toolgroup {
+  border: 0 !important;
+  margin: 0 6px 4px 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.ckeditor4-wrapper .cke_button,
+.ckeditor4-wrapper .cke_combo_button {
+  height: 26px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.ckeditor4-wrapper .cke_button {
+  padding: 3px 5px !important;
+}
+
+.ckeditor4-wrapper .cke_combo_button {
+  padding: 0 6px !important;
+  margin: 0 4px 0 0 !important;
+}
+
+.ckeditor4-wrapper .cke_button:hover,
+.ckeditor4-wrapper .cke_button:focus,
+.ckeditor4-wrapper .cke_combo_button:hover,
+.ckeditor4-wrapper .cke_combo_button:focus {
+  background: rgb(142 27 46 / 0.08) !important;
+}
+
+.ckeditor4-wrapper .cke_button_on,
+.ckeditor4-wrapper .cke_combo_on .cke_combo_button {
+  background: rgb(142 27 46 / 0.14) !important;
+}
+
+.ckeditor4-wrapper .cke_combo_text {
+  color: var(--color-ink-soft) !important;
+  line-height: 26px !important;
+  font-size: 12px !important;
+}
+
+.ckeditor4-wrapper .cke_combo_arrow {
+  margin-top: 11px !important;
+}
+
+.ckeditor4-wrapper .cke_contents {
+  max-width: 100% !important;
+  border: 0 !important;
+  background: #fff !important;
+  overflow-x: auto;
+}
+
+.ckeditor4-wrapper .cke_editable {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: var(--ck-min-height, 220px);
+  padding: 14px 16px !important;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  background: #fff;
+}
+
+.ckeditor4-wrapper .cke_editable:focus {
+  outline: none;
+}
+
+.ckeditor4-wrapper .cke_editable p {
+  margin: 0 0 0.75em;
+}
+
+.ckeditor4-wrapper .cke_editable img,
+.ckeditor4-wrapper .cke_editable table,
+.ckeditor4-wrapper .cke_editable iframe {
+  max-width: 100%;
+}
+
+.ckeditor4-wrapper .cke_editable img {
+  height: auto;
+}
+
+.ckeditor4-wrapper .cke_bottom {
+  border: 0 !important;
+  border-top: 1px solid rgb(94 17 32 / 0.08) !important;
+  background: var(--color-cream-50) !important;
+  padding: 6px 12px !important;
+  box-shadow: none !important;
+}
+
+.ckeditor4-wrapper .cke_path {
+  margin: 0 !important;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.ckeditor4-wrapper .cke_resizer {
+  display: none !important;
+}
+
+.ckeditor4-wrapper .cke_notifications_area,
+.ckeditor4-wrapper .cke_notification {
+  display: none !important;
+}

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Loader2, Plus, Save, Trash2 } from 'lucide-react'
 import { PageError } from '@/components/common'
 import { Badge, Button, Card, ConfirmDialog, Field, Input, Select, Textarea } from '@/components/ui'
+import { Switch } from '@/components/ui/liquid-glass/controls/Switch'
 import { ROUTES } from '@/constants'
 import { ApiError } from '@/lib/http-client'
 import { useLoader } from '@/lib/use-loader'
@@ -276,18 +277,26 @@ function FaqFormContent() {
               ))}
             </Select>
           </Field>
-          {isEditing ? (
-            <Field label="Topic Status">
-              <Select
-                id="faq_status"
-                value={form.faq_status}
-                onChange={(event) => setForm((prev) => ({ ...prev, faq_status: event.target.value }))}
+          <Field label="Topic Status" compact>
+            <div className="flex min-h-12 items-center gap-3 rounded-2xl border border-brand-900/10 bg-cream-50/70 px-4">
+              <Switch
+                checked={form.faq_status === 'Active'}
+                onChange={(checked) =>
+                  setForm((prev) => ({ ...prev, faq_status: checked ? 'Active' : 'Inactive' }))
+                }
+                label=""
+                size="sm"
+                color="#8e1b2e"
+              />
+              <span
+                className={`text-xs font-semibold ${
+                  form.faq_status === 'Active' ? 'text-emerald-700' : 'text-muted'
+                }`}
               >
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-              </Select>
-            </Field>
-          ) : null}
+                {form.faq_status === 'Active' ? 'Active' : 'Inactive'}
+              </span>
+            </div>
+          </Field>
         </div>
       </Card>
 
@@ -314,18 +323,24 @@ function FaqFormContent() {
                   Question #{index + 1}
                 </span>
                 <div className="flex items-center gap-2">
-                  {isEditing ? (
-                    <Select
-                      aria-label={`Status for question ${index + 1}`}
-                      value={sub.faq_status}
-                      onChange={(event) => updateSub(index, 'faq_status', event.target.value)}
-                      className="w-auto"
-                      compact
+                  <div className="flex items-center gap-2">
+                    <Switch
+                      checked={sub.faq_status === 'Active'}
+                      onChange={(checked) =>
+                        updateSub(index, 'faq_status', checked ? 'Active' : 'Inactive')
+                      }
+                      label=""
+                      size="sm"
+                      color="#8e1b2e"
+                    />
+                    <span
+                      className={`text-[11px] font-semibold ${
+                        sub.faq_status === 'Active' ? 'text-emerald-700' : 'text-muted'
+                      }`}
                     >
-                      <option value="Active">Active</option>
-                      <option value="Inactive">Inactive</option>
-                    </Select>
-                  ) : null}
+                      {sub.faq_status === 'Active' ? 'Active' : 'Inactive'}
+                    </span>
+                  </div>
                   <button
                     type="button"
                     onClick={() => setPendingDeleteIndex(index)}

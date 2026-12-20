@@ -59,7 +59,7 @@ export function Field({ label, hint, error, required, className, compact, childr
 
   return (
     <FieldLabelContext.Provider value={label}>
-      <div data-slot="field" className={cn('flex flex-col', compact ? 'gap-0.5' : 'gap-1.5', className)}>
+      <div data-slot="field" className={cn('flex min-w-0 flex-col', compact ? 'gap-0.5' : 'gap-1.5', className)}>
         <label
           htmlFor={controlId}
           className={cn(

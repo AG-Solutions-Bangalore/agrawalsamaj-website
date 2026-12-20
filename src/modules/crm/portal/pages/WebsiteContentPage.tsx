@@ -122,48 +122,51 @@ function RowActions({
   id,
   status,
   busyId,
+  statusResetKey,
   onEdit,
   onToggleStatus,
   onDelete,
-  hideToggle = false,
 }: {
   id: string
   status: unknown
   busyId: string | null
+  statusResetKey: number
   onEdit: () => void
   onToggleStatus: () => void
   onDelete: () => void
-  hideToggle?: boolean
 }) {
   const active = normalizeContentStatus(status) === 'Active'
   const busy = busyId === id
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <button
-        type="button"
-        onClick={onEdit}
-        className="inline-flex items-center gap-1 rounded-full border border-brand-900/15 bg-white px-2.5 py-1 text-[11px] font-semibold text-brand-900 transition hover:bg-brand-50"
-      >
-        <Pencil className="size-3" /> Edit
-      </button>
-      {hideToggle ? null : (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <Switch
+        key={`${id}-${statusResetKey}`}
+        checked={active}
+        disabled={busy}
+        size="sm"
+        color="#8e1b2e"
+        label={busy ? 'Updating...' : active ? 'Active' : 'Inactive'}
+        onChange={(next) => {
+          if (next !== active) onToggleStatus()
+        }}
+      />
+      <div className="ml-auto flex items-center gap-1.5">
         <button
           type="button"
-          onClick={onToggleStatus}
-          disabled={busy}
-          className="inline-flex items-center gap-1 rounded-full border border-brand-900/15 bg-white px-2.5 py-1 text-[11px] font-semibold text-brand-900 transition hover:bg-brand-50 disabled:opacity-50"
+          onClick={onEdit}
+          className="inline-flex items-center gap-1 rounded-full border border-brand-900/15 bg-white px-2.5 py-1 text-[11px] font-semibold text-brand-900 transition hover:bg-brand-50"
         >
-          {busy ? '...' : active ? 'Deactivate' : 'Activate'}
+          <Pencil className="size-3" /> Edit
         </button>
-      )}
-      <button
-        type="button"
-        onClick={onDelete}
-        aria-label="Delete"
-        className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-red-700 transition hover:bg-red-50"
-      >
-        <Trash2 className="size-3" /> Delete
-      </button>
+        <button
+          type="button"
+          onClick={onDelete}
+          aria-label="Delete"
+          className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-red-700 transition hover:bg-red-50"
+        >
+          <Trash2 className="size-3" /> Delete
+        </button>
+      </div>
     </div>
   )
 }
@@ -259,6 +262,7 @@ function BlogList({
                   id={id}
                   status={item.blog_status}
                   busyId={actions.busyId}
+                  statusResetKey={actions.statusResetKey}
                   onEdit={() => actions.onEdit(item as never)}
                   onToggleStatus={() => actions.onToggleStatus(item as never)}
                   onDelete={() => actions.onDelete(item as never)}
@@ -313,6 +317,7 @@ function ClientList({
                 id={id}
                 status={item.clients_status}
                 busyId={actions.busyId}
+                statusResetKey={actions.statusResetKey}
                 onEdit={() => actions.onEdit(item as never)}
                 onToggleStatus={() => actions.onToggleStatus(item as never)}
                 onDelete={() => actions.onDelete(item as never)}
@@ -367,6 +372,7 @@ function GalleryList({
                   id={id}
                   status={item.gallery_status}
                   busyId={actions.busyId}
+                  statusResetKey={actions.statusResetKey}
                   onEdit={() => actions.onEdit(item as never)}
                   onToggleStatus={() => actions.onToggleStatus(item as never)}
                   onDelete={() => actions.onDelete(item as never)}
@@ -417,6 +423,7 @@ function TestimonialList({
                 id={id}
                 status={item.testimonial_status}
                 busyId={actions.busyId}
+                statusResetKey={actions.statusResetKey}
                 onEdit={() => actions.onEdit(item as never)}
                 onToggleStatus={() => actions.onToggleStatus(item as never)}
                 onDelete={() => actions.onDelete(item as never)}
@@ -455,6 +462,7 @@ function FaqList({
                   id={id}
                   status={group.faq_status}
                   busyId={actions.busyId}
+                  statusResetKey={actions.statusResetKey}
                   onEdit={() => actions.onEdit(group as never)}
                   onToggleStatus={() => actions.onToggleStatus(group as never)}
                   onDelete={() => actions.onDelete(group as never)}
@@ -518,7 +526,6 @@ function CategoryList({
       <ul className="divide-y divide-brand-900/10">
         {items.map((item, index) => {
           const id = itemId(item, index)
-          const active = normalizeContentStatus(item.category_status) === 'Active'
           const busy = actions.busyId === id
           return (
             <li
@@ -534,31 +541,20 @@ function CategoryList({
                   {busy ? ' · Updating...' : ''}
                 </p>
               </div>
-              <div className="flex items-center gap-2.5">
-                <Badge tone={statusTone(item.category_status)}>
-                  {statusLabel(item.category_status)}
-                </Badge>
-                <Switch
-                  key={`${id}-${actions.statusResetKey}`}
-                  checked={active}
-                  disabled={busy}
-                  label=""
-                  size="sm"
-                  color="#a8283c"
-                  onChange={(next) => {
-                    if (next !== active) actions.onToggleStatus(item as never)
-                  }}
+              <Badge tone={statusTone(item.category_status)}>
+                {statusLabel(item.category_status)}
+              </Badge>
+              <div className="w-full sm:w-auto sm:min-w-[15rem]">
+                <RowActions
+                  id={id}
+                  status={item.category_status}
+                  busyId={actions.busyId}
+                  statusResetKey={actions.statusResetKey}
+                  onEdit={() => actions.onEdit(item as never)}
+                  onToggleStatus={() => actions.onToggleStatus(item as never)}
+                  onDelete={() => actions.onDelete(item as never)}
                 />
               </div>
-              <RowActions
-                id={id}
-                status={item.category_status}
-                busyId={actions.busyId}
-                onEdit={() => actions.onEdit(item as never)}
-                onToggleStatus={() => actions.onToggleStatus(item as never)}
-                onDelete={() => actions.onDelete(item as never)}
-                hideToggle
-              />
             </li>
           )
         })}
