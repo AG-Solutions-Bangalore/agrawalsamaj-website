@@ -193,7 +193,7 @@ export function FamilyMemberListPage() {
                 <h2 className="mt-1 font-display text-lg font-semibold text-stone-900">
                   {member.family_member_name || '—'}
                 </h2>
-                <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                <dl className="mt-3 grid grid-cols-2 gap-2 text-xs [&_dd]:min-w-0 [&_dd]:break-words">
                   <div>
                     <dt className="font-bold uppercase tracking-wide text-stone-500">Gender</dt>
                     <dd className="mt-0.5 text-stone-900">{member.family_member_gender || '—'}</dd>
@@ -219,7 +219,7 @@ export function FamilyMemberListPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="mt-3"
+                    className="mt-3 w-full"
                     onClick={() =>
                       navigate(buildRoutePath(ROUTES.crmFamilyMemberEdit, { id: String(member.id) }), {
                         state: { from: location.pathname },

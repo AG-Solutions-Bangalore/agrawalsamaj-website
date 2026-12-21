@@ -270,7 +270,7 @@ function BlogFormContent() {
         backTo={ROUTES.crmWebsiteBlog}
         backLabel="Back to Blog"
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>*]:grow">
             <Button variant="outline" size="sm" onClick={() => navigate(ROUTES.crmWebsiteBlog)}>
               Cancel
             </Button>

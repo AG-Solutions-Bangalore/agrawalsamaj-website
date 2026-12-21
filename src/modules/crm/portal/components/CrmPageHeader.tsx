@@ -37,7 +37,9 @@ export function CrmPageHeader({
         ) : null}
       </div>
       {actions ? (
-        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>*]:grow">
+          {actions}
+        </div>
       ) : null}
     </div>
   )

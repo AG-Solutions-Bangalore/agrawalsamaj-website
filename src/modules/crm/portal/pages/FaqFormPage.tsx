@@ -240,7 +240,7 @@ function FaqFormContent() {
         backTo={ROUTES.crmWebsiteFaq}
         backLabel="Back to FAQ"
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>*]:grow">
             <Button variant="outline" size="sm" onClick={() => navigate(ROUTES.crmWebsiteFaq)}>
               Cancel
             </Button>
@@ -308,7 +308,7 @@ function FaqFormContent() {
             <h2 className="font-display text-lg font-semibold text-stone-900">Questions &amp; Answers</h2>
             <p className="text-xs text-stone-500">Define question and answer pairs belonging to this topic.</p>
           </div>
-          <Button variant="outline" size="sm" onClick={addSub}>
+          <Button variant="outline" size="sm" onClick={addSub} className="w-full sm:w-auto">
             <Plus className="size-3.5" /> Add Question
           </Button>
         </div>
@@ -319,8 +319,8 @@ function FaqFormContent() {
               key={sub.id ?? index}
               className="rounded-xl border border-black/[0.06] bg-[#faf9f7] p-4"
             >
-              <div className="flex items-center justify-between gap-2 border-b border-black/[0.06] pb-3">
-                <span className="flex items-center gap-2 text-sm font-bold text-brand-900">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] pb-3">
+                <span className="flex min-w-0 items-center gap-2 text-sm font-bold text-brand-900">
                   <Badge tone="gold">Q{index + 1}</Badge>
                   Question #{index + 1}
                 </span>

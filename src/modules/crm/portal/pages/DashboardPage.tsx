@@ -67,7 +67,7 @@ export function DashboardPage() {
             date.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>*]:grow">
           <ButtonLink to={ROUTES.crmProfile} size="md">
             <UserRound className="size-4" /> Update My Profile
           </ButtonLink>
@@ -156,7 +156,7 @@ export function DashboardPage() {
           <p className="mt-1.5 text-[13px] leading-relaxed text-stone-500">
             View and update family members linked to your membership.
           </p>
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="mt-5 flex flex-wrap gap-2 max-sm:[&>*]:grow">
             <ButtonLink
               to={ROUTES.crmFamilyMembers}
               variant="outline"
@@ -181,7 +181,7 @@ export function DashboardPage() {
             <p className="mt-1.5 text-[13px] leading-relaxed text-stone-500">
               Browse Mahila Mandal and Samaj events registered with the CRM.
             </p>
-            <div className="mt-5 flex flex-wrap gap-2">
+            <div className="mt-5 flex flex-wrap gap-2 max-sm:[&>*]:grow">
               <ButtonLink
                 to={ROUTES.crmMahilaEvents}
                 variant="outline"

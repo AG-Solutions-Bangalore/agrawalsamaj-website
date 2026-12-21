@@ -163,7 +163,7 @@ export function MemberEditPage() {
             setFiles((previous) => ({ ...previous, documentProof: file }))
           }
         />
-        <div className="mt-6 flex justify-end gap-3">
+        <div className="mt-6 flex flex-col-reverse gap-3 [&>*]:w-full sm:flex-row sm:justify-end sm:[&>*]:w-auto">
           <Button variant="outline" onClick={() => navigate(-1)}>
             Cancel
           </Button>

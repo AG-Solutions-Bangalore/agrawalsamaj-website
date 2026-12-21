@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from 'react'
+import { useEffect, useState, type ComponentType } from 'react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
   ArrowUpRight,
@@ -14,11 +14,13 @@ import {
   Image,
   LayoutDashboard,
   LogOut,
+  Menu,
   MessageSquare,
   Tags,
   UserPlus,
   UserRound,
   Users,
+  X,
 } from 'lucide-react'
 import { Logo } from '@/components/common'
 import {
@@ -149,16 +151,40 @@ function NavGroups({ groups, onNavigate }: { groups: CrmNavGroup[]; onNavigate?:
 export function CrmShell() {
   const navigate = useNavigate()
   const [session, setSession] = useState<CrmSession | null>(() => getCrmSession())
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
+
+  useEffect(() => {
+    if (!mobileNavOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMobileNavOpen(false)
+    }
+    function onResize() {
+      if (window.innerWidth >= 1024) setMobileNavOpen(false)
+    }
+
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('resize', onResize)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('resize', onResize)
+    }
+  }, [mobileNavOpen])
 
   if (!session) {
     return <Navigate to={ROUTES.login} replace />
   }
 
   const navGroups = getCrmNavGroupsForRole(session.user.user_type_id)
+  const closeMobileNav = () => setMobileNavOpen(false)
 
   function handleLogout() {
     clearCrmSession()
     setSession(null)
+    setMobileNavOpen(false)
     navigate(ROUTES.login, { replace: true })
   }
 
@@ -167,8 +193,20 @@ export function CrmShell() {
       {/* Mobile header */}
       <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-white/90 backdrop-blur-xl lg:hidden print:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3">
-          <Logo compact to={ROUTES.crm} />
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={mobileNavOpen}
+              aria-controls="crm-mobile-sidebar"
+              className="grid size-9 shrink-0 place-items-center rounded-full border border-black/[0.08] bg-white text-stone-700 transition hover:border-stone-300 hover:bg-stone-100 hover:text-stone-900 active:scale-95"
+            >
+              <Menu className="size-[18px]" />
+            </button>
+            <Logo compact to={ROUTES.crm} />
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
             <UserAvatar session={session} className="size-8 text-[11px]" />
             <button
               type="button"
@@ -180,39 +218,91 @@ export function CrmShell() {
             </button>
           </div>
         </div>
-        <div
-          className="flex gap-1.5 overflow-x-auto px-3 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          aria-label="CRM sections"
-        >
-          {navGroups.flatMap((group) => group.items).map((item) => {
-            const Icon = NAV_ICONS[item.icon]
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  cn(
-                    'flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition',
-                    isActive
-                      ? 'bg-stone-900 text-white shadow-sm'
-                      : 'border border-black/[0.06] bg-white text-stone-600',
-                  )
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <Icon
-                      className={cn('size-3.5', isActive ? 'text-gold-300' : 'text-stone-400')}
-                    />
-                    {item.label}
-                  </>
-                )}
-              </NavLink>
-            )
-          })}
-        </div>
       </header>
+
+      {/* Mobile sidebar drawer */}
+      {mobileNavOpen && (
+        <div
+          id="crm-mobile-sidebar"
+          role="dialog"
+          aria-modal="true"
+          aria-label="CRM navigation"
+          className="fixed inset-0 z-50 lg:hidden print:hidden"
+        >
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={closeMobileNav}
+            className="absolute inset-0 h-full w-full cursor-default bg-stone-950/45 backdrop-blur-[2px] animate-[ask-fade_180ms_ease-out]"
+          />
+          <aside className="absolute inset-y-0 left-0 flex w-[300px] max-w-[86vw] flex-col border-r border-black/[0.08] bg-white px-4 pb-4 pt-5 shadow-[24px_0_60px_-30px_rgba(28,25,23,0.55)] animate-[crm-drawer-in_260ms_cubic-bezier(0.22,1,0.36,1)]">
+            <div className="flex items-center justify-between gap-2 px-2">
+              <div onClick={closeMobileNav}>
+                <Logo tone="dark" compact to={ROUTES.crm} />
+              </div>
+              <button
+                type="button"
+                onClick={closeMobileNav}
+                aria-label="Close navigation menu"
+                autoFocus
+                className="grid size-9 shrink-0 place-items-center rounded-full border border-black/[0.08] bg-white text-stone-600 transition hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/50"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            <div className="mt-5 flex items-center gap-3 rounded-2xl border border-black/[0.06] bg-[#f7f6f4] p-3">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-900 text-gold-300">
+                <Users className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-[13px] font-semibold text-stone-900">
+                  {ORGANIZATION.shortName} CRM
+                </p>
+                <p className="truncate text-[11px] text-stone-500">{roleLabel(session)}</p>
+              </div>
+            </div>
+
+            <div className="relative mt-4 min-h-0 flex-1">
+              <div className="h-full overflow-y-auto overscroll-contain pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <NavGroups groups={navGroups} onNavigate={closeMobileNav} />
+              </div>
+              <div
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white to-transparent"
+                aria-hidden="true"
+              />
+            </div>
+
+            <div className="mt-4 space-y-3 border-t border-black/[0.06] pt-4">
+              <div className="flex items-center gap-3 rounded-2xl border border-black/[0.06] bg-[#f7f6f4] p-3">
+                <UserAvatar session={session} />
+                <div className="min-w-0">
+                  <p className="truncate text-[13px] font-semibold text-stone-900">
+                    {session.user.name || 'Member'}
+                  </p>
+                  <p className="truncate text-[11px] font-medium text-stone-500">
+                    {roleLabel(session)}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-black/[0.08] bg-white px-3 py-2 text-xs font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-50 hover:text-stone-900"
+              >
+                <LogOut className="size-3.5" /> Log out
+              </button>
+              <NavLink
+                to={ROUTES.home}
+                onClick={closeMobileNav}
+                className="flex items-center justify-center gap-1 text-[11px] font-semibold text-stone-500 transition hover:text-stone-900"
+              >
+                Back to website <ArrowUpRight className="size-3" />
+              </NavLink>
+            </div>
+          </aside>
+        </div>
+      )}
 
       <div className="flex w-full">
         {/* Desktop sidebar */}

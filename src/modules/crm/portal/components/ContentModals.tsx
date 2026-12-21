@@ -38,7 +38,7 @@ function ModalFooter({
   submitLabel: string
 }) {
   return (
-    <div className="mt-5 flex justify-end gap-2">
+    <div className="mt-5 flex flex-wrap justify-end gap-2 max-sm:[&>*]:grow">
       <Button variant="outline" size="sm" onClick={onCancel} disabled={loading}>
         Cancel
       </Button>

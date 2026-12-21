@@ -477,7 +477,43 @@ export function MemberViewPage() {
 
           {family.length > 0 ? (
             <SectionCard title="Family Members" icon={Users}>
-              <div className="overflow-x-auto">
+              <div className="space-y-3 sm:hidden">
+                {family.map((item, index) => {
+                  const row = item as Record<string, unknown>
+                  const detailColumns = familyColumns.filter(
+                    (column) => !['id', 'user_id', 'family_member_name'].includes(column),
+                  )
+                  return (
+                    <article
+                      key={item.id ?? index}
+                      className="rounded-2xl border border-black/[0.06] bg-[#faf9f7] p-4"
+                    >
+                      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
+                        #{index + 1}
+                        {hasValue(row.family_member_relation)
+                          ? ` • ${String(row.family_member_relation)}`
+                          : ''}
+                      </p>
+                      <h3 className="mt-1 break-words font-display text-lg font-semibold text-stone-900">
+                        {hasValue(row.family_member_name) ? String(row.family_member_name) : '—'}
+                      </h3>
+                      <dl className="mt-3 grid grid-cols-2 gap-2 text-xs [&_dd]:min-w-0 [&_dd]:break-words">
+                        {detailColumns.map((column) => (
+                          <div key={column} className="min-w-0">
+                            <dt className="font-bold uppercase tracking-wide text-stone-500">
+                              {humanizeKey(column)}
+                            </dt>
+                            <dd className="mt-0.5 text-stone-900">
+                              {hasValue(row[column]) ? String(row[column]) : '—'}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </article>
+                  )
+                })}
+              </div>
+              <div className="hidden overflow-x-auto sm:block">
                 <table className="w-full min-w-[640px] text-left text-sm">
                   <thead>
                     <tr className="border-b border-black/[0.06] text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">

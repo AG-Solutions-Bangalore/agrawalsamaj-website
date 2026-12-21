@@ -176,7 +176,7 @@ function RowActions({
           if (next !== active) onToggleStatus()
         }}
       />
-      <div className="ml-auto flex items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5 sm:ml-auto">
         <button
           type="button"
           onClick={onEdit}
@@ -528,7 +528,7 @@ function TestimonialList({
             <p className="mt-3 text-sm leading-relaxed text-stone-600">
               “{item.testimonial_description || 'No description'}”
             </p>
-            <div className="mt-4 flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-3">
               <span className="text-sm font-bold text-brand-900">
                 {item.testimonial_client_name || 'Anonymous'}
               </span>
@@ -574,7 +574,7 @@ function FaqList({
               <h2 className="font-display text-lg font-semibold text-stone-900">
                 {group.faq_for || `Group ${index + 1}`}
               </h2>
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <Badge tone={statusTone(group.faq_status)}>
                   {statusLabel(group.faq_status)}
                 </Badge>
@@ -846,7 +846,7 @@ export function WebsiteContentPage({ kind }: WebsiteContentPageProps) {
         title={meta.title}
         description={meta.description}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>*]:grow">
             <Button variant="outline" size="sm" onClick={reload}>
               <RefreshCw className="size-3.5" /> Refresh
             </Button>

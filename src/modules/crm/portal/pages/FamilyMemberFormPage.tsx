@@ -305,12 +305,12 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
         ))}
 
         {!isEdit ? (
-          <Button variant="outline" onClick={addRow}>
+          <Button variant="outline" onClick={addRow} className="w-full sm:w-auto">
             <Plus className="size-4" /> Add Another Member
           </Button>
         ) : null}
 
-        <div className="flex justify-end gap-3">
+        <div className="flex flex-col-reverse gap-3 [&>*]:w-full sm:flex-row sm:justify-end sm:[&>*]:w-auto">
           <Button variant="outline" onClick={() => navigate(from)}>
             Cancel
           </Button>

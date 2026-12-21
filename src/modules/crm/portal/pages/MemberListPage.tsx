@@ -147,7 +147,13 @@ export function MemberListPage({ kind }: MemberListPageProps) {
 
   function renderActions(member: CrmMember, compact = false) {
     return (
-      <div className={compact ? 'flex items-center gap-1.5' : 'flex items-center justify-end gap-1.5'}>
+      <div
+        className={
+          compact
+            ? 'flex grow flex-wrap items-center gap-1.5 [&>*]:grow'
+            : 'flex items-center justify-end gap-1.5'
+        }
+      >
         {canAssignNew ? (
           <Button
             variant="ghost"
@@ -381,17 +387,17 @@ export function MemberListPage({ kind }: MemberListPageProps) {
                         <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
                           #{index + 1} {member.user_mid ? `• MID ${member.user_mid}` : ''}
                         </p>
-                        <h2 className="mt-1 truncate font-display text-lg font-semibold text-stone-900">
+                        <h2 className="mt-1 break-words font-display text-lg font-semibold text-stone-900">
                           {member.name || '—'}
                         </h2>
                       </div>
                       {(kind === 'new' || kind === 'pending') && member.priceaga ? (
-                        <span className="whitespace-nowrap rounded-full bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-800">
+                        <span className="shrink-0 whitespace-nowrap rounded-full bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand-800">
                           {amountLabel(member.priceaga)}
                         </span>
                       ) : null}
                     </div>
-                    <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                    <dl className="mt-3 grid grid-cols-2 gap-2 text-xs [&_dd]:min-w-0 [&_dd]:break-words">
                       <div>
                         <dt className="font-bold uppercase tracking-wide text-stone-500">Mobile</dt>
                         <dd className="mt-0.5 text-stone-900">{member.user_mobile_number || '—'}</dd>
