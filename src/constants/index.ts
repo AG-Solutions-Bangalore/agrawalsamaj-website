@@ -9,6 +9,8 @@
 // Routes
 // ---------------------------------------------------------------------------
 
+export const DONATE_URL = 'https://easebuzz.in/pay/AGARWALSAMAJKarRegd'
+
 export const ROUTES = {
   home: '/',
   about: '/about',
@@ -350,7 +352,7 @@ export const ABOUT_PAGE = {
     description:
       'Become a member, volunteer with Agra Seva, or reach out to the Samaj office. Every hand strengthens our community.',
     primary: { label: 'Become a Member', to: ROUTES.membership },
-    secondary: { label: 'Donate to Agra Seva', to: ROUTES.donate },
+    secondary: { label: 'Donate to Agra Seva', to: DONATE_URL },
     tertiary: { label: 'Contact Us', to: ROUTES.contact },
   },
 } as const
@@ -571,7 +573,7 @@ export const QUICK_ACTIONS: QuickAction[] = [
     description: 'Contribute to noble community welfare, medical relief, and education causes.',
     cta: 'Donate Now',
     icon: 'donate',
-    to: ROUTES.donate,
+    to: DONATE_URL,
   },
   {
     id: 'community-matrimony',
@@ -2536,7 +2538,7 @@ export const WEB_NAV: NavItem[] = [
 
 export const WEB_PRIMARY_CTA = {
   label: 'Donate us now!',
-  to: 'https://easebuzz.in/pay/AGARWALSAMAJKarRegd',
+  to: DONATE_URL,
 } as const
 
 export const WEB_SECONDARY_CTA = {
@@ -2559,7 +2561,7 @@ export const FOOTER_SERVICE_LINKS: NavLinkItem[] = [
   { label: 'Member Login', to: ROUTES.login },
   { label: 'Core Services', to: ROUTES.services },
   { label: 'Community Matrimony', to: ROUTES.matrimony },
-  { label: 'Donate (Agra Seva)', to: ROUTES.donate },
+  { label: 'Donate (Agra Seva)', to: DONATE_URL },
   { label: 'Need Help', to: ROUTES.help },
 ]
 

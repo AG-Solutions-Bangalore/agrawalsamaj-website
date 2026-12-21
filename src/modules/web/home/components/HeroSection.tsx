@@ -2,7 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Heart, Landmark, Users } from 'lucide-react'
 import { ButtonLink } from '@/components/ui/button'
-import { HERO_COPY, ORGANIZATION, ROUTES, type HeroSlide, type HeroStat } from '@/constants'
+import {
+  DONATE_URL,
+  HERO_COPY,
+  ORGANIZATION,
+  ROUTES,
+  type HeroSlide,
+  type HeroStat,
+} from '@/constants'
 import { cn } from '@/lib/utils'
 import { statIconMap } from './icon-map'
 
@@ -123,7 +130,7 @@ export function HeroSection({ slides, stats }: HeroSectionProps) {
               </span>
             </ButtonLink>
             <ButtonLink
-              to={ROUTES.donate}
+              to={DONATE_URL}
               variant="outline"
               size="lg"
               className="w-full justify-center border-brand-800/25 bg-white/90 text-brand-900 hover:border-brand-800/40 hover:bg-brand-50 sm:w-auto md:bg-cream-100/90"
