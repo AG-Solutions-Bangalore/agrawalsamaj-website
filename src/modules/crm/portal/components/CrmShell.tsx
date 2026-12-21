@@ -295,7 +295,7 @@ export function CrmShell() {
               <NavLink
                 to={ROUTES.home}
                 onClick={closeMobileNav}
-                className="flex items-center justify-center gap-1 text-[11px] font-semibold text-stone-500 transition hover:text-stone-900"
+                className="-my-1.5 flex items-center justify-center gap-1 py-1.5 text-[11px] font-semibold text-stone-500 transition hover:text-stone-900"
               >
                 Back to website <ArrowUpRight className="size-3" />
               </NavLink>
@@ -354,7 +354,7 @@ export function CrmShell() {
             </button>
             <NavLink
               to={ROUTES.home}
-              className="flex items-center justify-center gap-1 text-[11px] font-semibold text-stone-500 transition hover:text-stone-900"
+              className="-my-1.5 flex items-center justify-center gap-1 py-1.5 text-[11px] font-semibold text-stone-500 transition hover:text-stone-900"
             >
               Back to website <ArrowUpRight className="size-3" />
             </NavLink>

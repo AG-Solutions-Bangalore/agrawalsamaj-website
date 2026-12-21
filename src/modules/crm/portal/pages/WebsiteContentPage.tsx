@@ -180,7 +180,7 @@ function RowActions({
         <button
           type="button"
           onClick={onEdit}
-          className="inline-flex items-center gap-1 rounded-full border border-black/[0.07] bg-white px-2.5 py-1 text-[11px] font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-50 hover:text-stone-900"
+          className="inline-flex items-center gap-1 rounded-full border border-black/[0.07] bg-white px-3 py-1.5 text-[11px] font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-50 hover:text-stone-900"
         >
           <Pencil className="size-3" /> Edit
         </button>
@@ -188,7 +188,7 @@ function RowActions({
           type="button"
           onClick={onDelete}
           aria-label="Delete"
-          className="inline-flex items-center gap-1 rounded-full border border-red-200/70 bg-white px-2.5 py-1 text-[11px] font-semibold text-red-600 transition hover:border-red-300 hover:bg-red-50"
+          className="inline-flex items-center gap-1 rounded-full border border-red-200/70 bg-white px-3 py-1.5 text-[11px] font-semibold text-red-600 transition hover:border-red-300 hover:bg-red-50"
         >
           <Trash2 className="size-3" /> Delete
         </button>
@@ -473,20 +473,22 @@ function GalleryList({
                   {image || `ID ${String(item.id ?? index)}`}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => handleCopy(id, image)}
-                disabled={!image}
-                aria-label="Copy image URL"
-                title={image ? 'Copy image URL' : 'No image URL available'}
-                className="inline-flex items-center gap-1 rounded-full border border-black/[0.07] bg-white px-2.5 py-1 text-[11px] font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-50 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-45"
-              >
-                {copied ? <Check className="size-3 text-emerald-600" /> : <Copy className="size-3" />}
-                {copied ? 'Copied' : 'Copy URL'}
-              </button>
-              <Badge tone={statusTone(item.gallery_status)}>
-                {statusLabel(item.gallery_status)}
-              </Badge>
+              <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:contents">
+                <button
+                  type="button"
+                  onClick={() => handleCopy(id, image)}
+                  disabled={!image}
+                  aria-label="Copy image URL"
+                  title={image ? 'Copy image URL' : 'No image URL available'}
+                  className="inline-flex items-center gap-1 rounded-full border border-black/[0.07] bg-white px-3 py-1.5 text-[11px] font-semibold text-stone-700 transition hover:border-stone-300 hover:bg-stone-50 hover:text-stone-900 disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  {copied ? <Check className="size-3 text-emerald-600" /> : <Copy className="size-3" />}
+                  {copied ? 'Copied' : 'Copy URL'}
+                </button>
+                <Badge tone={statusTone(item.gallery_status)}>
+                  {statusLabel(item.gallery_status)}
+                </Badge>
+              </div>
               <div className="w-full sm:w-auto sm:min-w-[15rem]">
                 <RowActions
                   id={id}

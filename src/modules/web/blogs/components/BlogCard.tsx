@@ -28,7 +28,7 @@ export function BlogCard({ post }: BlogCardProps) {
           <span className="text-muted">{formatDate(post.date)}</span>
           <Link
             to={`${ROUTES.blogs}/${post.slug}`}
-            className="inline-flex items-center gap-1 font-bold text-brand-700 hover:text-brand-900"
+            className="-my-1.5 inline-flex items-center gap-1 py-1.5 font-bold text-brand-700 hover:text-brand-900"
           >
             Read More <ArrowRight className="size-3.5" />
           </Link>

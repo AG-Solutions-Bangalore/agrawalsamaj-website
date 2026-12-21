@@ -173,7 +173,7 @@ export function Switch({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
-      className={`relative shrink-0 cursor-pointer touch-none rounded-full disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
+      className={`relative shrink-0 cursor-pointer touch-none rounded-full before:absolute before:-inset-x-2 before:-inset-y-1.5 before:content-[''] disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
       style={{ width: w, height: h }}
     >
       <canvas

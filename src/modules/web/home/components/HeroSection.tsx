@@ -79,7 +79,7 @@ export function HeroSection({ slides, stats }: HeroSectionProps) {
               onClick={() => setActive(index)}
               aria-label={`Show slide ${index + 1}`}
               aria-current={index === active}
-              className="group flex h-5 items-center justify-center px-0.5"
+              className="group -my-1 flex h-7 min-w-7 items-center justify-center px-1"
             >
               <span
                 className={cn(
@@ -239,7 +239,7 @@ export function HeroSection({ slides, stats }: HeroSectionProps) {
                 onClick={() => setActive(index)}
                 aria-label={`Show slide ${index + 1}`}
                 aria-current={index === active}
-                className="group flex h-6 items-center justify-center px-0.5"
+                className="group -my-1 flex h-7 min-w-7 items-center justify-center px-1"
               >
                 <span
                   className={cn(

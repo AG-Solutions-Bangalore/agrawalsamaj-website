@@ -944,7 +944,7 @@ export function RegisterForm() {
               ) : (
                 <Link
                   to={ROUTES.login}
-                  className="text-sm font-semibold text-ink-soft hover:text-brand-800"
+                  className="-my-1 inline-block py-1 text-sm font-semibold text-ink-soft hover:text-brand-800"
                 >
                   Already a member? Login
                 </Link>

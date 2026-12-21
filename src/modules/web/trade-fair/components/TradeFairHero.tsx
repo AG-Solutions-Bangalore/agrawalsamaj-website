@@ -157,7 +157,7 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
                   onClick={() => setActiveSlide(index)}
                   aria-label={`Show slide ${index + 1}`}
                   aria-current={index === activeSlide}
-                  className="flex h-5 items-center justify-center px-0.5"
+                  className="-my-1 flex h-7 min-w-7 items-center justify-center px-1"
                 >
                   <span
                     className={cn(

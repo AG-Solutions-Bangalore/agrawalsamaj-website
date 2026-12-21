@@ -30,7 +30,7 @@ export function CompanyDetailsCard({ company }: CompanyDetailsCardProps) {
             <Phone className="mt-0.5 size-4 shrink-0 text-brand-700" />
             <div className="flex flex-col">
               {company.mobile ? (
-                <a href={`tel:${company.mobile.replace(/\s+/g, '')}`} className="font-semibold text-brand-800 hover:underline">
+                <a href={`tel:${company.mobile.replace(/\s+/g, '')}`} className="-my-1 inline-block py-1 font-semibold text-brand-800 hover:underline">
                   {company.mobile}
                 </a>
               ) : null}
@@ -45,7 +45,7 @@ export function CompanyDetailsCard({ company }: CompanyDetailsCardProps) {
         {company.email ? (
           <li className="flex gap-2.5">
             <Mail className="mt-0.5 size-4 shrink-0 text-brand-700" />
-            <a href={`mailto:${company.email}`} className="font-semibold text-brand-800 hover:underline">
+            <a href={`mailto:${company.email}`} className="-my-1 inline-block py-1 font-semibold text-brand-800 hover:underline">
               {company.email}
             </a>
           </li>

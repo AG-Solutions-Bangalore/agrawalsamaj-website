@@ -133,7 +133,8 @@ export function EventsPage({ category }: EventsPageProps) {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[760px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-black/[0.06] bg-[#faf9f7] text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
@@ -195,6 +196,62 @@ export function EventsPage({ category }: EventsPageProps) {
                 </tbody>
               </table>
             </div>
+
+            {/* Mobile cards */}
+            <div className="space-y-3 md:hidden">
+              {rows.map((event, index) => (
+                <article
+                  key={`${index}-m`}
+                  className="rounded-2xl border border-black/[0.06] bg-[#faf9f7] p-4"
+                >
+                  <div className="flex items-start gap-3">
+                    <EventPreview event={event} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
+                        #{index + 1}
+                      </p>
+                      <h2 className="mt-1 break-words font-display text-base font-semibold leading-snug text-stone-900">
+                        {event.event_name || 'Untitled event'}
+                      </h2>
+                    </div>
+                  </div>
+                  {event.event_des ? (
+                    <p className="mt-2 text-xs leading-relaxed text-stone-500">
+                      {event.event_des}
+                    </p>
+                  ) : null}
+                  <dl className="mt-3 grid grid-cols-2 gap-2 text-xs [&_dd]:min-w-0 [&_dd]:break-words">
+                    <div>
+                      <dt className="flex items-center gap-1 font-bold uppercase tracking-wide text-stone-500">
+                        <CalendarDays className="size-3 shrink-0 text-blue-600" /> Date
+                      </dt>
+                      <dd className="mt-0.5 text-stone-900">
+                        {event.event_date
+                          ? formatDate(event.event_date, {
+                              day: '2-digit',
+                              month: 'short',
+                              year: 'numeric',
+                            })
+                          : '—'}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="flex items-center gap-1 font-bold uppercase tracking-wide text-stone-500">
+                        <Clock className="size-3 shrink-0" /> Time
+                      </dt>
+                      <dd className="mt-0.5 text-stone-900">{event.event_time || '—'}</dd>
+                    </div>
+                    <div className="col-span-2">
+                      <dt className="flex items-center gap-1 font-bold uppercase tracking-wide text-stone-500">
+                        <MapPin className="size-3 shrink-0 text-red-500" /> {locationLabel}
+                      </dt>
+                      <dd className="mt-0.5 text-stone-900">{event.event_address || '—'}</dd>
+                    </div>
+                  </dl>
+                </article>
+              ))}
+            </div>
+            </>
           )}
         </div>
       )}

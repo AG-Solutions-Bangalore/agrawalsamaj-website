@@ -16,7 +16,7 @@ export function ViewAllLink({ to, children, tone = 'dark', compact = false, clas
     <Link
       to={to}
       className={cn(
-        'inline-flex items-center gap-1.5 text-sm font-bold transition-colors',
+        '-my-1 inline-flex items-center gap-1.5 py-1 text-sm font-bold transition-colors',
         compact &&
           'max-lg:grid max-lg:size-9 max-lg:place-items-center max-lg:rounded-full max-lg:border max-lg:shadow-soft',
         compact && (tone === 'light' ? 'max-lg:border-gold-400/30 max-lg:bg-brand-900/50' : 'max-lg:border-brand-800/15 max-lg:bg-white/70'),

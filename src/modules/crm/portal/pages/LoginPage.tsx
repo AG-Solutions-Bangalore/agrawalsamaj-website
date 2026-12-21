@@ -214,7 +214,7 @@ export function LoginPage() {
                     setOtp('')
                     setError(null)
                   }}
-                  className="w-full text-center text-xs font-semibold text-brand-700 hover:text-brand-900"
+                  className="w-full py-1.5 text-center text-xs font-semibold text-brand-700 hover:text-brand-900"
                 >
                   Change mobile number
                 </button>
@@ -227,12 +227,12 @@ export function LoginPage() {
               Not registered yet?{' '}
               <Link
                 to={ROUTES.membership}
-                className="font-bold text-brand-700 hover:text-brand-900"
+                className="-my-1.5 inline-block py-1.5 font-bold text-brand-700 hover:text-brand-900"
               >
                 Apply for membership
               </Link>
             </p>
-            <Link to={ROUTES.home} className="font-semibold text-stone-500 hover:text-stone-900">
+            <Link to={ROUTES.home} className="-my-1.5 inline-block py-1.5 font-semibold text-stone-500 hover:text-stone-900">
               Back to website
             </Link>
           </div>

@@ -24,7 +24,7 @@ export function CrmPageHeader({
         {backTo ? (
           <Link
             to={backTo}
-            className="mb-3 inline-flex items-center gap-1 rounded-full border border-black/[0.07] bg-white px-2.5 py-1 text-[11px] font-semibold text-stone-600 shadow-sm transition hover:border-stone-300 hover:text-stone-900"
+            className="mb-2.5 inline-flex items-center gap-1 rounded-full border border-black/[0.07] bg-white px-3 py-1.5 text-[11px] font-semibold text-stone-600 shadow-sm transition hover:border-stone-300 hover:text-stone-900"
           >
             <ChevronLeft className="size-3.5" /> {backLabel}
           </Link>
