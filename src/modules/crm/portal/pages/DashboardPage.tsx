@@ -182,14 +182,16 @@ export function DashboardPage() {
               Browse Mahila Mandal and Samaj events registered with the CRM.
             </p>
             <div className="mt-5 flex flex-wrap gap-2 max-sm:[&>*]:grow">
-              <ButtonLink
-                to={ROUTES.crmMahilaEvents}
-                variant="outline"
-                size="sm"
-                className="border-black/10 bg-white text-stone-800 hover:border-stone-300 hover:bg-stone-50"
-              >
-                Mahila events
-              </ButtonLink>
+              {superAdmin ? (
+                <ButtonLink
+                  to={ROUTES.crmMahilaEvents}
+                  variant="outline"
+                  size="sm"
+                  className="border-black/10 bg-white text-stone-800 hover:border-stone-300 hover:bg-stone-50"
+                >
+                  Mahila events
+                </ButtonLink>
+              ) : null}
               <ButtonLink
                 to={ROUTES.crmSamajEvents}
                 variant="outline"

@@ -2648,13 +2648,13 @@ export const CRM_NAV_GROUPS: CrmNavGroup[] = [
         icon: 'pendingMid',
         roles: ['2', '3'],
       },
-      { label: 'Family Members', to: ROUTES.crmFamilyMembers, icon: 'family' },
     ],
   },
   {
     label: 'Account',
     items: [
       { label: 'My Profile', to: ROUTES.crmProfile, icon: 'profile' },
+      { label: 'Family Members', to: ROUTES.crmFamilyMembers, icon: 'family' },
       {
         label: 'Reports & Downloads',
         to: ROUTES.crmReports,
@@ -2670,7 +2670,7 @@ export const CRM_NAV_GROUPS: CrmNavGroup[] = [
         label: 'Mahila Events',
         to: ROUTES.crmMahilaEvents,
         icon: 'mahila',
-        roles: ['2', '3'],
+        roles: ['3'],
       },
       {
         label: 'Samaj Events',
