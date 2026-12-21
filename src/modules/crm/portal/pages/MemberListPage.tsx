@@ -58,18 +58,18 @@ function columnList(kind: CrmListKind): string[] {
     case 'pending':
       return ['SL No', 'Full Name', 'Mobile', 'Amount', 'Introduced By', 'Reg Date', 'Actions']
     default:
-      return ['SL No', 'MID', 'Full Name', 'Mobile', 'Intro By', 'Actions']
+      return ['SL No', 'MID', 'Full Name', 'Mobile', 'Intro By', 'Action']
   }
 }
 
 function columnWidths(kind: CrmListKind): string[] {
   switch (kind) {
     case 'new':
-      return ['4.5rem', '7rem', 'auto', '10.5rem', '11rem', '8rem', '12rem']
+      return ['4.5rem', '7rem', '16rem', '10rem', '11rem', '8.5rem', '11rem']
     case 'pending':
-      return ['4.5rem', 'auto', '10.5rem', '7rem', '11rem', '8rem', '12rem']
+      return ['4.5rem', '16rem', '10rem', '7rem', '11rem', '8.5rem', '11rem']
     default:
-      return ['4.5rem', '6.5rem', 'auto', '10.5rem', '13rem', '12rem']
+      return ['4.5rem', '6.5rem', '16rem', '10rem', '13rem', '11rem']
   }
 }
 
@@ -146,12 +146,13 @@ export function MemberListPage({ kind }: MemberListPageProps) {
   const canEdit = kind !== 'pending'
 
   function renderActions(member: CrmMember, compact = false) {
+    const iconButtonClass = compact ? 'px-2.5' : 'h-8! w-8! p-0!'
     return (
       <div
         className={
           compact
             ? 'flex grow flex-wrap items-center gap-1.5 [&>*]:grow'
-            : 'flex items-center justify-end gap-1.5'
+            : 'flex items-center justify-end gap-1'
         }
       >
         {canAssignNew ? (
@@ -161,7 +162,7 @@ export function MemberListPage({ kind }: MemberListPageProps) {
             onClick={() => goAssign(member)}
             aria-label={`Assign MID to ${member.name ?? 'member'}`}
             title="Assign MID"
-            className="px-2.5 text-brand-700"
+            className={`${iconButtonClass} text-brand-700`}
           >
             <KeyRound className="size-4" />
             {compact ? 'Assign MID' : null}
@@ -173,7 +174,7 @@ export function MemberListPage({ kind }: MemberListPageProps) {
           onClick={() => goView(member)}
           aria-label={`View ${member.name ?? 'member'}`}
           title="View"
-          className="px-2.5"
+          className={iconButtonClass}
         >
           <Eye className="size-4" />
           {compact ? 'View' : null}
@@ -185,7 +186,7 @@ export function MemberListPage({ kind }: MemberListPageProps) {
             onClick={() => goEdit(member)}
             aria-label={`Edit ${member.name ?? 'member'}`}
             title="Edit"
-            className="px-2.5"
+            className={iconButtonClass}
           >
             <Pencil className="size-4" />
             {compact ? 'Edit' : null}
@@ -198,7 +199,7 @@ export function MemberListPage({ kind }: MemberListPageProps) {
             onClick={() => goAssign(member)}
             aria-label={`Assign MID to ${member.name ?? 'member'}`}
             title="Assign MID"
-            className="px-2.5 text-brand-700"
+            className={`${iconButtonClass} text-brand-700`}
           >
             <Pencil className="size-4" />
             {compact ? 'Assign MID' : null}
@@ -211,7 +212,7 @@ export function MemberListPage({ kind }: MemberListPageProps) {
             onClick={() => goPrint(member)}
             aria-label={`Print ${member.name ?? 'member'}`}
             title="Print"
-            className="px-2.5"
+            className={iconButtonClass}
           >
             <Printer className="size-4" />
             {compact ? 'Print' : null}
@@ -304,7 +305,7 @@ export function MemberListPage({ kind }: MemberListPageProps) {
             <>
               {/* Desktop table */}
               <div className="hidden overflow-x-auto md:block">
-                <table className="w-full min-w-[860px] table-fixed text-left text-sm">
+                <table className="w-full min-w-[980px] table-fixed text-left text-sm">
                   <colgroup>
                     {columnWidths(kind).map((width, index) => (
                       <col key={index} style={{ width }} />
@@ -316,7 +317,7 @@ export function MemberListPage({ kind }: MemberListPageProps) {
                         <th
                           key={column}
                           className={
-                            column === 'Actions'
+                            column === 'Actions' || column === 'Action'
                               ? 'rounded-r-xl px-4 py-3 text-right'
                               : 'px-4 py-3 first:rounded-l-xl'
                           }

@@ -145,8 +145,8 @@ export function MemberPrintPage() {
       const safeName = String(member.name || 'member')
         .replace(/[\\/:*?"<>|]+/g, ' ')
         .trim()
-      const midPart = member.user_mid ? `-${member.user_mid}` : id ? `-${id}` : ''
-      pdf.save(`${safeName || 'member'}${midPart}.pdf`)
+      // Reference `MemberPrint.jsx` saves `${profile.name || "member"}.pdf` (no MID/id suffix).
+      pdf.save(`${safeName || 'member'}.pdf`)
     } catch (err) {
       console.error('Member PDF export failed:', err)
       setPdfError('Could not generate the PDF. Please try again.')
@@ -213,11 +213,11 @@ export function MemberPrintPage() {
         <div className="p-4 md:p-8 print:p-0">
           <div
             ref={printRef}
-            className="flex w-full flex-col bg-white p-0 text-sm text-slate-900"
+            className="print-container flex w-full flex-col bg-white p-0 text-sm text-slate-900"
           >
             {/* Header */}
             <div className="flex flex-col items-center pt-0">
-              <img src={headerImage} alt="Samaj header" className="mb-2 h-auto w-full" />
+              <img src={headerImage} alt="Samaj header" className="header-image mb-2 h-auto w-full" />
               <hr className="mb-4 w-full border-black" />
             </div>
 
@@ -226,13 +226,13 @@ export function MemberPrintPage() {
               <h2 className="mb-1 w-full border-b-2 border-purple-100 pb-1 text-[1.1rem] font-bold uppercase tracking-wider text-purple-700">
                 Person Information
               </h2>
-              <div className="relative mb-4 rounded-lg border-2 border-dashed border-green-600/30 bg-green-50/10 p-4">
+              <div className="personal-info-box relative mb-4 rounded-lg border-2 border-dashed border-green-600/30 bg-green-50/10 p-4">
                 <div className="absolute right-4 top-4">
                   {profileImage ? (
                     <img
                       src={profileImage}
                       alt="Profile"
-                      className="h-40 w-32 rounded-lg border-4 border-white bg-slate-100 object-cover shadow-md print:h-28 print:w-24"
+                      className="profile-image h-40 w-32 rounded-lg border-4 border-white bg-slate-100 object-cover shadow-md print:h-28 print:w-24"
                       onError={(event) => {
                         const img = event.currentTarget
                         if (noImageUrl && img.src !== noImageUrl) {
@@ -243,7 +243,7 @@ export function MemberPrintPage() {
                       }}
                     />
                   ) : (
-                    <div className="grid h-40 w-32 place-items-center rounded-lg border-4 border-white bg-slate-100 text-xs font-semibold text-slate-500 shadow-md print:h-28 print:w-24">
+                    <div className="profile-image grid h-40 w-32 place-items-center rounded-lg border-4 border-white bg-slate-100 text-xs font-semibold text-slate-500 shadow-md print:h-28 print:w-24">
                       No Photo
                     </div>
                   )}

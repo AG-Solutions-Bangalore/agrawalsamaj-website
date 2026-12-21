@@ -28,8 +28,9 @@ export function FamilyMemberListPage() {
     return allRows.filter((member) =>
       [
         member.family_member_name,
-        member.family_member_relation,
         member.family_member_gender,
+        member.family_member_dob,
+        member.family_member_relation,
         member.family_member_qualification,
         member.family_member_occupation,
       ]
@@ -42,14 +43,14 @@ export function FamilyMemberListPage() {
     <div>
       <CrmPageHeader
         title="Family Members"
-        description="Family members linked to your membership."
+        description="Manage your family member details and relations."
         actions={
           <>
             <Button variant="outline" size="sm" onClick={reload}>
               <RefreshCw className="size-3.5" /> Refresh
             </Button>
             <ButtonLink to={ROUTES.crmFamilyMemberNew} size="sm">
-              <Plus className="size-3.5" /> Add Family Member
+              <Plus className="size-3.5" /> Add Member
             </ButtonLink>
           </>
         }
@@ -63,7 +64,7 @@ export function FamilyMemberListPage() {
       ) : data === null ? (
         <CrmTableSkeleton
           rows={6}
-          columns={7}
+          columns={8}
           showSearch={false}
           label="Loading family members..."
         />
@@ -73,7 +74,7 @@ export function FamilyMemberListPage() {
             No family members added yet.
           </p>
           <ButtonLink to={ROUTES.crmFamilyMemberNew} size="sm" className="mt-4">
-            <Plus className="size-3.5" /> Add Family Member
+            <Plus className="size-3.5" /> Add Member
           </ButtonLink>
         </div>
       ) : (
@@ -85,7 +86,7 @@ export function FamilyMemberListPage() {
               <Input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search by name, relation, occupation..."
+                placeholder="Search family members..."
                 className="bg-white pl-9"
               />
             </label>
@@ -116,20 +117,20 @@ export function FamilyMemberListPage() {
               <colgroup>
                 <col style={{ width: '4.5rem' }} />
                 <col style={{ width: 'auto' }} />
-                <col style={{ width: '8rem' }} />
-                <col style={{ width: '6.5rem' }} />
-                <col style={{ width: '8rem' }} />
-                <col style={{ width: '10rem' }} />
-                <col style={{ width: '10rem' }} />
                 <col style={{ width: '7rem' }} />
+                <col style={{ width: '7.5rem' }} />
+                <col style={{ width: '8rem' }} />
+                <col style={{ width: '10rem' }} />
+                <col style={{ width: '10rem' }} />
+                <col style={{ width: '6rem' }} />
               </colgroup>
               <thead>
                 <tr className="border-b border-black/[0.06] bg-[#faf9f7] text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
                   <th className="rounded-l-xl px-4 py-3">SL No</th>
-                  <th className="px-4 py-3">Member Name</th>
-                  <th className="px-4 py-3">Relation</th>
+                  <th className="px-4 py-3">Full Name</th>
                   <th className="px-4 py-3">Gender</th>
-                  <th className="px-4 py-3">DOB</th>
+                  <th className="px-4 py-3">Dob</th>
+                  <th className="px-4 py-3">Relation</th>
                   <th className="px-4 py-3">Qualification</th>
                   <th className="px-4 py-3">Occupation</th>
                   <th className="rounded-r-xl px-4 py-3 text-right">Action</th>
@@ -147,11 +148,11 @@ export function FamilyMemberListPage() {
                     <td className="truncate px-4 py-3 font-semibold text-stone-900">
                       {member.family_member_name || '—'}
                     </td>
-                    <td className="px-4 py-3 text-stone-600">{member.family_member_relation || '—'}</td>
                     <td className="px-4 py-3 text-stone-600">{member.family_member_gender || '—'}</td>
                     <td className="px-4 py-3 text-stone-600">
                       {member.family_member_dob ? formatDate(String(member.family_member_dob)) : '—'}
                     </td>
+                    <td className="px-4 py-3 text-stone-600">{member.family_member_relation || '—'}</td>
                     <td className="truncate px-4 py-3 text-stone-600">
                       {member.family_member_qualification || '—'}
                     </td>
@@ -163,13 +164,15 @@ export function FamilyMemberListPage() {
                         <Button
                           variant="ghost"
                           size="sm"
+                          aria-label={`Edit ${member.family_member_name ?? 'family member'}`}
+                          title="Edit"
                           onClick={() =>
                             navigate(buildRoutePath(ROUTES.crmFamilyMemberEdit, { id: String(member.id) }), {
                               state: { from: location.pathname },
                             })
                           }
                         >
-                          <Pencil className="size-3.5" /> Edit
+                          <Pencil className="size-3.5" />
                         </Button>
                       ) : (
                         '—'
@@ -199,9 +202,15 @@ export function FamilyMemberListPage() {
                     <dd className="mt-0.5 text-stone-900">{member.family_member_gender || '—'}</dd>
                   </div>
                   <div>
-                    <dt className="font-bold uppercase tracking-wide text-stone-500">DOB</dt>
+                    <dt className="font-bold uppercase tracking-wide text-stone-500">Dob</dt>
                     <dd className="mt-0.5 text-stone-900">
                       {member.family_member_dob ? formatDate(String(member.family_member_dob)) : '—'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-bold uppercase tracking-wide text-stone-500">Relation</dt>
+                    <dd className="mt-0.5 text-stone-900">
+                      {member.family_member_relation || '—'}
                     </dd>
                   </div>
                   <div>

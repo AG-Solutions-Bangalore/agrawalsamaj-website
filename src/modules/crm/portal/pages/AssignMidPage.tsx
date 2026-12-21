@@ -5,7 +5,7 @@ import { PageError } from '@/components/common'
 import { Button, Card, Field, Input } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import { ApiError } from '@/lib/http-client'
-import { validateDigits } from '@/lib/validation'
+import { validateTextRule } from '@/lib/validation'
 import { formatINR } from '@/lib/utils'
 import { useLoader } from '@/lib/use-loader'
 import { assignCrmMid, fetchCrmMidData } from '../api/crm.api'
@@ -54,10 +54,11 @@ export function AssignMidPage() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const midError = validateDigits(userMid, {
-      length: 4,
-      requiredMessage: 'New MID is required',
-      lengthMessage: 'New MID must be 4 digits',
+    // Reference `NewMidAssign.jsx` enforces HTML `required` + `maxLength={4}`
+    // only, with no digits-only or exact-length rule.
+    const midError = validateTextRule(userMid, {
+      label: 'New MID',
+      required: true,
     })
     if (midError) {
       setError(midError)
@@ -146,13 +147,11 @@ export function AssignMidPage() {
                 <Input
                   id="user_mid"
                   name="user_mid"
-                  inputMode="numeric"
                   maxLength={4}
                   placeholder="e.g. 1234"
                   value={userMid}
                   onChange={(event) => {
-                    const value = event.target.value.replace(/\D/g, '')
-                    setUserMid(value)
+                    setUserMid(event.target.value)
                     setError(null)
                   }}
                 />

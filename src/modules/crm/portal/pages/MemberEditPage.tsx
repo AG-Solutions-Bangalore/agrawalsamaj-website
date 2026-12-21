@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Save } from 'lucide-react'
 import { PageError } from '@/components/common'
 import { Button } from '@/components/ui'
-import { API_CONFIG, ROUTES, buildRoutePath } from '@/constants'
+import { API_CONFIG, EDIT_DONATE_BLOOD_OPTIONS, ROUTES, buildRoutePath } from '@/constants'
 import { ApiError } from '@/lib/http-client'
 import {
   fetchCrmGotras,
@@ -11,7 +11,7 @@ import {
   fetchCrmStates,
   normalizeMemberForForm,
   updateCrmMember,
-  validateMemberDraft,
+  validateMemberEditDraft,
 } from '../api/crm.api'
 import { CrmPageHeader } from '../components/CrmPageHeader'
 import { CrmFormSkeleton } from '../components/skeletons'
@@ -95,7 +95,7 @@ export function MemberEditPage() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!member) return
-    const nextErrors = validateMemberDraft(member)
+    const nextErrors = validateMemberEditDraft(member)
     setErrors(nextErrors)
     const firstError = Object.values(nextErrors)[0]
     if (firstError) {
@@ -155,6 +155,7 @@ export function MemberEditPage() {
           imagePreviewUrl={imagePreview}
           docPreviewUrl={docPreview}
           showMid
+          donateBloodOptions={EDIT_DONATE_BLOOD_OPTIONS}
           onChange={handleChange}
           onProfileImageChange={(file) =>
             setFiles((previous) => ({ ...previous, profileImage: file }))

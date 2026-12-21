@@ -19,10 +19,12 @@ interface ApiCommitteeMember {
   committe_designation?: string
   member_designation?: string
   role?: string
+  position?: string
   image?: string | null
   committee_image?: string | null
   committe_image?: string | null
   member_image?: string | null
+  member_images?: string | null
 }
 
 interface ApiCommitteeResponse {
@@ -84,14 +86,22 @@ function mapApiCommitteeResponse(
         item.committee_designation ??
         item.committe_designation ??
         item.member_designation ??
+        item.position ??
         item.role ??
         'Member'
       ).trim() || 'Member'
-      const isOfficeBearer = role.toLowerCase() !== 'member'
+      const normalizedRole = role.toLowerCase().replace(/\s+/g, ' ')
+      const isOfficeBearer = !['member', 'members', 'committee member', 'committee members'].includes(
+        normalizedRole,
+      )
       const image = resolveApiImageUrl(
         response.image_url,
         'Committee',
-        item.image ?? item.committee_image ?? item.committe_image ?? item.member_image,
+        item.image ??
+          item.committee_image ??
+          item.committe_image ??
+          item.member_image ??
+          item.member_images,
       )
       return {
         id: `${wingId}-crm-${item.id ?? index + 1}`,

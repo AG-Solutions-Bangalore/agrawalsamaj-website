@@ -53,7 +53,6 @@ function validateRows(rows: FamilyMemberDraft[]): RowErrors[] {
     const errors: RowErrors = {}
     const nameError = validateTextRule(row.family_member_name, {
       label: 'Member name',
-      minLength: 2,
     })
     if (nameError) errors.family_member_name = nameError
 
@@ -69,6 +68,7 @@ function validateRows(rows: FamilyMemberDraft[]): RowErrors[] {
 
     const dobError = validateDateRule(row.family_member_dob, {
       label: 'DOB',
+      allowFuture: true,
     })
     if (dobError) errors.family_member_dob = dobError
     return errors
@@ -82,6 +82,9 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
   const from = (location.state as { from?: string } | null)?.from ?? ROUTES.crmFamilyMembers
 
   const [rows, setRows] = useState<FamilyMemberDraft[]>([emptyFamilyMember()])
+  // Reference `EditFamilyMember.jsx` PUTs the whole fetched record back, so
+  // keep any extra API fields (owner id, timestamps, ...) intact on save.
+  const [original, setOriginal] = useState<CrmFamilyMember | null>(null)
   const [errors, setErrors] = useState<RowErrors[]>([])
   const [formError, setFormError] = useState<string | null>(null)
   const [loading, setLoading] = useState(mode === 'edit')
@@ -97,6 +100,7 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
     fetchCrmFamilyMember(id)
       .then((member) => {
         if (!active) return
+        setOriginal(member)
         setRows([toDraft(member)])
       })
       .catch(() => {
@@ -172,7 +176,7 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
     setFormError(null)
     try {
       if (mode === 'edit') {
-        await updateCrmFamilyMember(id, rows[0])
+        await updateCrmFamilyMember(id, { ...(original ?? {}), ...rows[0] })
       } else {
         await createCrmFamilyMembers(rows)
       }

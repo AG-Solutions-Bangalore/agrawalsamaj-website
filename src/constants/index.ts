@@ -130,7 +130,7 @@ export const ORGANIZATION = {
   copyright: '© Copyright 2023. All Rights Reserved.',
   websiteUrl: 'https://www.agrawalsamaj.co',
   websiteLabel: 'agrawalsamaj.co',
-  membershipFormPath: '/assets/images/samajmembership_form.pdf',
+  membershipFormPath: 'https://www.agrawalsamaj.co/assets/images/samajmembership_form.pdf',
   sourceUrl: 'https://www.agrawalsamaj.co',
 } as const
 
@@ -716,6 +716,8 @@ export const BLOOD_GROUP_OPTIONS = [
 ] as const
 export const ID_PROOF_OPTIONS = ['Aadhar Card', 'PassPort', 'Pan Card'] as const
 export const YES_NO_OPTIONS = ['Yes', 'No'] as const
+/** Admin member edit (`MemberEdit.jsx`) offers a third blood-donation choice. */
+export const EDIT_DONATE_BLOOD_OPTIONS = ['Yes', 'No', 'In Emergency'] as const
 export const MAIL_ADDRESS_OPTIONS = ['Residence', 'Office'] as const
 export const MARITAL_OPTIONS = ['Yes', 'No'] as const
 export const OTHER_ORG_OPTIONS = ['Yes', 'No'] as const

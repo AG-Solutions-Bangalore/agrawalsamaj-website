@@ -11,7 +11,7 @@ import {
   fetchCrmStates,
   normalizeMemberForForm,
   updateCrmProfile,
-  validateMemberDraft,
+  validateMemberProfileDraft,
 } from '../api/crm.api'
 import { CrmPageHeader } from '../components/CrmPageHeader'
 import { CrmFormSkeleton } from '../components/skeletons'
@@ -86,7 +86,7 @@ export function ProfilePage() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!profile) return
-    const nextErrors = validateMemberDraft(profile)
+    const nextErrors = validateMemberProfileDraft(profile)
     setErrors(nextErrors)
     const firstError = Object.values(nextErrors)[0]
     if (firstError) {

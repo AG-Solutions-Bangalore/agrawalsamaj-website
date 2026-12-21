@@ -19,6 +19,8 @@ interface MemberFormProps {
   imagePreviewUrl?: string | null
   docPreviewUrl?: string | null
   showMid?: boolean
+  /** Blood donation choices; reference admin edit adds "In Emergency". */
+  donateBloodOptions?: readonly string[]
   onChange: (name: string, value: string) => void
   onProfileImageChange: (file: File | null) => void
   onDocumentChange: (file: File | null) => void
@@ -59,6 +61,7 @@ export function MemberForm({
   imagePreviewUrl,
   docPreviewUrl,
   showMid = false,
+  donateBloodOptions = YES_NO_OPTIONS,
   onChange,
   onProfileImageChange,
   onDocumentChange,
@@ -199,7 +202,8 @@ export function MemberForm({
                 name="user_mid"
                 maxLength={4}
                 value={text('user_mid')}
-                onChange={(event) => handleInput('user_mid', event.target.value)}
+                readOnly
+                className="bg-stone-50 font-bold"
               />
             </Field>
           ) : null}
@@ -400,7 +404,7 @@ export function MemberForm({
               onChange={(event) => handleInput('donate_blood', event.target.value)}
             >
               <option value="">Select</option>
-              {renderOptions(optionsWithCurrent(YES_NO_OPTIONS, text('donate_blood')))}
+              {renderOptions(optionsWithCurrent(donateBloodOptions, text('donate_blood')))}
             </Select>
           </Field>
         </div>
