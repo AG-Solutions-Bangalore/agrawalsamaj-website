@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Plus, Save, Trash2 } from 'lucide-react'
-import { PageError, PageLoading } from '@/components/common'
+import { PageError } from '@/components/common'
 import { Button, Field, Input, Select } from '@/components/ui'
 import { GENDER_OPTIONS, ROUTES } from '@/constants'
 import { ApiError } from '@/lib/http-client'
+import { toDateInputValue } from '@/lib/utils'
 import {
   hasErrors,
   validateDateRule,
@@ -16,6 +17,7 @@ import {
   updateCrmFamilyMember,
 } from '../api/crm.api'
 import { CrmPageHeader } from '../components/CrmPageHeader'
+import { CrmFormSkeleton } from '../components/skeletons'
 import type { CrmFamilyMember, FamilyMemberDraft } from '../types'
 
 interface FamilyMemberFormPageProps {
@@ -36,13 +38,11 @@ function emptyFamilyMember(): FamilyMemberDraft {
 }
 
 function toDraft(member: CrmFamilyMember): FamilyMemberDraft {
-  const dob = member.family_member_dob
-  const dobValue = typeof dob === 'string' && dob.length >= 10 ? dob.slice(0, 10) : (dob ?? '')
   return {
     family_member_name: String(member.family_member_name ?? ''),
     family_member_relation: String(member.family_member_relation ?? ''),
     family_member_gender: String(member.family_member_gender ?? ''),
-    family_member_dob: String(dobValue),
+    family_member_dob: toDateInputValue(member.family_member_dob),
     family_member_qualification: String(member.family_member_qualification ?? ''),
     family_member_occupation: String(member.family_member_occupation ?? ''),
   }
@@ -53,7 +53,6 @@ function validateRows(rows: FamilyMemberDraft[]): RowErrors[] {
     const errors: RowErrors = {}
     const nameError = validateTextRule(row.family_member_name, {
       label: 'Member name',
-      minLength: 2,
     })
     if (nameError) errors.family_member_name = nameError
 
@@ -69,6 +68,7 @@ function validateRows(rows: FamilyMemberDraft[]): RowErrors[] {
 
     const dobError = validateDateRule(row.family_member_dob, {
       label: 'DOB',
+      allowFuture: true,
     })
     if (dobError) errors.family_member_dob = dobError
     return errors
@@ -82,6 +82,9 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
   const from = (location.state as { from?: string } | null)?.from ?? ROUTES.crmFamilyMembers
 
   const [rows, setRows] = useState<FamilyMemberDraft[]>([emptyFamilyMember()])
+  // Reference `EditFamilyMember.jsx` PUTs the whole fetched record back, so
+  // keep any extra API fields (owner id, timestamps, ...) intact on save.
+  const [original, setOriginal] = useState<CrmFamilyMember | null>(null)
   const [errors, setErrors] = useState<RowErrors[]>([])
   const [formError, setFormError] = useState<string | null>(null)
   const [loading, setLoading] = useState(mode === 'edit')
@@ -97,6 +100,7 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
     fetchCrmFamilyMember(id)
       .then((member) => {
         if (!active) return
+        setOriginal(member)
         setRows([toDraft(member)])
       })
       .catch(() => {
@@ -119,7 +123,15 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
     )
   }
   if (mode === 'edit' && loading) {
-    return <PageLoading label="Loading family member..." />
+    return (
+      <CrmFormSkeleton
+        withHeader
+        withActions
+        sections={1}
+        fieldsPerSection={4}
+        label="Loading family member..."
+      />
+    )
   }
 
   function updateRow(index: number, field: keyof FamilyMemberDraft, value: string) {
@@ -164,7 +176,7 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
     setFormError(null)
     try {
       if (mode === 'edit') {
-        await updateCrmFamilyMember(id, rows[0])
+        await updateCrmFamilyMember(id, { ...(original ?? {}), ...rows[0] })
       } else {
         await createCrmFamilyMembers(rows)
       }
@@ -216,10 +228,10 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
         {rows.map((row, index) => (
           <section
             key={index}
-            className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6"
+            className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft sm:p-6"
           >
             <div className="mb-5 flex items-center justify-between gap-3">
-              <h2 className="font-display text-lg font-bold text-brand-900">
+              <h2 className="font-display text-lg font-semibold text-stone-900">
                 Member #{index + 1}
               </h2>
               {!isEdit && rows.length > 1 ? (
@@ -297,12 +309,12 @@ export function FamilyMemberFormPage({ mode }: FamilyMemberFormPageProps) {
         ))}
 
         {!isEdit ? (
-          <Button variant="outline" onClick={addRow}>
+          <Button variant="outline" onClick={addRow} className="w-full sm:w-auto">
             <Plus className="size-4" /> Add Another Member
           </Button>
         ) : null}
 
-        <div className="flex justify-end gap-3">
+        <div className="flex flex-col-reverse gap-3 [&>*]:w-full sm:flex-row sm:justify-end sm:[&>*]:w-auto">
           <Button variant="outline" onClick={() => navigate(from)}>
             Cancel
           </Button>

@@ -9,6 +9,8 @@
 // Routes
 // ---------------------------------------------------------------------------
 
+export const DONATE_URL = 'https://easebuzz.in/pay/AGARWALSAMAJKarRegd'
+
 export const ROUTES = {
   home: '/',
   about: '/about',
@@ -37,6 +39,7 @@ export const ROUTES = {
   crmPendingMid: '/crm/pending-mid',
   crmMemberView: '/crm/members/:id',
   crmMemberEdit: '/crm/members/:id/edit',
+  crmMemberPrint: '/crm/members/:id/print',
   crmAssignMid: '/crm/members/:id/assign-mid',
   crmFamilyMembers: '/crm/family-members',
   crmFamilyMemberNew: '/crm/family-members/new',
@@ -45,6 +48,16 @@ export const ROUTES = {
   crmReports: '/crm/reports',
   crmMahilaEvents: '/crm/events/mahila',
   crmSamajEvents: '/crm/events/samaj',
+  crmWebsiteBlog: '/crm/website/blog',
+  crmWebsiteBlogNew: '/crm/website/blog/new',
+  crmWebsiteBlogEdit: '/crm/website/blog/:id/edit',
+  crmWebsiteClients: '/crm/website/clients',
+  crmWebsiteGallery: '/crm/website/gallery',
+  crmWebsiteTestimonials: '/crm/website/testimonials',
+  crmWebsiteFaq: '/crm/website/faq',
+  crmWebsiteFaqNew: '/crm/website/faq/new',
+  crmWebsiteFaqEdit: '/crm/website/faq/:id/edit',
+  crmWebsiteCategories: '/crm/website/categories',
 } as const
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES]
@@ -119,7 +132,7 @@ export const ORGANIZATION = {
   copyright: '© Copyright 2023. All Rights Reserved.',
   websiteUrl: 'https://www.agrawalsamaj.co',
   websiteLabel: 'agrawalsamaj.co',
-  membershipFormPath: '/assets/images/samajmembership_form.pdf',
+  membershipFormPath: 'https://www.agrawalsamaj.co/assets/images/samajmembership_form.pdf',
   sourceUrl: 'https://www.agrawalsamaj.co',
 } as const
 
@@ -133,11 +146,14 @@ export const API_CONFIG = {
   // files are served from this legacy public directory (the API `image_url`
   // entry points at `crmapi/.../event_images/`, which 404s for these photos).
   eventGalleryImagesUrl: 'https://www.agrawalsamaj.co/public/app_images/multiple_images/',
-  // Member photo / ID-proof document directories used by the CRM member screens.
-  memberImagesUrl: 'https://agrawalsamaj.co/public/app_images/members/',
-  documentImagesUrl: 'https://agrawalsamaj.co/public/app_images/documents/',
-  // Event thumbnails returned by the CRM `fetch-web-events` endpoints.
-  crmEventImagesUrl: 'https://agrawalsamaj.co/crmapi/public/app_images/event/',
+  // Member photo / ID-proof document directories used by the CRM member screens
+  // (matches the `image_url` entries returned by the live CRM member endpoints).
+  memberImagesUrl: 'https://agrawalsamaj.co/crmapi/public/assets/images/members_images/',
+  documentImagesUrl:
+    'https://agrawalsamaj.co/crmapi/public/assets/images/members_document_images/',
+  // Event thumbnails returned by the CRM `fetch-web-events` endpoints
+  // (matches the `image_url` entries returned by the live CRM event endpoints).
+  crmEventImagesUrl: 'https://agrawalsamaj.co/crmapi/public/assets/images/event_images/',
 } as const
 
 /** Home page SEO defaults. Mirrored statically in index.html for crawlers. */
@@ -336,7 +352,7 @@ export const ABOUT_PAGE = {
     description:
       'Become a member, volunteer with Agra Seva, or reach out to the Samaj office. Every hand strengthens our community.',
     primary: { label: 'Become a Member', to: ROUTES.membership },
-    secondary: { label: 'Donate to Agra Seva', to: ROUTES.donate },
+    secondary: { label: 'Donate to Agra Seva', to: DONATE_URL },
     tertiary: { label: 'Contact Us', to: ROUTES.contact },
   },
 } as const
@@ -557,7 +573,7 @@ export const QUICK_ACTIONS: QuickAction[] = [
     description: 'Contribute to noble community welfare, medical relief, and education causes.',
     cta: 'Donate Now',
     icon: 'donate',
-    to: ROUTES.donate,
+    to: DONATE_URL,
   },
   {
     id: 'community-matrimony',
@@ -702,6 +718,8 @@ export const BLOOD_GROUP_OPTIONS = [
 ] as const
 export const ID_PROOF_OPTIONS = ['Aadhar Card', 'PassPort', 'Pan Card'] as const
 export const YES_NO_OPTIONS = ['Yes', 'No'] as const
+/** Admin member edit (`MemberEdit.jsx`) offers a third blood-donation choice. */
+export const EDIT_DONATE_BLOOD_OPTIONS = ['Yes', 'No', 'In Emergency'] as const
 export const MAIL_ADDRESS_OPTIONS = ['Residence', 'Office'] as const
 export const MARITAL_OPTIONS = ['Yes', 'No'] as const
 export const OTHER_ORG_OPTIONS = ['Yes', 'No'] as const
@@ -1696,7 +1714,7 @@ export const TRADE_FAIR: TradeFairContent = {
   pillarsNote:
     "Rooted in Maharaja Agrasen's Ideals — Building a Stronger, Connected Community",
   lookingFor: {
-    title: 'We Are Looking For – Entrepreneurs',
+    title: 'WWho Can Participate?',
     subtitle:
       'Showcase your business, connect with potential customers and discover new opportunities across diverse industries.',
     closingNote: 'Many More Dynamic Ventures Are Welcomed',
@@ -2004,7 +2022,7 @@ export const TRADE_FAIR: TradeFairContent = {
           {
             id: 'sattva',
             name: 'SATTVA',
-            logo: imageAsset('trade-fair/sattva-logo.webp'),
+            logo: '/assets/Sattva_Logo.png',
             wordmark: 'sattva',
           },
         ],
@@ -2013,18 +2031,48 @@ export const TRADE_FAIR: TradeFairContent = {
         id: 'co-partner',
         label: 'Co-Partners',
         partners: [
-          { id: 'pride-group', name: 'Pride Group', wordmark: 'pride' },
-          { id: 'yokohama', name: 'Yokohama', wordmark: 'yokohama' },
-          { id: 'godrej-properties', name: 'Godrej Properties', wordmark: 'godrej' },
+          {
+            id: 'pride-group',
+            name: 'Pride Group',
+            logo: '/assets/Pride_Group_Logo.png',
+            wordmark: 'pride',
+          },
+          {
+            id: 'yokohama',
+            name: 'Yokohama',
+            logo: '/assets/Yokohama_Logo.png',
+            wordmark: 'yokohama',
+          },
+          {
+            id: 'godrej-properties',
+            name: 'Godrej Properties',
+            logo: '/assets/Godrej_Properties_Logo.svg',
+            wordmark: 'godrej',
+          },
         ],
       },
       {
         id: 'banking',
         label: 'Banking Partners',
         partners: [
-          { id: 'karur-vysya-bank', name: 'Karur Vysya Bank', wordmark: 'kvb' },
-          { id: 'au-small-finance-bank', name: 'AU Small Finance Bank', wordmark: 'au' },
-          { id: 'idfc-first-bank', name: 'IDFC FIRST Bank', wordmark: 'idfc' },
+          {
+            id: 'karur-vysya-bank',
+            name: 'Karur Vysya Bank',
+            logo: '/assets/Karur_Vysya_Bank_Logo.svg',
+            wordmark: 'kvb',
+          },
+          {
+            id: 'au-small-finance-bank',
+            name: 'AU Small Finance Bank',
+            logo: '/assets/AU_Small_Finance_Bank_Logo.svg',
+            wordmark: 'au',
+          },
+          {
+            id: 'idfc-first-bank',
+            name: 'IDFC FIRST Bank',
+            logo: '/assets/IDFC_First_Bank_Logo.svg',
+            wordmark: 'idfc',
+          },
         ],
       },
     ],
@@ -2490,7 +2538,7 @@ export const WEB_NAV: NavItem[] = [
 
 export const WEB_PRIMARY_CTA = {
   label: 'Donate us now!',
-  to: ROUTES.donate,
+  to: DONATE_URL,
 } as const
 
 export const WEB_SECONDARY_CTA = {
@@ -2513,7 +2561,7 @@ export const FOOTER_SERVICE_LINKS: NavLinkItem[] = [
   { label: 'Member Login', to: ROUTES.login },
   { label: 'Core Services', to: ROUTES.services },
   { label: 'Community Matrimony', to: ROUTES.matrimony },
-  { label: 'Donate (Agra Seva)', to: ROUTES.donate },
+  { label: 'Donate (Agra Seva)', to: DONATE_URL },
   { label: 'Need Help', to: ROUTES.help },
 ]
 
@@ -2536,6 +2584,8 @@ export const SOCIAL_LINKS: SocialLink[] = [
   },
 ]
 
+export type CrmUserTypeId = '1' | '2' | '3'
+
 export type CrmNavIconKey =
   | 'dashboard'
   | 'lifetime'
@@ -2547,12 +2597,20 @@ export type CrmNavIconKey =
   | 'reports'
   | 'mahila'
   | 'samaj'
+  | 'blog'
+  | 'client'
+  | 'gallery'
+  | 'testimonial'
+  | 'faq'
+  | 'category'
 
 export interface CrmNavItem {
   label: string
   to: string
   icon: CrmNavIconKey
   end?: boolean
+  /** User types allowed to see this item. Omit to allow every role. */
+  roles?: CrmUserTypeId[]
 }
 
 export interface CrmNavGroup {
@@ -2568,25 +2626,91 @@ export const CRM_NAV_GROUPS: CrmNavGroup[] = [
   {
     label: 'Membership',
     items: [
-      { label: 'Life Time Members', to: ROUTES.crmLifeTimeMembers, icon: 'lifetime' },
-      { label: 'Patron Members', to: ROUTES.crmPatronMembers, icon: 'patron' },
-      { label: 'New Registrations', to: ROUTES.crmNewRegistrations, icon: 'newRegistrations' },
-      { label: 'Pending MID', to: ROUTES.crmPendingMid, icon: 'pendingMid' },
-      { label: 'Family Members', to: ROUTES.crmFamilyMembers, icon: 'family' },
+      {
+        label: 'Life Time Members',
+        to: ROUTES.crmLifeTimeMembers,
+        icon: 'lifetime',
+        roles: ['2', '3'],
+      },
+      {
+        label: 'Patron Members',
+        to: ROUTES.crmPatronMembers,
+        icon: 'patron',
+        roles: ['2', '3'],
+      },
+      {
+        label: 'New Registrations',
+        to: ROUTES.crmNewRegistrations,
+        icon: 'newRegistrations',
+        roles: ['2', '3'],
+      },
+      {
+        label: 'Pending MID',
+        to: ROUTES.crmPendingMid,
+        icon: 'pendingMid',
+        roles: ['2', '3'],
+      },
     ],
   },
   {
     label: 'Account',
     items: [
       { label: 'My Profile', to: ROUTES.crmProfile, icon: 'profile' },
-      { label: 'Reports & Downloads', to: ROUTES.crmReports, icon: 'reports' },
+      { label: 'Family Members', to: ROUTES.crmFamilyMembers, icon: 'family' },
+      {
+        label: 'Reports & Downloads',
+        to: ROUTES.crmReports,
+        icon: 'reports',
+        roles: ['2', '3'],
+      },
     ],
   },
   {
     label: 'Events',
     items: [
-      { label: 'Mahila Events', to: ROUTES.crmMahilaEvents, icon: 'mahila' },
-      { label: 'Samaj Events', to: ROUTES.crmSamajEvents, icon: 'samaj' },
+      {
+        label: 'Mahila Events',
+        to: ROUTES.crmMahilaEvents,
+        icon: 'mahila',
+        roles: ['3'],
+      },
+      {
+        label: 'Samaj Events',
+        to: ROUTES.crmSamajEvents,
+        icon: 'samaj',
+        roles: ['2', '3'],
+      },
+    ],
+  },
+  {
+    label: 'Website',
+    items: [
+      { label: 'Blog', to: ROUTES.crmWebsiteBlog, icon: 'blog', roles: ['3'] },
+      { label: 'Client', to: ROUTES.crmWebsiteClients, icon: 'client', roles: ['3'] },
+      { label: 'Blog Gallery', to: ROUTES.crmWebsiteGallery, icon: 'gallery', roles: ['3'] },
+      {
+        label: 'Testimonial',
+        to: ROUTES.crmWebsiteTestimonials,
+        icon: 'testimonial',
+        roles: ['3'],
+      },
+      { label: 'FAQ', to: ROUTES.crmWebsiteFaq, icon: 'faq', roles: ['3'] },
+      { label: 'Category', to: ROUTES.crmWebsiteCategories, icon: 'category', roles: ['3'] },
     ],
   },
 ]
+
+function normalizeCrmUserType(userTypeId: string | undefined): CrmUserTypeId {
+  if (userTypeId === '3') return '3'
+  if (userTypeId === '2') return '2'
+  return '1'
+}
+
+/** Returns the nav groups visible to a CRM user type (1 = member, 2 = admin, 3 = super admin). */
+export function getCrmNavGroupsForRole(userTypeId: string | undefined): CrmNavGroup[] {
+  const role = normalizeCrmUserType(userTypeId)
+  return CRM_NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => !item.roles || item.roles.includes(role)),
+  })).filter((group) => group.items.length > 0)
+}

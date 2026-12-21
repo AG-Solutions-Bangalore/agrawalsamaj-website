@@ -1,6 +1,13 @@
-import { ArrowRight, CalendarDays, Clock, Download, MapPin, Store, Users } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { CalendarDays, Clock, Download, MapPin, Store } from 'lucide-react'
+import { BookingDialog } from '@/components/common'
+import { cn } from '@/lib/utils'
+import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion'
 import type { TradeFairPageData } from '../types'
+import { ActionPill } from './ActionPill'
+import { CountUp } from './CountUp'
 import { CountdownTimer } from './CountdownTimer'
+import { TradeFairIcon } from './icon-map'
 
 interface TradeFairHeroProps {
   content: TradeFairPageData
@@ -20,243 +27,454 @@ function EditionSealBadge({ src, alt }: { src: string; alt: string }) {
       width={128}
       height={128}
       decoding="async"
-      className="atf-float size-[92px] object-contain drop-shadow-[0_10px_20px_rgba(16,29,63,0.32)] select-none sm:size-[112px] xl:size-[126px]"
+      className="atf-seal-float size-[92px] select-none object-contain sm:size-[108px] xl:size-[122px]"
     />
   )
 }
 
 /**
- * Full-width panoramic Hero Banner matching the annotated reference banner layout,
- * with crisp overlaid HTML lockup, metadata, action buttons, scalloped edition badge,
- * and full-width dark navy Countdown Banner below.
+ * Agrawal Trade Fair 2.0 hero.
+ * - Small screens: photo-first header with overlapping content, buttons and
+ *   highlight stats (mirrors the home page hero).
+ * - Large screens: the full-bleed artwork banner with the event lockup and
+ *   the edition seal; the countdown strip straddles the banner's bottom edge.
  */
 export function TradeFairHero({ content }: TradeFairHeroProps) {
   const [titleFirst, titleRest] = splitTitle(content.name)
   const titleSponsor = content.partners.groups.find((group) => group.id === 'title')?.partners[0]
+  const heroRef = useRef<HTMLElement>(null)
+  const bannerRef = useRef<HTMLImageElement>(null)
+  const [activeSlide, setActiveSlide] = useState(0)
+  const [bookingOpen, setBookingOpen] = useState(false)
+
+  const slides = [
+    { image: content.hero.showcaseImage, alt: content.hero.showcaseAlt },
+    ...content.hero.sideImages.map((item) => ({ image: item.image, alt: item.alt })),
+  ]
+  const slide = slides[activeSlide % slides.length] ?? {
+    image: content.hero.showcaseImage,
+    alt: content.hero.showcaseAlt,
+  }
+
+  // Rotate the small-screen photo gently, only when it is actually shown.
+  useEffect(() => {
+    if (slides.length <= 1 || prefersReducedMotion()) return
+    const timer = window.setInterval(() => {
+      if (window.matchMedia('(min-width: 1024px)').matches) return
+      setActiveSlide((index) => (index + 1) % slides.length)
+    }, 6000)
+    return () => window.clearInterval(timer)
+  }, [slides.length])
+
+  useGSAP(() => {
+    const hero = heroRef.current
+    if (!hero || prefersReducedMotion()) return
+
+    // Staggered entrance for the lockup, quote, meta, actions, stats and seal.
+    const items = Array.from(hero.querySelectorAll<HTMLElement>('[data-atf-hero-item]'))
+    if (items.length > 0) {
+      gsap.fromTo(
+        items,
+        { autoAlpha: 0, y: 22 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.8,
+          ease: 'power3.out',
+          stagger: 0.08,
+          delay: 0.05,
+          clearProps: 'transform',
+        },
+      )
+    }
+
+    // Travel the desktop banner artwork a little slower than the page scroll.
+    const banner = bannerRef.current
+    if (banner) {
+      gsap.fromTo(
+        banner,
+        { yPercent: -2, scale: 1.06 },
+        {
+          yPercent: 2,
+          scale: 1.06,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: hero,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.5,
+          },
+        },
+      )
+    }
+  }, { scope: heroRef })
+
+  // Soft cross-fade the small-screen carousel photo when the slide changes.
+  useGSAP(() => {
+    const hero = heroRef.current
+    if (!hero || prefersReducedMotion()) return
+    const image = hero.querySelector<HTMLElement>('[data-atf-mobile-slide]')
+    if (!image) return
+    gsap.fromTo(image, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.55, ease: 'power2.out' })
+  }, { scope: heroRef, dependencies: [activeSlide], revertOnUpdate: true })
 
   return (
-    <section className="relative min-h-screen overflow-hidden bg-white">
-      {/* Full-Width Widescreen Banner Container */}
-      <div className="relative w-full overflow-hidden bg-gradient-to-b from-white via-[#fffdfa] to-[#fff8f0] lg:min-h-[calc(100svh-102px)]">
+    <section ref={heroRef} className="relative bg-atf-ivory">
+      {/* ----------------------------------------------------------------- */}
+      {/* Small screens: home-page-style photo-first hero                    */}
+      {/* ----------------------------------------------------------------- */}
+      <div className="lg:hidden">
+        <div className="relative aspect-[4/3.3] max-h-[500px] w-full overflow-hidden bg-[#f7f2ea]">
+          <img
+            key={slide.image}
+            data-atf-mobile-slide
+            src={slide.image}
+            alt={slide.alt}
+            width={1152}
+            height={864}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="size-full object-cover object-top"
+          />
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-atf-navy/40 to-transparent"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-atf-ivory via-atf-ivory/85 to-transparent"
+            aria-hidden="true"
+          />
+          <div className="absolute left-3 top-3">
+            <EditionSealBadge src={content.hero.badgeImage} alt={content.hero.badgeAlt} />
+          </div>
+          {slides.length > 1 ? (
+            <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full border border-white/25 bg-atf-navy/50 px-2 py-1.5 backdrop-blur-sm">
+              {slides.map((item, index) => (
+                <button
+                  key={item.image}
+                  type="button"
+                  onClick={() => setActiveSlide(index)}
+                  aria-label={`Show slide ${index + 1}`}
+                  aria-current={index === activeSlide}
+                  className="-my-1 flex h-7 min-w-7 items-center justify-center px-1"
+                >
+                  <span
+                    className={cn(
+                      'block h-1.5 rounded-full transition-all',
+                      index === activeSlide
+                        ? 'w-4 bg-atf-amber'
+                        : 'w-1.5 bg-white/55 hover:bg-white/85',
+                    )}
+                  />
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="relative z-10 mx-auto -mt-10 flex max-w-7xl flex-col px-4 pb-2 sm:-mt-12 sm:px-6">
+          {/* Title sponsor lockup + edition */}
+          <div data-atf-hero-item className="atf-hero-init flex flex-wrap items-center gap-2.5">
+            {titleSponsor ? (
+              <>
+                <div className="rounded-xl bg-white px-3 py-2 shadow-[0_1px_0_rgb(16_29_63/0.06)] ring-1 ring-atf-navy/10">
+                  {titleSponsor.logo ? (
+                    <img
+                      src={titleSponsor.logo}
+                      alt={`${titleSponsor.name} — Title Sponsor`}
+                      width={220}
+                      height={108}
+                      className="h-9 w-auto object-contain sm:h-11"
+                    />
+                  ) : (
+                    <span className="font-sans text-lg font-semibold text-atf-navy">
+                      {titleSponsor.name}
+                    </span>
+                  )}
+                </div>
+                <span className="rounded-md bg-atf-saffron px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white">
+                  Sponsors
+                </span>
+              </>
+            ) : null}
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-atf-saffron-dark">
+              {content.edition}
+            </span>
+          </div>
+
+          <h1
+            data-atf-hero-item
+            aria-label={content.name}
+            className="atf-hero-init mt-3 font-sans text-[clamp(1.9rem,7vw,2.6rem)] font-semibold uppercase leading-[1.02] tracking-[-0.03em] text-atf-navy sm:text-[3rem]"
+          >
+            <span>{titleFirst}</span>
+            {titleRest ? <span className="block text-atf-saffron-dark">{titleRest}</span> : null}
+          </h1>
+
+          <p
+            data-atf-hero-item
+            className="atf-hero-init mt-2 text-[13px] font-medium text-atf-slate sm:text-[15px]"
+          >
+            {content.tagline}
+          </p>
+
+          <p
+            data-atf-hero-item
+            className="atf-hero-init mt-3 max-w-xl text-[13px] leading-relaxed text-atf-slate sm:text-sm"
+          >
+            “{content.quote}”
+          </p>
+
+          {/* Compact event meta */}
+          <dl
+            data-atf-hero-item
+            className="atf-hero-init mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-atf-slate"
+          >
+            <div className="inline-flex items-center gap-1.5">
+              <CalendarDays className="size-3.5 shrink-0 text-atf-saffron-dark" aria-hidden="true" />
+              <dt className="sr-only">Dates</dt>
+              <dd className="font-medium text-atf-navy">{content.dates.display}</dd>
+            </div>
+            <div className="inline-flex items-center gap-1.5">
+              <MapPin className="size-3.5 shrink-0 text-atf-saffron-dark" aria-hidden="true" />
+              <dt className="sr-only">Venue</dt>
+              <dd className="font-medium text-atf-navy">
+                {content.venue.name}, {content.venue.city}
+              </dd>
+            </div>
+            <div className="inline-flex items-center gap-1.5">
+              <Clock className="size-3.5 shrink-0 text-atf-saffron-dark" aria-hidden="true" />
+              <dt className="sr-only">Hours</dt>
+              <dd className="font-medium text-atf-navy">{content.timings}</dd>
+            </div>
+          </dl>
+
+          {/* Actions */}
+          <div
+            data-atf-hero-item
+            className="atf-hero-init mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3"
+          >
+            <ActionPill
+              onClick={() => setBookingOpen(true)}
+              label="Book your stall"
+              icon={<Store className="size-4 shrink-0" aria-hidden="true" />}
+              variant="accent"
+              className="w-full justify-between sm:w-auto"
+            />
+
+            <a
+              href={content.links.brochure}
+              target="_blank"
+              rel="noreferrer"
+              className="atf-rise-sm inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-medium text-atf-navy ring-1 ring-inset ring-atf-navy/20 transition-colors hover:ring-atf-navy/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-atf-saffron focus-visible:ring-offset-2 sm:w-auto"
+            >
+              <Download className="size-4 shrink-0" aria-hidden="true" />
+              Download brochure
+            </a>
+          </div>
+
+          {/* Highlights as the hero stats row */}
+          <dl
+            data-atf-hero-item
+            className="atf-hero-init mt-7 grid grid-cols-2 gap-x-4 gap-y-5 border-t border-atf-navy/10 pt-5 text-center sm:grid-cols-4"
+          >
+            {content.highlights.map((stat) => (
+              <div
+                key={stat.id}
+                className="flex min-w-0 flex-col-reverse items-center justify-center gap-2 px-1"
+              >
+                <dt className="text-[11px] leading-snug text-atf-slate">{stat.label}</dt>
+                <dd className="flex max-w-full items-center justify-center gap-1.5 whitespace-nowrap font-sans text-[clamp(0.95rem,4.1vw,1.35rem)] font-semibold leading-none text-atf-navy sm:gap-2 sm:text-[1.45rem]">
+                  <TradeFairIcon
+                    name={stat.icon}
+                    className="size-3.5 shrink-0 text-atf-saffron-dark sm:size-4"
+                  />
+                  <CountUp value={stat.value} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+
+      {/* ----------------------------------------------------------------- */}
+      {/* Large screens: full-bleed artwork banner with lockup + seal        */}
+      {/* ----------------------------------------------------------------- */}
+      <div className="relative hidden w-full overflow-hidden bg-[#f7f2ea] lg:block lg:min-h-[520px] xl:min-h-[560px] 2xl:min-h-[600px]">
         <img
+          ref={bannerRef}
           src={content.hero.image}
           alt={content.hero.imageAlt}
           width={1699}
           height={670}
           fetchPriority="high"
           decoding="async"
-          className="pointer-events-none absolute inset-0 hidden size-full object-cover object-right-bottom lg:block"
+          className="pointer-events-none absolute inset-0 size-full object-cover object-right-bottom"
         />
 
-        {/* Subtle pure-white top-left readability fade leaving bottom skyline & right curve crisp */}
+        {/* Soft paper fade over the left column so the lockup stays legible */}
         <div
-          className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-white/85 via-white/45 via-[44%] to-transparent lg:block"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-atf-ivory via-atf-ivory/70 via-[42%] to-transparent"
           style={{
-            maskImage: 'linear-gradient(to bottom, #000 0%, #000 72%, transparent 92%)',
-            WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 72%, transparent 92%)',
+            maskImage: 'linear-gradient(to bottom, #000 0%, #000 72%, transparent 94%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 72%, transparent 94%)',
           }}
           aria-hidden="true"
         />
 
-        <div className="relative mx-auto flex h-full min-h-[inherit] max-w-[1400px] items-center px-4 pb-8 pt-7 sm:px-6 sm:pb-10 sm:pt-9 lg:px-10 lg:pb-16 lg:pt-12 xl:px-12 xl:pb-20 xl:pt-14">
-          <div className="grid w-full items-center gap-8 lg:grid-cols-[1.42fr_0.58fr] xl:grid-cols-[1.46fr_0.54fr]">
-            {/* Left Overlay Content strictly confined left of the 58% S-curve */}
-            <div className="ask-rise relative z-10 lg:max-w-[760px] xl:max-w-[900px]">
-              {/* SATTVA Presents + AGRAWAL TRADE FAIR 2.0 Lockup */}
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5 xl:gap-6">
+        <div className="relative mx-auto flex h-full min-h-[inherit] max-w-7xl items-center px-4 py-6 sm:px-6 sm:py-7 lg:pb-28 lg:pt-8">
+          <div className="grid w-full items-center gap-6 lg:grid-cols-[1.42fr_0.58fr] lg:gap-6 xl:grid-cols-[1.46fr_0.54fr]">
+            {/* Left Overlay Content */}
+            <div className="relative z-10 lg:max-w-[720px] xl:max-w-[780px]">
+              {/* SATTVA Sponsors + Agrawal Trade Fair 2.0 Lockup */}
+              <div
+                data-atf-hero-item
+                className="atf-hero-init flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4 xl:gap-5"
+              >
                 {titleSponsor ? (
                   <div className="flex shrink-0 flex-col items-start sm:items-center">
-                    <div className="rounded-xl bg-white/95 px-3 py-1.5 xl:px-4 xl:py-2">
+                    <div className="rounded-xl bg-white px-3.5 py-2 xl:px-4 xl:py-2.5">
                       {titleSponsor.logo ? (
                         <img
                           src={titleSponsor.logo}
                           alt={`${titleSponsor.name} — Title Sponsor`}
-                          width={132}
-                          height={64}
-                          className="h-[42px] w-auto object-contain sm:h-[50px] xl:h-[65px]"
+                          width={220}
+                          height={108}
+                          className="h-14 w-auto object-contain sm:h-[68px] xl:h-20"
                         />
                       ) : (
-                        <span className="font-sans text-xl font-extrabold text-atf-navy">
-                          {/* {titleSponsor.name} */}
+                        <span className="font-sans text-xl font-semibold text-atf-navy">
+                          {titleSponsor.name}
                         </span>
                       )}
                     </div>
-                    <span className="-mt-2 inline-flex items-center rounded bg-gradient-to-r from-[#dc440a] via-atf-saffron to-[#f58529] px-3.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white shadow-sm xl:px-4 xl:py-1 xl:text-xs">
-                      Presents
+                    <span className="-mt-1 rounded-md bg-atf-saffron px-3 py-0.5 text-[10px] font-medium text-white xl:text-[11px]">
+                      Sponsors
                     </span>
                   </div>
                 ) : null}
 
-                <div className="hidden h-20 w-px bg-atf-navy/25 sm:block xl:h-28" aria-hidden="true" />
+                <div className="hidden h-16 w-px bg-atf-navy/15 sm:block xl:h-20" aria-hidden="true" />
 
                 <div>
                   <h1
                     aria-label={content.name}
-                    className="font-sans text-[clamp(1.9rem,4.5vw,4.06rem)] font-black uppercase leading-[0.98] tracking-tight text-atf-navy"
+                    className="font-sans text-[clamp(1.9rem,4.3vw,3.7rem)] font-semibold uppercase leading-[1.02] tracking-[-0.03em] text-atf-navy"
                   >
-                    <span className="flex items-center gap-2.5 xl:gap-3.5">
-                      <span>{titleFirst}</span>
-                      <svg
-                        className="size-[30px] shrink-0 text-atf-saffron sm:size-[34px] xl:size-[46px]"
-                        viewBox="0 0 48 28"
-                        fill="none"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M3 22C12 19 18 11 26 14C32 16 37 10 43 5M43 5L35 5.5M43 5L42 13"
-                          stroke="currentColor"
-                          strokeWidth="3.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </span>
+                    <span>{titleFirst}</span>
                     {titleRest ? (
-                      <span className="block text-[#eb540b]">{titleRest}</span>
+                      <span className="block text-atf-saffron-dark">{titleRest}</span>
                     ) : null}
                   </h1>
-                  <p className="mt-1.5 text-[12px] font-extrabold text-atf-navy sm:text-[14px] xl:mt-2.5 xl:text-[22px]">
+                  <p className="mt-2 text-[13px] font-medium text-atf-slate sm:text-[15px] xl:text-lg">
                     {content.tagline}
                   </p>
                 </div>
               </div>
 
-              <p className="mt-5 max-w-2xl text-[11px] font-bold italic leading-relaxed text-atf-navy/90 sm:text-[12.5px] xl:mt-6 xl:max-w-3xl xl:text-[20px]">
+              <p
+                data-atf-hero-item
+                className="atf-hero-init mt-3 max-w-2xl text-sm leading-relaxed text-atf-slate sm:text-base xl:mt-4 xl:text-[17px]"
+              >
                 “{content.quote}”
               </p>
 
-              {/* 3 Compact Event Meta Items */}
-              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_1.45fr_1fr] sm:gap-4 xl:mt-7 xl:gap-5">
-                <div className="flex items-center gap-2.5 rounded-xl bg-white/90 p-2 shadow-sm sm:bg-transparent sm:p-0 sm:shadow-none xl:gap-3.5">
-                  <span className="grid size-[32px] shrink-0 place-items-center rounded-lg border border-atf-saffron/40 bg-white text-atf-saffron shadow-sm xl:size-[44px] xl:rounded-xl">
-                    <CalendarDays className="size-4 xl:size-[22px]" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 leading-tight">
-                    <p className="text-[10px] font-extrabold text-atf-navy sm:text-[11px] xl:text-[14px]">
-                      23rd &amp; 24th
-                    </p>
-                    <p className="text-[10px] font-bold text-atf-slate sm:text-[11px] xl:text-[14px]">
-                      January, 2027
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2.5 rounded-xl bg-white/90 p-2 shadow-sm sm:bg-transparent sm:p-0 sm:shadow-none xl:gap-3.5">
-                  <span className="grid size-[32px] shrink-0 place-items-center rounded-lg border border-atf-saffron/40 bg-white text-atf-saffron shadow-sm xl:size-[44px] xl:rounded-xl">
-                    <MapPin className="size-4 xl:size-[22px]" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 leading-tight">
-                    <p className="text-[10px] font-extrabold text-atf-navy sm:text-[11px] xl:text-[14px]">
-                      {content.venue.name},
-                    </p>
-                    <p className="text-[10px] font-bold text-atf-slate sm:text-[11px] xl:text-[14px]">
-                      Palace Ground, Gate No. 9, {content.venue.city}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2.5 rounded-xl bg-white/90 p-2 shadow-sm sm:bg-transparent sm:p-0 sm:shadow-none xl:gap-3.5">
-                  <span className="grid size-[32px] shrink-0 place-items-center rounded-lg border border-atf-saffron/40 bg-white text-atf-saffron shadow-sm xl:size-[44px] xl:rounded-xl">
-                    <Clock className="size-4 xl:size-[22px]" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 leading-tight">
-                    <p className="text-[10px] font-extrabold text-atf-navy sm:text-[11px] xl:text-[14px]">
-                      09:00 AM –
-                    </p>
-                    <p className="text-[10px] font-bold text-atf-slate sm:text-[11px] xl:text-[14px]">
-                      06:00 PM
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* 3 Compact Hero CTA Buttons staying comfortably left of S-curve */}
-              <div className="mt-5 flex flex-wrap items-center gap-2.5 xl:mt-8 xl:gap-4">
-                <a
-                  href={content.links.stallBooking}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="atf-shine group relative inline-flex h-10 items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#dc4d0a] via-atf-saffron to-[#f58529] px-[18px] text-[12.5px] font-extrabold text-white shadow-[0_12px_24px_-12px_rgba(238,106,31,0.95)] transition hover:-translate-y-0.5 xl:h-[50px] xl:gap-2.5 xl:px-[26px] xl:text-base"
-                >
-                  <Store className="size-[15px] shrink-0 xl:size-[18px]" aria-hidden="true" />
-                  Book Your Stall
-                  <ArrowRight
-                    className="size-[15px] transition-transform group-hover:translate-x-0.5 xl:size-[18px]"
+              {/* Event Meta */}
+              <dl
+                data-atf-hero-item
+                className="atf-hero-init mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-6 xl:mt-5"
+              >
+                <div className="flex items-start gap-2.5">
+                  <CalendarDays
+                    className="mt-0.5 size-4 shrink-0 text-atf-saffron-dark xl:size-[18px]"
                     aria-hidden="true"
                   />
-                </a>
+                  <div className="min-w-0">
+                    <dt className="text-[11px] text-atf-slate xl:text-xs">Dates</dt>
+                    <dd className="mt-0.5 text-[13px] font-medium leading-snug text-atf-navy xl:text-sm">
+                      {content.dates.display}
+                    </dd>
+                  </div>
+                </div>
 
-                <a
-                  href={content.links.visitorRegistration}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#eb9e6e] bg-white/95 px-[14px] text-[12.5px] font-extrabold text-atf-navy shadow-sm transition hover:-translate-y-0.5 hover:border-atf-saffron hover:bg-[#fffaf4] xl:h-[50px] xl:gap-2.5 xl:px-[22px] xl:text-base"
-                >
-                  <Users className="size-[15px] shrink-0 text-atf-saffron xl:size-[18px]" aria-hidden="true" />
-                  Register as Visitor
-                </a>
+                <div className="flex items-start gap-2.5">
+                  <MapPin
+                    className="mt-0.5 size-4 shrink-0 text-atf-saffron-dark xl:size-[18px]"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <dt className="text-[11px] text-atf-slate xl:text-xs">Venue</dt>
+                    <dd className="mt-0.5 text-[13px] font-medium leading-snug text-atf-navy xl:text-sm">
+                      {content.venue.name}, {content.venue.city}
+                    </dd>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2.5">
+                  <Clock
+                    className="mt-0.5 size-4 shrink-0 text-atf-saffron-dark xl:size-[18px]"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0">
+                    <dt className="text-[11px] text-atf-slate xl:text-xs">Hours</dt>
+                    <dd className="mt-0.5 text-[13px] font-medium leading-snug text-atf-navy xl:text-sm">
+                      {content.timings}
+                    </dd>
+                  </div>
+                </div>
+              </dl>
+
+              {/* Hero Actions */}
+              <div
+                data-atf-hero-item
+                className="atf-hero-init mt-5 flex flex-wrap items-center gap-3 xl:mt-6"
+              >
+                <ActionPill
+                  onClick={() => setBookingOpen(true)}
+                  label="Book your stall"
+                  icon={<Store className="size-4 shrink-0" aria-hidden="true" />}
+                  variant="accent"
+                />
 
                 <a
                   href={content.links.brochure}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#eb9e6e] bg-white/95 px-[14px] text-[12.5px] font-extrabold text-atf-navy shadow-sm transition hover:-translate-y-0.5 hover:border-atf-saffron hover:bg-[#fffaf4] xl:h-[50px] xl:gap-2.5 xl:px-[22px] xl:text-base"
+                  className="atf-rise-sm inline-flex h-12 items-center gap-2 rounded-full px-5 text-sm font-medium text-atf-navy ring-1 ring-inset ring-atf-navy/20 transition-colors hover:ring-atf-navy/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-atf-saffron focus-visible:ring-offset-2"
                 >
-                  <Download className="size-[15px] shrink-0 text-atf-saffron xl:size-[18px]" aria-hidden="true" />
-                  Download Brochure
+                  <Download className="size-4 shrink-0" aria-hidden="true" />
+                  Download brochure
                 </a>
               </div>
             </div>
 
-            {/* Right Zone: Desktop Seal Badge + Mobile/Tablet Showcase Card */}
-            <div className="relative flex items-start justify-end lg:h-full lg:pt-1">
-              {/* Mobile/Tablet Framed Showcase (since full-bleed desktop banner hides below lg) */}
-              <div className="relative w-full lg:hidden">
-                <div
-                  className="absolute -inset-2 rounded-[1.85rem] bg-gradient-to-tr from-atf-saffron via-atf-amber to-[#ffd594] opacity-90"
-                  aria-hidden="true"
-                />
-                <figure className="relative overflow-hidden rounded-[1.5rem] border-4 border-white bg-atf-ivory shadow-atf">
-                  <img
-                    src={content.hero.showcaseImage}
-                    alt={content.hero.showcaseAlt}
-                    width={1280}
-                    height={720}
-                    decoding="async"
-                    className="aspect-[16/9] w-full object-cover"
-                  />
-                  <figcaption className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-white/95 px-3 py-1 text-[10px] font-bold text-atf-navy shadow">
-                      {content.organiser}
-                    </span>
-                    <span className="rounded-full bg-atf-navy/90 px-2.5 py-1 text-[10px] font-bold text-atf-amber">
-                      {content.venue.city}
-                    </span>
-                  </figcaption>
-                </figure>
-                <div className="absolute -right-2 top-4 z-10">
-                  <EditionSealBadge src={content.hero.badgeImage} alt={content.hero.badgeAlt} />
-                </div>
-              </div>
-
-              {/* Desktop Seal positioned at top-right of the exhibition hall photo */}
-              <div className="hidden lg:-mt-8 lg:block xl:-mt-11">
-                <EditionSealBadge src={content.hero.badgeImage} alt={content.hero.badgeAlt} />
-              </div>
+            {/* Right Zone: Edition Seal Badge */}
+            <div
+              data-atf-hero-item
+              className="atf-hero-init relative flex items-start justify-end lg:h-full"
+            >
+              <EditionSealBadge src={content.hero.badgeImage} alt={content.hero.badgeAlt} />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Countdown & Duration Bar right beneath the full-width hero banner */}
-      <div className="relative z-10 mx-auto max-w-8xl px-5 pb-8 pt-4 sm:px-8 lg:px-10 lg:pt-5">
+      {/* Countdown & Duration Bar — straddles the banner bottom on large screens */}
+      <div
+        data-atf-hero-item
+        className="atf-hero-init relative z-20 mx-auto max-w-4xl px-4 pb-6 pt-4 sm:px-6 sm:pb-8 sm:pt-6 lg:-mb-14 lg:-mt-14 lg:px-0 lg:pb-0 lg:pt-0"
+      >
         <CountdownTimer
           startIso={content.dates.isoStart}
           endIso={content.dates.isoEnd}
           duration={content.dates.duration}
           dateRangeShort={content.dates.short}
+          eventName={content.name}
         />
       </div>
+
+      <BookingDialog open={bookingOpen} onOpenChange={setBookingOpen} />
     </section>
   )
 }

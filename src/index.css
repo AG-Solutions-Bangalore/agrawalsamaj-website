@@ -221,74 +221,99 @@
     radial-gradient(circle at 88% 8%, rgb(142 27 46 / 0.08), transparent 36%);
 }
 
-/* Agrawal Trade Fair 2.0 — scroll reveal and ambient motion */
-@keyframes atf-pulse-ring {
-  0% {
-    box-shadow: 0 0 0 0 rgb(238 106 31 / 0.45);
-  }
-
-  70% {
-    box-shadow: 0 0 0 10px rgb(238 106 31 / 0);
-  }
-
-  100% {
-    box-shadow: 0 0 0 0 rgb(238 106 31 / 0);
-  }
-}
-
-@keyframes atf-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-@keyframes atf-shine {
-  from {
-    transform: translateX(-120%);
-  }
-
-  to {
-    transform: translateX(220%);
-  }
+/* Agrawal Trade Fair 2.0 — motion primitives.
+   GSAP owns the scroll reveals; CSS only keeps them hidden before hydration
+   and drives the small hover/focus accents. */
+.atf-reveal,
+.atf-hero-init {
+  opacity: 0;
 }
 
 .atf-reveal {
-  opacity: 0;
-  transform: translateY(22px);
-  transition:
-    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
-.atf-reveal-visible {
-  opacity: 1;
-  transform: none;
+@keyframes atf-seal-float {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, -7px, 0);
+  }
 }
 
-.atf-live-dot {
-  animation: atf-pulse-ring 2s ease-out infinite;
+.atf-seal-float {
+  animation: atf-seal-float 5.5s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
-.atf-float {
-  animation: atf-float 6s ease-in-out infinite;
+.atf-rise-sm {
+  transition:
+    translate 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.3s ease,
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
-.atf-shine::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
-  transform: translateX(-120%);
+.atf-rise-sm:hover {
+  translate: 0 -2px;
 }
 
-.atf-shine:hover::after {
-  animation: atf-shine 0.9s ease;
+.atf-lift {
+  transition:
+    translate 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    color 0.3s ease,
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.atf-lift:hover {
+  translate: 0 -4px;
+  box-shadow: 0 18px 36px -24px rgb(16 29 63 / 0.4);
+}
+
+.atf-pop {
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.group:hover .atf-pop,
+.group\/btn:hover .atf-pop {
+  transform: scale(1.08);
+}
+
+.atf-nudge {
+  transition:
+    translate 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.group:hover .atf-nudge,
+.group\/btn:hover .atf-nudge {
+  translate: 3px 0;
+}
+
+.atf-zoom {
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.group:hover .atf-zoom {
+  transform: scale(1.045);
+}
+
+.atf-chamfer {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%);
+}
+
+.atf-chamfer-sm {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%);
 }
 
 .atf-no-scrollbar {
@@ -297,6 +322,191 @@
 
 .atf-no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Agrawal Trade Fair 2.0 — interactive highlights stage */
+.atf-highlight-stage {
+  --atf-px: 0;
+  --atf-py: 0;
+  --atf-mx: 50%;
+  --atf-my: 42%;
+}
+
+.atf-stage-spot {
+  background: radial-gradient(
+    320px circle at var(--atf-mx) var(--atf-my),
+    rgb(238 106 31 / 0.1),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.atf-highlight-stage[data-active='true'] .atf-stage-spot {
+  opacity: 1;
+}
+
+/* Concentric circular rings anchored to the bottom of the stage. Each ring is a
+   true circle sized by --r (half its diameter), with its centre on the stage's
+   bottom edge, so the visible upper arc is always a perfect circle. */
+.atf-rings {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.atf-ring {
+  --ring-alpha: 0.1;
+  position: absolute;
+  left: 50%;
+  top: calc(100% - var(--r));
+  width: calc(var(--r) * 2);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 9999px;
+  border: 1.5px solid rgb(16 29 63 / var(--ring-alpha));
+  opacity: 0;
+  scale: 0.97;
+  transform-origin: 50% 100%;
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--ring-delay, 0ms),
+    scale 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--ring-delay, 0ms);
+}
+
+.atf-highlight-stage[data-active='true'] .atf-ring {
+  opacity: 1;
+  scale: 1;
+}
+
+/* A small saffron light that orbits each ring forever. */
+.atf-ring-orbit {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  animation: atf-orbit var(--orbit-dur, 20s) linear infinite;
+  animation-delay: var(--orbit-delay, 0ms);
+}
+
+.atf-ring-orbit-reverse {
+  animation-direction: reverse;
+}
+
+@keyframes atf-orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.atf-ring-spark {
+  position: absolute;
+  left: 50%;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 9999px;
+  background: var(--color-atf-saffron);
+  box-shadow: 0 0 0 4px rgb(238 106 31 / 0.16);
+}
+
+/* Chips sit exactly on a ring: --angle is the polar angle from 12 o'clock and
+   --r is inherited from the ring's box, so they ride the line at any width. */
+.atf-chip-wrap {
+  --angle: 0deg;
+  --depth: 8;
+  --delay: 0ms;
+  position: absolute;
+  left: calc(50% + 50% * sin(var(--angle)));
+  top: calc(50% - 50% * cos(var(--angle)));
+  z-index: 2;
+  opacity: 0;
+  scale: 0.9;
+  translate: calc(-50% + var(--atf-px) * var(--depth) * 1px)
+    calc(-50% + var(--atf-py) * var(--depth) * 1px);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--delay),
+    scale 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--delay),
+    translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.atf-highlight-stage[data-active='true'] .atf-chip-wrap {
+  opacity: 1;
+  scale: 1;
+}
+
+.atf-chip-float {
+  display: inline-flex;
+  width: max-content;
+  animation: atf-float-y var(--float-dur, 6s) ease-in-out var(--float-delay, 0ms) infinite alternate;
+}
+
+/* Icon-only chips keep a true square/circle footprint regardless of the
+   max-content width above. */
+.atf-chip-float.atf-chip-icon-sm {
+  width: 3rem;
+  min-width: 3rem;
+  height: 3rem;
+}
+
+.atf-chip-float.atf-chip-icon-lg {
+  width: 3.5rem;
+  min-width: 3.5rem;
+  height: 3.5rem;
+}
+
+@keyframes atf-float-y {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+/* Agrawal Trade Fair 2.0 — partner marquee rows */
+.atf-marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+
+@keyframes atf-marquee-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes atf-marquee-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.atf-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: atf-marquee-left 38s linear infinite;
+  will-change: transform;
+}
+
+.atf-marquee-track-reverse {
+  animation-name: atf-marquee-right;
+}
+
+.atf-marquee:hover .atf-marquee-track,
+.atf-marquee:focus-within .atf-marquee-track {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -319,19 +529,77 @@
     overflow-x: auto;
   }
 
-  .atf-reveal {
+  .atf-reveal,
+  .atf-hero-init {
     opacity: 1;
     transform: none;
     transition: none;
   }
 
-  .atf-float,
-  .atf-live-dot {
+  .atf-seal-float {
     animation: none;
   }
 
-  .atf-shine:hover::after {
+  .atf-rise-sm,
+  .atf-lift,
+  .atf-pop,
+  .atf-nudge,
+  .atf-zoom {
+    transition: none;
+  }
+
+  .atf-rise-sm:hover,
+  .atf-lift:hover,
+  .group:hover .atf-pop,
+  .group\/btn:hover .atf-pop,
+  .group:hover .atf-nudge,
+  .group\/btn:hover .atf-nudge,
+  .group:hover .atf-zoom {
+    transform: none;
+    translate: none;
+  }
+
+  .atf-lift:hover {
+    box-shadow: none;
+  }
+
+  .atf-zoom {
+    will-change: auto;
+  }
+
+  .atf-marquee {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .atf-marquee-track {
     animation: none;
+  }
+
+  .atf-ring {
+    opacity: 1;
+    scale: 1;
+    transition: none;
+  }
+
+  .atf-ring-orbit {
+    animation: none;
+  }
+
+  .atf-chip-wrap {
+    opacity: 1;
+    scale: 1;
+    translate: -50% -50%;
+    transition: none;
+  }
+
+  .atf-chip-float {
+    animation: none;
+  }
+
+  .atf-stage-spot {
+    display: none;
   }
 }
 
@@ -432,6 +700,43 @@
   }
 }
 
+/* Agrawal Trade Fair 2.0 — liquid-glass exhibitor tabs in the page palette. */
+@layer utilities {
+  .atf-exhibitor-tabs [data-checked] {
+    color: #fff;
+  }
+
+  .atf-exhibitor-tabs[data-glass-traveling] [data-checked] {
+    color: var(--color-atf-slate);
+  }
+
+  .atf-exhibitor-tabs [data-unchecked] {
+    color: rgb(16 29 63 / 0.82);
+  }
+
+  .atf-exhibitor-tabs [data-unchecked]:hover {
+    color: var(--color-atf-navy);
+  }
+
+  .atf-exhibitor-tabs [data-checked] .atf-tab-count {
+    background-color: rgb(255 255 255 / 0.16);
+    color: #fff;
+  }
+
+  .atf-exhibitor-tabs[data-glass-traveling] [data-checked] .atf-tab-count {
+    background-color: rgb(16 29 63 / 0.06);
+    color: var(--color-atf-slate);
+  }
+
+  .atf-exhibitor-tabs [data-checked] .atf-tab-icon {
+    color: var(--color-atf-amber);
+  }
+
+  .atf-exhibitor-tabs[data-glass-traveling] [data-checked] .atf-tab-icon {
+    color: var(--color-atf-saffron-dark);
+  }
+}
+
 /* Invalid form controls get a red border (set by Field via aria-invalid). */
 @layer utilities {
   .field-invalid {
@@ -443,10 +748,293 @@
   }
 }
 
+/* Browser autofill paints an opaque blue/yellow fill over glass inputs; keep the
+   field transparent and the text in the field's own colour instead. */
+@layer utilities {
+  [data-glass-host] input:-webkit-autofill,
+  [data-glass-host] input:-webkit-autofill:hover,
+  [data-glass-host] input:-webkit-autofill:focus,
+  [data-glass-host] input:-webkit-autofill:active,
+  [data-glass-host] textarea:-webkit-autofill,
+  [data-glass-host] textarea:-webkit-autofill:hover,
+  [data-glass-host] textarea:-webkit-autofill:focus {
+    -webkit-text-fill-color: currentColor !important;
+    caret-color: currentColor;
+    -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+    box-shadow: 0 0 0 1000px transparent inset !important;
+    transition:
+      background-color 999999s ease-in-out 0s,
+      color 999999s ease-in-out 0s;
+  }
+}
+
 /* Text on solid gold/yellow surfaces is always white, site-wide. */
 @layer utilities {
   :is(.bg-gold-400, .bg-gold-500, .bg-gold-600, .bg-gold-700),
   :is(.bg-gold-400, .bg-gold-500, .bg-gold-600, .bg-gold-700) * {
     color: #fff;
+  }
+}
+
+/* CRM workspace theme: light neutral canvas, clean sans headings, soft neutral
+   depth. Scoped under `.crm-app` so the public website keeps its own look. */
+.crm-app {
+  --crm-canvas: #f4f3f1;
+  --crm-line: rgb(28 25 23 / 0.07);
+  background-color: var(--crm-canvas);
+  color: #1c1917;
+}
+
+/* Mobile CRM navigation drawer slide-in (paired with ask-fade overlay). */
+@keyframes crm-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.crm-app .font-display {
+  font-family: var(--font-sans);
+  letter-spacing: -0.025em;
+}
+
+.crm-app .shadow-soft {
+  box-shadow:
+    0 1px 2px rgb(28 25 23 / 0.04),
+    0 12px 32px -24px rgb(28 25 23 / 0.2);
+}
+
+.crm-app .shadow-card {
+  box-shadow:
+    0 1px 2px rgb(28 25 23 / 0.04),
+    0 28px 56px -36px rgb(28 25 23 / 0.25);
+}
+
+/* CKEditor v4 (CRM RichTextEditor): blend the default moono-lisa skin into the
+   cream/brand form system and keep the editor from widening its grid column. */
+.ckeditor4-wrapper {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.ckeditor4-wrapper .cke_chrome {
+  width: 100% !important;
+  max-width: 100% !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.ckeditor4-wrapper .cke_inner {
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.ckeditor4-wrapper .cke_top {
+  border: 0 !important;
+  border-bottom: 1px solid rgb(94 17 32 / 0.1) !important;
+  background: var(--color-cream-100) !important;
+  padding: 8px 10px !important;
+  white-space: normal !important;
+  box-shadow: none !important;
+}
+
+.ckeditor4-wrapper .cke_toolbox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 0;
+}
+
+.ckeditor4-wrapper .cke_toolgroup {
+  border: 0 !important;
+  margin: 0 6px 4px 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.ckeditor4-wrapper .cke_button,
+.ckeditor4-wrapper .cke_combo_button {
+  height: 26px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.ckeditor4-wrapper .cke_button {
+  padding: 3px 5px !important;
+}
+
+.ckeditor4-wrapper .cke_combo_button {
+  padding: 0 6px !important;
+  margin: 0 4px 0 0 !important;
+}
+
+.ckeditor4-wrapper .cke_button:hover,
+.ckeditor4-wrapper .cke_button:focus,
+.ckeditor4-wrapper .cke_combo_button:hover,
+.ckeditor4-wrapper .cke_combo_button:focus {
+  background: rgb(142 27 46 / 0.08) !important;
+}
+
+.ckeditor4-wrapper .cke_button_on,
+.ckeditor4-wrapper .cke_combo_on .cke_combo_button {
+  background: rgb(142 27 46 / 0.14) !important;
+}
+
+.ckeditor4-wrapper .cke_combo_text {
+  color: var(--color-ink-soft) !important;
+  line-height: 26px !important;
+  font-size: 12px !important;
+}
+
+.ckeditor4-wrapper .cke_combo_arrow {
+  margin-top: 11px !important;
+}
+
+.ckeditor4-wrapper .cke_contents {
+  max-width: 100% !important;
+  border: 0 !important;
+  background: #fff !important;
+  overflow-x: auto;
+}
+
+.ckeditor4-wrapper .cke_editable {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: var(--ck-min-height, 220px);
+  padding: 14px 16px !important;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  background: #fff;
+}
+
+.ckeditor4-wrapper .cke_editable:focus {
+  outline: none;
+}
+
+.ckeditor4-wrapper .cke_editable p {
+  margin: 0 0 0.75em;
+}
+
+.ckeditor4-wrapper .cke_editable img,
+.ckeditor4-wrapper .cke_editable table,
+.ckeditor4-wrapper .cke_editable iframe {
+  max-width: 100%;
+}
+
+.ckeditor4-wrapper .cke_editable img {
+  height: auto;
+}
+
+.ckeditor4-wrapper .cke_bottom {
+  border: 0 !important;
+  border-top: 1px solid rgb(94 17 32 / 0.08) !important;
+  background: var(--color-cream-50) !important;
+  padding: 6px 12px !important;
+  box-shadow: none !important;
+}
+
+.ckeditor4-wrapper .cke_path {
+  margin: 0 !important;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.ckeditor4-wrapper .cke_resizer {
+  display: none !important;
+}
+
+.ckeditor4-wrapper .cke_notifications_area,
+.ckeditor4-wrapper .cke_notification {
+  display: none !important;
+}
+
+/* Reference CRM MemberPrint.jsx A4 print rules (scoped to .print-container) */
+@media print {
+  @page {
+    size: A4;
+    margin: 5mm;
+  }
+
+  .print-container {
+    font-size: 10.7px !important;
+    line-height: 1.25 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    background: #fff !important;
+  }
+
+  .print-container :is(h1, h2) {
+    font-size: 0.92rem !important;
+    margin-top: 1.5px !important;
+    margin-bottom: 1.5px !important;
+    padding-bottom: 1.5px !important;
+  }
+
+  .print-container .header-image {
+    max-height: 120px !important;
+  }
+
+  .print-container .profile-image {
+    width: 96px !important;
+    height: 112px !important;
+  }
+
+  .print-container .w-32,
+  .print-container .w-28 {
+    width: 80px !important;
+  }
+
+  .print-container .border-b-2 {
+    border-bottom-width: 1.5px !important;
+    border-color: #e2e8f0 !important;
+  }
+
+  .print-container .p-4 {
+    padding: 9px !important;
+  }
+
+  .print-container .p-2 {
+    padding: 2.5px !important;
+  }
+
+  .print-container .space-y-3 > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 3px !important;
+  }
+
+  .print-container .mb-4 {
+    margin-bottom: 7px !important;
+  }
+
+  .print-container .personal-info-box {
+    min-height: 148px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+    line-height: 1.4 !important;
+  }
+
+  .print-container hr {
+    margin: 8px 0 !important;
+    border: 0.5px solid #000 !important;
+  }
+
+  .print-container > div {
+    break-inside: avoid;
+  }
+
+  .print-container .border-dashed {
+    border-style: dashed !important;
   }
 }

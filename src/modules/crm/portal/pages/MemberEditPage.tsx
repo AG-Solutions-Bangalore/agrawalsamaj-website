@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Save } from 'lucide-react'
-import { PageError, PageLoading } from '@/components/common'
+import { PageError } from '@/components/common'
 import { Button } from '@/components/ui'
-import { API_CONFIG, ROUTES, buildRoutePath } from '@/constants'
+import { API_CONFIG, EDIT_DONATE_BLOOD_OPTIONS, ROUTES, buildRoutePath } from '@/constants'
 import { ApiError } from '@/lib/http-client'
 import {
   fetchCrmGotras,
@@ -11,9 +11,10 @@ import {
   fetchCrmStates,
   normalizeMemberForForm,
   updateCrmMember,
-  validateMemberDraft,
+  validateMemberEditDraft,
 } from '../api/crm.api'
 import { CrmPageHeader } from '../components/CrmPageHeader'
+import { CrmFormSkeleton } from '../components/skeletons'
 import { MemberForm } from '../components/MemberForm'
 import { apiAssetUrl, useFilePreview } from '../components/useFilePreview'
 import type { CrmFiles, CrmMember, MemberFieldErrors } from '../types'
@@ -64,7 +65,16 @@ export function MemberEditPage() {
       />
     )
   }
-  if (!member) return <PageLoading label="Loading member details..." />
+  if (!member) {
+    return (
+      <CrmFormSkeleton
+        withHeader
+        withActions
+        withMedia
+        label="Loading member details..."
+      />
+    )
+  }
 
   const imagePreview =
     profileFilePreview ?? apiAssetUrl(API_CONFIG.memberImagesUrl, member.agrawal_image)
@@ -85,7 +95,7 @@ export function MemberEditPage() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!member) return
-    const nextErrors = validateMemberDraft(member)
+    const nextErrors = validateMemberEditDraft(member)
     setErrors(nextErrors)
     const firstError = Object.values(nextErrors)[0]
     if (firstError) {
@@ -145,6 +155,7 @@ export function MemberEditPage() {
           imagePreviewUrl={imagePreview}
           docPreviewUrl={docPreview}
           showMid
+          donateBloodOptions={EDIT_DONATE_BLOOD_OPTIONS}
           onChange={handleChange}
           onProfileImageChange={(file) =>
             setFiles((previous) => ({ ...previous, profileImage: file }))
@@ -153,7 +164,7 @@ export function MemberEditPage() {
             setFiles((previous) => ({ ...previous, documentProof: file }))
           }
         />
-        <div className="mt-6 flex justify-end gap-3">
+        <div className="mt-6 flex flex-col-reverse gap-3 [&>*]:w-full sm:flex-row sm:justify-end sm:[&>*]:w-auto">
           <Button variant="outline" onClick={() => navigate(-1)}>
             Cancel
           </Button>

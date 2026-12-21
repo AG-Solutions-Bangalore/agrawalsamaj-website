@@ -34,7 +34,7 @@ export function NewsAnnouncementsSection({ items }: NewsAnnouncementsSectionProp
               <span className="text-muted">{formatDate(item.date)}</span>
               <Link
                 to={item.to}
-                className="font-bold text-brand-700 underline-offset-2 transition hover:text-brand-900 hover:underline"
+                className="-my-1.5 inline-block py-1.5 font-bold text-brand-700 underline-offset-2 transition hover:text-brand-900 hover:underline"
               >
                 Read More
               </Link>

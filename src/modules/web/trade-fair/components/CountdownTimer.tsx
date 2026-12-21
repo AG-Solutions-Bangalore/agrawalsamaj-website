@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import { CalendarDays } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
+import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion'
 import type { CountdownParts, CountdownState } from '../types'
 
 interface CountdownTimerProps {
@@ -8,11 +8,12 @@ interface CountdownTimerProps {
   endIso: string
   duration: string
   dateRangeShort: string
+  eventName: string
   className?: string
 }
 
 const UNITS: Array<{ key: keyof CountdownParts; label: string; pad: number }> = [
-  { key: 'days', label: 'Days', pad: 3 },
+  { key: 'days', label: 'Days', pad: 0 },
   { key: 'hours', label: 'Hours', pad: 2 },
   { key: 'minutes', label: 'Minutes', pad: 2 },
   { key: 'seconds', label: 'Seconds', pad: 2 },
@@ -29,17 +30,19 @@ function splitRemaining(target: number, now: number): CountdownParts {
 }
 
 /**
- * Full-width navy countdown & event duration bar matching Reference Image 1.
- * Renders neutral placeholders until mounted so SSR and hydration match.
+ * Deep-navy countdown bar sitting under the hero. Neutral placeholders render
+ * until mounted so SSR and hydration match.
  */
 export function CountdownTimer({
   startIso,
   endIso,
   duration,
   dateRangeShort,
+  eventName,
   className,
 }: CountdownTimerProps) {
   const [now, setNow] = useState<number | null>(null)
+  const secondsRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     const rafId = window.requestAnimationFrame(() => setNow(Date.now()))
@@ -61,80 +64,87 @@ export function CountdownTimer({
     else parts = splitRemaining(start, now)
   }
 
+  const secondsTick = state === 'upcoming' && parts ? parts.seconds : null
+
+  // Give the ticking seconds a soft settle so the bar feels alive without noise.
+  useGSAP(() => {
+    const node = secondsRef.current
+    if (!node || secondsTick === null || prefersReducedMotion()) return
+    gsap.fromTo(
+      node,
+      { y: -8, autoAlpha: 0.35 },
+      {
+        y: 0,
+        autoAlpha: 1,
+        duration: 0.32,
+        ease: 'power2.out',
+        clearProps: 'transform',
+      },
+    )
+  }, { dependencies: [secondsTick], revertOnUpdate: true })
+
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-2xl border border-atf-saffron/35 bg-gradient-to-r from-[#0e1938] via-[#182959] to-[#0e1938] px-4 py-4 text-white shadow-atf sm:rounded-3xl sm:px-7 sm:py-5',
+        'relative overflow-hidden rounded-3xl bg-atf-navy px-5 py-5 text-white sm:px-8 sm:py-6',
         className,
       )}
     >
-      <div
-        className="pointer-events-none absolute -left-12 -top-12 size-44 rounded-full bg-atf-saffron/15 blur-2xl"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute -bottom-12 -right-12 size-44 rounded-full bg-atf-amber/15 blur-2xl"
-        aria-hidden="true"
-      />
-
-      <div className="relative flex flex-col items-center justify-between gap-5 lg:flex-row lg:gap-6">
+      <div className="relative flex flex-col items-center justify-center gap-6 lg:flex-row lg:justify-between lg:gap-0">
         {/* Left label */}
-        <div className="flex items-center gap-3.5 text-left">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-atf-amber/40 bg-atf-saffron/15 text-atf-amber">
-            <CalendarDays className="size-5" aria-hidden="true" />
-          </span>
-          <div className="leading-tight">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-atf-amber">
-              Countdown To
-            </p>
-            <p className="mt-0.5 text-base font-extrabold uppercase tracking-wide text-white sm:text-lg">
-              The Grand Event
-            </p>
-          </div>
+        <div className="text-center lg:shrink-0 lg:pr-8 lg:text-left">
+          <p className="text-xs text-white/55">Countdown to</p>
+          <p className="mt-1 font-sans text-lg font-medium leading-tight tracking-[-0.01em] text-white">
+            The grand event
+          </p>
         </div>
 
-        {/* Center live timer cards */}
-        <div className="flex items-center justify-center">
+        {/* Center live timer */}
+        <div className="flex w-full items-center justify-center lg:min-w-0 lg:flex-1">
           {state === 'live' ? (
             <div
-              className="inline-flex items-center gap-2.5 rounded-full border border-emerald-300/35 bg-emerald-400/20 px-5 py-2.5 text-sm font-bold text-emerald-100"
+              className="inline-flex items-center gap-2.5 rounded-full bg-white/10 px-5 py-2.5 text-sm font-medium text-white"
               role="status"
             >
-              <span className="atf-live-dot size-2.5 rounded-full bg-emerald-300" aria-hidden="true" />
-              Happening Now — Visit Us at Palace Ground
+              <span className="relative flex size-2 shrink-0" aria-hidden="true">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none" />
+                <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
+              </span>
+              Happening now — visit us at the venue
             </div>
           ) : state === 'ended' ? (
             <div
-              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-bold text-white"
+              className="inline-flex items-center rounded-full bg-white/10 px-5 py-2.5 text-sm text-white/75"
               role="status"
             >
               This edition has concluded.
             </div>
           ) : (
             <div
-              className="grid grid-cols-4 gap-2.5 sm:gap-3.5"
+              className="grid w-full grid-cols-4 gap-2 sm:gap-3 lg:gap-0"
               role="timer"
-              aria-label="Countdown to Agrawal Trade Fair 2.0"
+              aria-label={`Countdown to ${eventName}`}
             >
               {UNITS.map((unit) => {
                 const raw = parts ? String(parts[unit.key]) : null
                 const formatted = raw
-                  ? raw.padStart(unit.pad, '0')
-                  : unit.pad === 3
-                    ? '–––'
-                    : '––'
+                  ? unit.pad > 1
+                    ? raw.padStart(unit.pad, '0')
+                    : raw
+                  : '––'
 
                 return (
                   <div
                     key={unit.key}
-                    className="flex min-w-[66px] flex-col items-center justify-center rounded-xl bg-white px-2.5 py-2 text-center shadow-[0_10px_25px_-12px_rgba(0,0,0,0.5)] sm:min-w-[84px] sm:rounded-2xl sm:px-4 sm:py-2.5"
+                    className="flex w-full min-w-0 flex-col items-center justify-center border-l border-white/15 px-1 first:border-l-0 sm:px-3 lg:px-0 lg:first:border-l"
                   >
-                    <span className="font-sans text-xl font-extrabold leading-none tracking-tight text-atf-saffron tabular-nums sm:text-[1.75rem]">
+                    <span
+                      ref={unit.key === 'seconds' ? secondsRef : undefined}
+                      className="font-sans text-[1.65rem] font-medium leading-none tracking-[-0.02em] text-white tabular-nums sm:text-[2rem]"
+                    >
                       {formatted}
                     </span>
-                    <span className="mt-1 text-[10px] font-bold tracking-wide text-atf-navy sm:text-[11px]">
-                      {unit.label}
-                    </span>
+                    <span className="mt-2 text-[11px] text-white/55">{unit.label}</span>
                   </div>
                 )
               })}
@@ -143,17 +153,12 @@ export function CountdownTimer({
         </div>
 
         {/* Right event duration */}
-        <div className="flex items-center gap-3.5 border-t border-white/15 pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-atf-amber/40 bg-atf-saffron/15 text-atf-amber">
-            <CalendarDays className="size-5" aria-hidden="true" />
-          </span>
-          <div className="leading-tight">
-            <span className="inline-block rounded-full bg-atf-saffron px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-white">
-              Event Duration
-            </span>
-            <p className="mt-1 text-base font-extrabold text-white sm:text-lg">{duration}</p>
-            <p className="text-xs font-medium text-white/75">{dateRangeShort}</p>
-          </div>
+        <div className="text-center lg:shrink-0 lg:border-l lg:border-white/15 lg:pl-8 lg:text-left">
+          <p className="text-xs text-white/55">Event duration</p>
+          <p className="mt-1 font-sans text-lg font-medium tracking-[-0.01em] text-white">
+            {duration}
+          </p>
+          <p className="mt-0.5 text-xs text-white/55">{dateRangeShort}</p>
         </div>
       </div>
     </div>

@@ -5,13 +5,14 @@ import {
   ApiError,
 } from '@/lib/http-client'
 import { createJsonStore } from '@/lib/local-store'
-import { validateDigits, validatePattern, validateTextRule } from '@/lib/validation'
+import { validateDateRule, validatePattern } from '@/lib/validation'
 import { API_CONFIG, ROUTES } from '@/constants'
 import type {
   CrmApiMessage,
   CrmEvent,
   CrmFamilyMember,
   CrmFiles,
+  CrmImageUrlEntry,
   CrmListKind,
   CrmLoginResponse,
   CrmMember,
@@ -136,6 +137,11 @@ async function crmRequest<T>(endpoint: string, init: RequestInit = {}): Promise<
   }
 }
 
+/** Authenticated GET against the CRM API with the active session token. */
+export function crmGet<T>(endpoint: string, init: RequestInit = {}): Promise<T> {
+  return crmRequest<T>(endpoint, { ...init, method: 'GET' })
+}
+
 function crmPut<T>(endpoint: string, payload: unknown): Promise<T> {
   return crmRequest<T>(endpoint, {
     method: 'PUT',
@@ -226,9 +232,18 @@ type ListResponse = Record<string, unknown> & { data?: Record<string, unknown> }
 export async function fetchCrmMemberList(kind: CrmListKind): Promise<CrmMember[]> {
   const { endpoint, key } = LIST_CONFIG[kind]
   const response = await crmRequest<ListResponse>(endpoint, { method: 'GET' })
-  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
-  const list = scope?.[key]
-  return Array.isArray(list) ? (list as CrmMember[]) : []
+  const raw = response as Record<string, unknown>
+  const data = raw.data
+  // Some live endpoints return the rows directly under `data: [...]`.
+  if (Array.isArray(data)) return data as CrmMember[]
+  const scope = (data && typeof data === 'object' ? data : raw) as Record<string, unknown>
+  if (Array.isArray(scope[key])) return scope[key] as CrmMember[]
+  if (Array.isArray(raw[key])) return raw[key] as CrmMember[]
+  // Last resort: the first array value found in the scope or root.
+  for (const value of [...Object.values(scope), ...Object.values(raw)]) {
+    if (Array.isArray(value)) return value as CrmMember[]
+  }
+  return []
 }
 
 export async function fetchCrmMemberView(
@@ -238,12 +253,30 @@ export async function fetchCrmMemberView(
     CRM_ENDPOINTS.fetchFamilyMemberView(id),
     { method: 'GET' },
   )
-  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
-  const member = (scope?.userdata ?? scope?.member_data ?? {}) as CrmMember
-  const familyRaw = scope?.familydata
+  const raw = response as Record<string, unknown>
+  const data = raw.data
+  let member: CrmMember = {}
+  if (Array.isArray(data)) {
+    member = (data[0] ?? {}) as CrmMember
+  } else if (data && typeof data === 'object') {
+    const scope = data as Record<string, unknown>
+    const nested = (scope.userdata ?? scope.member_data) as Record<string, unknown> | undefined
+    member = (nested && typeof nested === 'object' ? nested : scope) as CrmMember
+  } else if (typeof raw.id !== 'undefined' || typeof raw.name !== 'undefined') {
+    member = raw as CrmMember
+  }
+  const familyRaw =
+    raw.familydata ??
+    (data && typeof data === 'object' && !Array.isArray(data)
+      ? (data as Record<string, unknown>).familydata
+      : undefined)
+  const imageUrls = Array.isArray(raw.image_url)
+    ? (raw.image_url as CrmImageUrlEntry[])
+    : []
   return {
     member,
     family: Array.isArray(familyRaw) ? (familyRaw as CrmFamilyMember[]) : [],
+    imageUrls,
   }
 }
 
@@ -280,12 +313,34 @@ export async function fetchCrmMidData(id: string | number): Promise<CrmMidData> 
   const response = await crmRequest<ListResponse>(CRM_ENDPOINTS.fetchMemberData(id), {
     method: 'GET',
   })
-  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
-  const member = (scope?.member_data ?? scope?.userdata ?? null) as CrmMember | null
-  const newMid = scope?.new_mid as { numid?: string | number } | undefined
+  const raw = response as Record<string, unknown>
+  const data = raw.data
+  let member: CrmMember | null = null
+  if (Array.isArray(data)) {
+    member = (data[0] ?? null) as CrmMember | null
+  } else if (data && typeof data === 'object') {
+    const scope = data as Record<string, unknown>
+    const nested = (scope.member_data ?? scope.userdata) as
+      | Record<string, unknown>
+      | undefined
+    member = (nested && typeof nested === 'object' ? nested : scope) as CrmMember
+  } else if (typeof raw.id !== 'undefined' || typeof raw.name !== 'undefined') {
+    member = raw as CrmMember
+  } else if (raw.member_data && typeof raw.member_data === 'object') {
+    member = raw.member_data as CrmMember
+  }
+
+  const scope =
+    data && typeof data === 'object' && !Array.isArray(data)
+      ? (data as Record<string, unknown>)
+      : {}
+  const newMid = (raw.new_mid ?? scope.new_mid) as
+    | { user_mid?: string | number; numid?: string | number }
+    | undefined
+  const lastMid = Number.parseInt(String(newMid?.numid ?? newMid?.user_mid ?? 0), 10)
   return {
     member,
-    suggestedMid: String(parseInt(String(newMid?.numid ?? 0), 10) + 1),
+    suggestedMid: String((Number.isFinite(lastMid) ? lastMid : 0) + 1),
   }
 }
 
@@ -313,9 +368,17 @@ export async function fetchCrmFamilyMembers(): Promise<CrmFamilyMember[]> {
   const response = await crmRequest<ListResponse>(CRM_ENDPOINTS.fetchFamilyMember, {
     method: 'GET',
   })
-  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
-  const list = scope?.familydata
-  return Array.isArray(list) ? (list as CrmFamilyMember[]) : []
+  const raw = response as Record<string, unknown>
+  const data = raw.data
+  // Live endpoint returns the rows directly under `data: [...]`.
+  if (Array.isArray(data)) return data as CrmFamilyMember[]
+  const scope = (data && typeof data === 'object' ? data : raw) as Record<string, unknown>
+  if (Array.isArray(scope.familydata)) return scope.familydata as CrmFamilyMember[]
+  if (Array.isArray(raw.familydata)) return raw.familydata as CrmFamilyMember[]
+  for (const value of [...Object.values(scope), ...Object.values(raw)]) {
+    if (Array.isArray(value)) return value as CrmFamilyMember[]
+  }
+  return []
 }
 
 export async function fetchCrmFamilyMember(
@@ -325,8 +388,21 @@ export async function fetchCrmFamilyMember(
     CRM_ENDPOINTS.fetchFamilyMemberData(id),
     { method: 'GET' },
   )
-  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
-  return (scope?.familydata ?? {}) as CrmFamilyMember
+  const raw = response as Record<string, unknown>
+  const data = raw.data
+  if (Array.isArray(data)) return (data[0] ?? {}) as CrmFamilyMember
+  if (data && typeof data === 'object') {
+    const scope = data as Record<string, unknown>
+    const nested = scope.familydata
+    if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+      return nested as CrmFamilyMember
+    }
+    return scope as CrmFamilyMember
+  }
+  if (raw.familydata && typeof raw.familydata === 'object') {
+    return raw.familydata as CrmFamilyMember
+  }
+  return {}
 }
 
 export async function createCrmFamilyMembers(
@@ -351,7 +427,7 @@ export async function createCrmFamilyMembers(
 
 export async function updateCrmFamilyMember(
   id: string | number,
-  member: FamilyMemberDraft,
+  member: CrmFamilyMember,
 ): Promise<void> {
   const response = await crmPut<CrmApiMessage>(CRM_ENDPOINTS.updateFamilyMember(id), member)
   if (!isSuccessCode(response?.code)) {
@@ -368,7 +444,12 @@ export async function fetchCrmProfile(): Promise<CrmMember> {
     method: 'GET',
   })
   const scope = (unwrap(response).data ?? response) as Record<string, unknown>
-  return (scope?.userdata ?? {}) as CrmMember
+  // Live `fetch-web-register-user-edit` returns user fields directly under
+  // `data` (with a sibling `image_url` array); older/reference shapes nested
+  // them under `data.userdata`, so support both.
+  const nested = scope?.userdata as Record<string, unknown> | undefined
+  if (nested && typeof nested === 'object') return nested as CrmMember
+  return (scope ?? {}) as CrmMember
 }
 
 export async function updateCrmProfile(
@@ -481,14 +562,25 @@ export async function fetchCrmEvents(category: 'mahila' | 'samaj'): Promise<CrmE
   const endpoint =
     category === 'mahila' ? CRM_ENDPOINTS.fetchMahilaEvents : CRM_ENDPOINTS.fetchSamajEvents
   const response = await crmRequest<ListResponse>(endpoint, { method: 'GET' })
-  const scope = (unwrap(response).data ?? response) as Record<string, unknown>
-  const list = scope?.eventsdata
-  return Array.isArray(list) ? (list as CrmEvent[]) : []
+  const raw = response as Record<string, unknown>
+  const data = raw.data
+  // Live endpoint returns the rows directly under `data: [...]`.
+  if (Array.isArray(data)) return data as CrmEvent[]
+  const scope = (data && typeof data === 'object' ? data : raw) as Record<string, unknown>
+  if (Array.isArray(scope.eventsdata)) return scope.eventsdata as CrmEvent[]
+  if (Array.isArray(raw.eventsdata)) return raw.eventsdata as CrmEvent[]
+  for (const value of [...Object.values(scope), ...Object.values(raw)]) {
+    if (Array.isArray(value)) return value as CrmEvent[]
+  }
+  return []
 }
+
+const NON_IMAGE_EVENT_FILE = /\.(zip|rar|7z|tar|gz|pdf|docx?|xlsx?|pptx?|mp4|mov|avi|mkv)$/i
 
 export function crmEventImageUrl(fileName: string | undefined): string | undefined {
   const trimmed = fileName?.trim()
   if (!trimmed) return undefined
+  if (NON_IMAGE_EVENT_FILE.test(trimmed.split(/[?#]/)[0])) return undefined
   if (/^https?:\/\//i.test(trimmed)) return encodeURI(trimmed)
   return `${API_CONFIG.crmEventImagesUrl}${encodeURIComponent(trimmed)}`
 }
@@ -515,71 +607,77 @@ export function normalizeMemberForForm(member: CrmMember): CrmMember {
   }
 }
 
-export function validateMemberDraft(member: CrmMember): MemberFieldErrors {
+/**
+ * Admin member edit validation, exactly as `MemberEdit.jsx`:
+ * a 10-digit mobile number is required and the PAN is checked only when filled.
+ */
+export function validateMemberEditDraft(member: CrmMember): MemberFieldErrors {
   const errors: MemberFieldErrors = {}
+  if (!/^[0-9]{10}$/.test(member.user_mobile_number ?? '')) {
+    errors.user_mobile_number = 'Invalid mobile number'
+  }
+  if (
+    (member.user_pan_no ?? '').trim() &&
+    !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(member.user_pan_no ?? '')
+  ) {
+    errors.user_pan_no = 'Invalid PAN number'
+  }
+  return errors
+}
 
-  const mobileError = validateDigits(member.user_mobile_number ?? '', {
-    length: 10,
-    requiredMessage: 'Mobile number is required',
-    lengthMessage: 'Invalid mobile number',
-  })
-  if (mobileError) errors.user_mobile_number = mobileError
+/**
+ * Required fields for the member's own profile page, matching the reference
+ * `Profile.jsx` form (`required` fields marked with `*` there).
+ */
+const PROFILE_REQUIRED_FIELDS: Array<{ key: keyof CrmMember; label: string }> = [
+  { key: 'name', label: 'Full Name' },
+  { key: 'user_gender', label: 'Gender' },
+  { key: 'gotra', label: 'Gotra' },
+  { key: 'state', label: 'State' },
+  { key: 'user_mobile_number', label: 'Mobile No' },
+  { key: 'email', label: 'Email ID' },
+  { key: 'user_dob', label: 'DOB' },
+  { key: 'user_qualification', label: 'Qualification' },
+  { key: 'user_proof_identification', label: 'ID Proof Type' },
+  { key: 'user_pan_no', label: 'PAN No' },
+  { key: 'married', label: 'Are you Married' },
+  { key: 'father_name', label: 'Father Name' },
+  { key: 'father_mobile', label: 'Father Mobile No' },
+  { key: 'native_place', label: 'Native Place' },
+  { key: 'residential_add', label: 'Residential Address' },
+  { key: 'residential_landmark', label: 'Landmark' },
+  { key: 'residential_city', label: 'City' },
+  { key: 'residential_pin', label: 'Pin Code' },
+  { key: 'whats_app', label: 'WhatsApp No' },
+  { key: 'mailaddress', label: 'Mail Address' },
+  { key: 'user_resident_to_bang_since', label: 'Since in Bangalore (Year)' },
+  { key: 'donate_blood', label: 'Donate Blood?' },
+  { key: 'f_mintroby', label: 'Introduced By' },
+  { key: 'f_mmemno', label: 'Membership No of Introducer' },
+  { key: 'f_mintrophone', label: 'Phone No of Introducer' },
+  { key: 'f_mintroadd', label: 'Address of Introducer' },
+  { key: 'f_motherorga', label: 'Member of any other organisation' },
+]
 
-  const panError = validatePattern(member.user_pan_no ?? '', {
-    pattern: /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/,
-    required: false,
-    message: 'Invalid PAN number',
-  })
-  if (panError) errors.user_pan_no = panError
+export function validateMemberProfileDraft(member: CrmMember): MemberFieldErrors {
+  const errors: MemberFieldErrors = {}
+  for (const field of PROFILE_REQUIRED_FIELDS) {
+    const value = member[field.key]
+    if (value === null || value === undefined || String(value).trim() === '') {
+      errors[field.key as string] = `${field.label} is required`
+    }
+  }
 
+  // Reference `Profile.jsx` relies on HTML `required` + `type="email"` +
+  // `type="date"` only: no PAN/pincode/mobile-length/spouse-required rules.
   const emailError = validatePattern(member.email ?? '', {
     pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
     required: false,
     message: 'Enter a valid email address',
   })
-  if (emailError) errors.email = emailError
+  if (!errors.email && emailError) errors.email = emailError
 
-  const pinMessage = 'Enter a valid 6-digit pincode'
-  const pinError = validatePattern(member.residential_pin ?? '', {
-    pattern: /^[1-9][0-9]{5}$/,
-    required: false,
-    message: pinMessage,
-  })
-  if (pinError) errors.residential_pin = pinError
-
-  const officePinError = validatePattern(member.office_pin ?? '', {
-    pattern: /^[1-9][0-9]{5}$/,
-    required: false,
-    message: pinMessage,
-  })
-  if (officePinError) errors.office_pin = officePinError
-
-  const whatsappError = validateDigits(member.whats_app ?? '', {
-    length: 10,
-    requiredMessage: undefined,
-    lengthMessage: 'Enter a 10-digit number',
-  })
-  // Optional field: only validate when the user typed something.
-  if ((member.whats_app ?? '').trim() && whatsappError) {
-    errors.whats_app = whatsappError
-  }
-
-  const spouseMobileError = validateDigits(member.spouse_mobile ?? '', {
-    length: 10,
-    requiredMessage: undefined,
-    lengthMessage: 'Enter a 10-digit mobile number',
-    pattern: /^[6-9]\d{9}$/,
-    patternMessage: 'Enter a 10-digit mobile number',
-  })
-  if ((member.spouse_mobile ?? '').trim() && spouseMobileError) {
-    errors.spouse_mobile = spouseMobileError
-  }
-
-  if (member.married === 'Yes') {
-    const spouseNameError = validateTextRule(member.spouse_name ?? '', {
-      label: 'Spouse Name',
-    })
-    if (spouseNameError) errors.spouse_name = spouseNameError
-  }
+  const dobError = validateDateRule(member.user_dob ?? '', { label: 'DOB', allowFuture: true })
+  if (!errors.user_dob && dobError) errors.user_dob = dobError
   return errors
 }

@@ -28,15 +28,33 @@ interface ApiBlogRecord {
   blog_content?: string
   image?: string | null
   blog_image?: string | null
+  blog_banner_image?: string | null
+  blog_banner_image_alt?: string | null
   category?: string
   blog_category?: string
+  categories?: string | Array<{ category_name?: string }>
   is_featured?: boolean | number | string
   featured?: boolean | number | string
+  blog_featured?: boolean | number | string
   created_at?: string | null
   date?: string | null
   blog_date?: string | null
+  blog_created_date?: string | null
   publish_date?: string | null
   published_at?: string | null
+}
+
+function resolveCategory(record: ApiBlogRecord, featured: boolean): string {
+  if (typeof record.categories === 'string' && record.categories.trim()) {
+    return record.categories.trim()
+  }
+  if (Array.isArray(record.categories)) {
+    const names = record.categories
+      .map((item) => item?.category_name?.trim())
+      .filter(Boolean)
+    if (names.length > 0) return names.join(', ')
+  }
+  return (record.category ?? record.blog_category ?? (featured ? 'Featured' : 'Newsletter')).trim()
 }
 
 function mapApiBlog(record: ApiBlogRecord, imageUrls?: ImageUrlEntry[], forceFeatured = false): BlogPost {
@@ -46,12 +64,16 @@ function mapApiBlog(record: ApiBlogRecord, imageUrls?: ImageUrlEntry[], forceFea
     forceFeatured ||
     record.is_featured === true ||
     record.featured === true ||
+    record.blog_featured === true ||
     record.is_featured === 1 ||
     record.featured === 1 ||
+    record.blog_featured === 1 ||
     record.is_featured === '1' ||
     record.featured === '1' ||
+    record.blog_featured === '1' ||
     record.is_featured === 'y' ||
-    record.featured === 'y'
+    record.featured === 'y' ||
+    record.blog_featured === 'y'
 
   const shortText =
     record.short_description ??
@@ -64,16 +86,27 @@ function mapApiBlog(record: ApiBlogRecord, imageUrls?: ImageUrlEntry[], forceFea
     record.blog_des ??
     ''
 
+  const bodyContent = (
+    record.blog_description ??
+    record.description ??
+    record.content ??
+    record.blog_content ??
+    record.des ??
+    record.blog_des ??
+    shortText
+  ).trim()
+
   return {
     id: `blog-${record.id}`,
     slug,
     title,
     summary: shortText.trim(),
-    content: (record.content ?? record.blog_content ?? shortText).trim(),
-    category: (record.category ?? record.blog_category ?? (featured ? 'Featured' : 'Newsletter')).trim(),
+    content: bodyContent,
+    category: resolveCategory(record, featured),
     featured,
     // No invented date fallbacks for live posts — empty stays empty.
     date: (
+      record.blog_created_date ??
       record.date ??
       record.blog_date ??
       record.publish_date ??
@@ -83,7 +116,11 @@ function mapApiBlog(record: ApiBlogRecord, imageUrls?: ImageUrlEntry[], forceFea
     )
       .slice(0, 10)
       .trim(),
-    image: resolveApiImageUrl(imageUrls, 'Blog', record.image ?? record.blog_image),
+    image: resolveApiImageUrl(
+      imageUrls,
+      'Blog',
+      record.blog_banner_image ?? record.image ?? record.blog_image,
+    ),
   }
 }
 

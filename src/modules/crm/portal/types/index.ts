@@ -78,6 +78,7 @@ export interface CrmMember {
   donate_blood?: string
   mailaddress?: string
   priceaga?: string
+  amount_num?: string
   member_type?: string
   reg_date?: string
   agrawal_image?: string
@@ -99,6 +100,7 @@ export interface CrmFamilyMember {
 export interface CrmMemberView {
   member: CrmMember
   family: CrmFamilyMember[]
+  imageUrls?: CrmImageUrlEntry[]
 }
 
 export interface CrmMidData {
@@ -129,4 +131,155 @@ export interface FamilyMemberDraft {
   family_member_dob: string
   family_member_qualification: string
   family_member_occupation: string
+}
+
+// ---------------------------------------------------------------------------
+// Website content (vv-studio CRM endpoints)
+// ---------------------------------------------------------------------------
+
+export type CrmContentKind =
+  | 'blog'
+  | 'client'
+  | 'gallery'
+  | 'testimonial'
+  | 'faq'
+  | 'category'
+
+export interface CrmImageUrlEntry {
+  image_for: string
+  image_url: string
+}
+
+export interface CrmCategory {
+  id?: number | string
+  category_name?: string
+  category_status?: string
+  [key: string]: unknown
+}
+
+export interface CrmBlog {
+  id?: number | string
+  blog_title?: string
+  blog_slug?: string
+  blog_short_description?: string
+  blog_description?: string
+  blog_categories_ids?: string | number[] | unknown
+  blog_banner_image?: string
+  blog_banner_image_alt?: string
+  blog_meta_keywords?: string
+  blog_status?: string
+  blog_index?: string | number
+  blog_front?: string
+  blog_featured?: string
+  blog_created_date?: string
+  categories?: Array<{ category_name?: string }> | string
+  [key: string]: unknown
+}
+
+export interface CrmClient {
+  id?: number | string
+  clients_name?: string
+  clients_image?: string
+  clients_status?: string
+  [key: string]: unknown
+}
+
+export interface CrmGalleryItem {
+  id?: number | string
+  gallery_image?: string
+  gallery_status?: string
+  [key: string]: unknown
+}
+
+export interface CrmTestimonial {
+  id?: number | string
+  testimonial_for?: string
+  testimonial_client_name?: string
+  testimonial_description?: string
+  testimonial_rating?: string | number
+  testimonial_status?: string
+  [key: string]: unknown
+}
+
+export interface CrmFaqSub {
+  id?: number | string
+  faq_heading?: string
+  faq_que?: string
+  faq_ans?: string
+  faq_status?: string
+  faq_sort?: string | number
+  [key: string]: unknown
+}
+
+export interface CrmFaqGroup {
+  id?: number | string
+  faq_for?: string
+  faq_status?: string
+  subs?: CrmFaqSub[]
+  [key: string]: unknown
+}
+
+export interface CrmContentList<T> {
+  items: T[]
+  imageUrls: CrmImageUrlEntry[]
+}
+
+export interface CrmContentOption {
+  value: string
+  label: string
+}
+
+export interface CrmBlogFormValues {
+  blog_title: string
+  blog_slug: string
+  blog_short_description: string
+  blog_description: string
+  blog_categories_ids: string
+  blog_banner_image: File | null
+  blog_banner_image_alt: string
+  blog_meta_keywords: string
+  blog_status: string
+  blog_index: string
+  blog_front: string
+  blog_featured: string
+}
+
+export interface CrmCategoryFormValues {
+  category_name: string
+  category_status: string
+}
+
+export interface CrmClientFormValues {
+  clients_name: string
+  clients_image: File | null
+  clients_status: string
+}
+
+export interface CrmGalleryFormValues {
+  gallery_images: File[]
+  gallery_status: string
+}
+
+export interface CrmTestimonialFormValues {
+  testimonial_for: string
+  testimonial_client_name: string
+  testimonial_description: string
+  testimonial_rating: string
+  testimonial_status: string
+}
+
+export interface CrmFaqSubFormValues {
+  id?: number | string
+  faq_sort: string
+  faq_for: string
+  faq_heading: string
+  faq_que: string
+  faq_ans: string
+  faq_status: string
+}
+
+export interface CrmFaqFormValues {
+  faq_for: string
+  faq_status: string
+  subs: CrmFaqSubFormValues[]
 }

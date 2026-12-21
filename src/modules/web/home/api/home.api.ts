@@ -77,10 +77,12 @@ interface ApiHomeCommitteeMember {
   committe_designation?: string
   member_designation?: string
   role?: string
+  position?: string
   image?: string | null
   committee_image?: string | null
   committe_image?: string | null
   member_image?: string | null
+  member_images?: string | null
 }
 
 interface ApiHomeCommitteeResponse {
@@ -169,13 +171,18 @@ function mapApiCommitteeMembers(
           item.committee_designation ??
           item.committe_designation ??
           item.member_designation ??
+          item.position ??
           item.role ??
           'Member'
         ).trim() || 'Member'
       const image = resolveApiImageUrl(
         response.image_url,
         'Committee',
-        item.image ?? item.committee_image ?? item.committe_image ?? item.member_image,
+        item.image ??
+          item.committee_image ??
+          item.committe_image ??
+          item.member_image ??
+          item.member_images,
       )
       return {
         id: `${wingId}-crm-${item.id ?? index + 1}`,
@@ -214,7 +221,10 @@ function pickWingLeaders(wingId: WingId, members: MappedCommitteeMember[]): Home
   // If the CRM hasn't assigned those designations yet, prefer the first
   // office bearer so the leadership strip still reflects live committee data.
   if (selected.length === 0) {
-    const officeBearer = members.find((member) => member.role.trim().toLowerCase() !== 'member')
+    const officeBearer = members.find((member) => {
+      const role = member.role.trim().toLowerCase().replace(/\s+/g, ' ')
+      return !['member', 'members', 'committee member', 'committee members'].includes(role)
+    })
     if (officeBearer) selected.push(officeBearer)
   }
 

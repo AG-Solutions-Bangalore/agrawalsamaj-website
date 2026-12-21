@@ -1,5 +1,7 @@
-import { ArrowRight, Mail, MessageCircle, Phone, User } from 'lucide-react'
+import { Mail, MessageCircle, Phone } from 'lucide-react'
+import { cn, getInitials } from '@/lib/utils'
 import type { TradeFairPageData } from '../types'
+import { ActionPill } from './ActionPill'
 import { Reveal } from './Reveal'
 import { SectionIntro } from './SectionIntro'
 
@@ -8,109 +10,140 @@ interface CommitteeSectionProps {
 }
 
 /**
- * 5 horizontal committee cards + right Enquiry & Participation card with all 5 Convenor numbers
- * from PDF Pages 2, 3 & 23, matching Reference Image 2.
+ * Event Team: five office-bearer cards across the full row (the President
+ * featured in navy) with a navy enquiry strip of convenors underneath.
  */
 export function CommitteeSection({ content }: CommitteeSectionProps) {
   const { committee } = content
 
   return (
-    <section id="contact" className="scroll-mt-[86px] sm:scroll-mt-[118px] bg-white py-12 sm:py-16">
-      <div className="mx-auto max-w-8xl px-5 sm:px-8 lg:px-10">
+    <section
+      id="contact"
+      className="scroll-mt-[86px] bg-atf-ivory py-10 sm:scroll-mt-[118px] sm:py-14"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <SectionIntro
-          eyebrow={committee.eyebrow}
-          title="Organizing Committee &"
-          accentTitle="Contact"
+          title="Organizing committee &"
+          accentTitle="contact"
           description={committee.subtitle}
         />
 
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.58fr_0.92fr] xl:items-stretch">
-          {/* 5 Office Bearer Cards in a clean row */}
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-            {committee.members.map((member, index) => (
-              <li key={member.id} className="h-full last:col-span-2 sm:last:col-span-1">
-                <Reveal delay={index * 60} className="h-full">
-                  <article className="group flex h-full flex-col items-center justify-center rounded-2xl border border-[#eedfce] bg-white px-3 py-5 text-center shadow-[0_12px_28px_-22px_rgba(16,29,63,0.2)] transition duration-300 hover:-translate-y-1 hover:border-atf-saffron/55 hover:shadow-atf-soft">
-                    <span className="grid size-12 place-items-center rounded-full border border-atf-saffron/25 bg-[#fff6ec] text-atf-saffron transition group-hover:bg-atf-saffron group-hover:text-white">
-                      <User className="size-6" aria-hidden="true" />
-                    </span>
+        {/* Office Bearer Cards */}
+        <Reveal stagger="[data-atf-member]">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {committee.members.map((member, index) => {
+              const isLead = index === 0
+              return (
+                <li
+                  key={member.id}
+                  data-atf-member
+                  className="h-full last:col-span-2 sm:last:col-span-1"
+                >
+                  <article
+                    className={cn(
+                      'atf-lift group flex h-full flex-col justify-between rounded-3xl p-5 sm:p-6',
+                      isLead
+                        ? 'bg-atf-navy text-white'
+                        : 'bg-white text-atf-navy hover:bg-[#f4efe7]',
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span
+                        className={cn(
+                          'glass-border atf-pop grid size-14 place-items-center rounded-full font-sans text-lg font-medium',
+                          isLead
+                            ? 'bg-white/10 text-atf-amber'
+                            : 'bg-atf-ivory text-atf-navy',
+                        )}
+                      >
+                        {getInitials(member.name)}
+                      </span>
+                      <span
+                        className={cn(
+                          'pt-1 text-[11px] tabular-nums',
+                          isLead ? 'text-white/45' : 'text-atf-muted',
+                        )}
+                      >
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                    </div>
 
-                    <span className="mt-3 inline-flex items-center rounded-md bg-gradient-to-r from-[#ea5a13] to-[#f48224] px-2.5 py-0.5 text-[10px] font-extrabold text-white shadow-sm">
-                      {member.role}
-                    </span>
-
-                    <h3 className="mt-2 font-sans text-sm font-extrabold leading-tight text-atf-navy">
-                      {member.name}
-                    </h3>
+                    <div className="mt-8">
+                      <p
+                        className={cn(
+                          'text-xs font-medium',
+                          isLead ? 'text-atf-amber' : 'text-atf-saffron-dark',
+                        )}
+                      >
+                        {member.role}
+                      </p>
+                      <h3
+                        className={cn(
+                          'mt-1.5 text-balance font-sans text-lg font-medium leading-tight tracking-[-0.02em]',
+                          isLead ? 'text-white' : 'text-atf-navy',
+                        )}
+                      >
+                        {member.name}
+                      </h3>
+                    </div>
                   </article>
-                </Reveal>
-              </li>
-            ))}
+                </li>
+              )
+            })}
           </ul>
+        </Reveal>
 
-          {/* Right For Enquiry & Participation Box */}
-          <Reveal delay={120} className="h-full">
-            <aside className="flex h-full flex-col justify-between rounded-2xl border border-[#eedfce] bg-[#fffaf4] p-5 shadow-[0_12px_28px_-22px_rgba(16,29,63,0.2)]">
-              <div>
-                <h3 className="font-sans text-sm font-extrabold text-[#d94d0c] sm:text-base">
+        {/* Enquiry & Participation Strip */}
+        <Reveal delay={120} className="mt-4" stagger="[data-atf-contact]">
+          <aside className="rounded-3xl bg-atf-navy p-6 text-white sm:p-8">
+            <div className="grid gap-7 lg:grid-cols-[0.95fr_1.65fr_auto] lg:items-center lg:gap-10">
+              <div data-atf-contact>
+                <h3 className="font-sans text-xl font-medium tracking-[-0.02em] text-white">
                   {committee.enquiryTitle}
                 </h3>
-
-                {/* All 5 Convenor Hotlines from PDF */}
-                <div className="mt-3 flex items-start gap-2.5">
-                  <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-atf-saffron text-white">
-                    <Phone className="size-3.5" aria-hidden="true" />
-                  </span>
-                  <div className="flex flex-wrap gap-x-2 gap-y-1 text-xs font-bold text-atf-navy">
-                    {committee.convenors.map((convenor, idx) => (
-                      <span key={convenor.id} className="inline-flex items-center gap-1">
-                        <a
-                          href={convenor.phoneHref}
-                          title={`Call ${convenor.name} (Convenor)`}
-                          className="transition hover:text-atf-saffron hover:underline"
-                        >
-                          {convenor.phone}
-                        </a>
-                        <span className="text-[10px] font-medium text-atf-slate">
-                          ({convenor.name.split(' ')[0]})
-                        </span>
-                        {idx < committee.convenors.length - 1 ? (
-                          <span className="text-atf-muted" aria-hidden="true">
-                            |
-                          </span>
-                        ) : null}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Email */}
-                <div className="mt-3 flex items-center gap-2.5">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-atf-saffron/15 text-atf-saffron">
-                    <Mail className="size-3.5" aria-hidden="true" />
-                  </span>
-                  <a
-                    href={`mailto:${committee.email}`}
-                    className="text-xs font-bold text-atf-navy transition hover:text-atf-saffron sm:text-sm"
-                  >
-                    {committee.email}
-                  </a>
-                </div>
+                <a
+                  href={`mailto:${committee.email}`}
+                  className="atf-rise-sm mt-3 inline-flex items-center gap-2 text-[13px] font-medium text-white/75 transition-colors hover:text-atf-amber"
+                >
+                  <Mail className="size-4 shrink-0 text-atf-amber" aria-hidden="true" />
+                  {committee.email}
+                </a>
               </div>
 
-              <a
-                href={committee.whatsappUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#22a855] px-5 text-xs font-extrabold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#1b8c46] sm:text-sm"
-              >
-                <MessageCircle className="size-4" aria-hidden="true" />
-                Chat on WhatsApp
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </a>
-            </aside>
-          </Reveal>
-        </div>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {committee.convenors.map((convenor) => (
+                  <li
+                    key={convenor.id}
+                    data-atf-contact
+                    className="flex items-center justify-between gap-3 rounded-2xl bg-white/[0.07] px-4 py-3"
+                  >
+                    <span className="min-w-0 truncate text-sm font-medium text-white">
+                      {convenor.name}
+                    </span>
+                    <a
+                      href={convenor.phoneHref}
+                      title={`Call ${convenor.name} (Convenor)`}
+                      className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-white/75 tabular-nums transition-colors hover:text-atf-amber"
+                    >
+                      <Phone className="size-3.5 shrink-0 text-atf-amber" aria-hidden="true" />
+                      {convenor.phone}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+
+              <div data-atf-contact className="lg:justify-self-end">
+                <ActionPill
+                  href={committee.whatsappUrl}
+                  label="Chat on WhatsApp"
+                  icon={<MessageCircle className="size-4 shrink-0" aria-hidden="true" />}
+                  variant="light"
+                  className="w-full justify-between sm:w-auto"
+                />
+              </div>
+            </div>
+          </aside>
+        </Reveal>
       </div>
     </section>
   )

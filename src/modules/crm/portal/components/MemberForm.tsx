@@ -19,6 +19,8 @@ interface MemberFormProps {
   imagePreviewUrl?: string | null
   docPreviewUrl?: string | null
   showMid?: boolean
+  /** Blood donation choices; reference admin edit adds "In Emergency". */
+  donateBloodOptions?: readonly string[]
   onChange: (name: string, value: string) => void
   onProfileImageChange: (file: File | null) => void
   onDocumentChange: (file: File | null) => void
@@ -59,6 +61,7 @@ export function MemberForm({
   imagePreviewUrl,
   docPreviewUrl,
   showMid = false,
+  donateBloodOptions = YES_NO_OPTIONS,
   onChange,
   onProfileImageChange,
   onDocumentChange,
@@ -74,8 +77,8 @@ export function MemberForm({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6">
-        <h2 className="font-display text-lg font-bold text-brand-900">Personal Details</h2>
+      <section className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-lg font-semibold text-stone-900">Personal Details</h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Full Name" error={errors.name}>
             <Input
@@ -199,15 +202,16 @@ export function MemberForm({
                 name="user_mid"
                 maxLength={4}
                 value={text('user_mid')}
-                onChange={(event) => handleInput('user_mid', event.target.value)}
+                readOnly
+                className="bg-stone-50 font-bold"
               />
             </Field>
           ) : null}
         </div>
       </section>
 
-      <section className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6">
-        <h2 className="font-display text-lg font-bold text-brand-900">Family & Spouse</h2>
+      <section className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-lg font-semibold text-stone-900">Family & Spouse</h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Marital Status" error={errors.married}>
             <Select
@@ -219,57 +223,61 @@ export function MemberForm({
               {renderOptions(optionsWithCurrent(MARITAL_OPTIONS, text('married')))}
             </Select>
           </Field>
-          <Field label="Anniversary Date" error={errors.f_mannidate}>
-            <Input
-              type="date"
-              name="f_mannidate"
-              value={text('f_mannidate')}
-              onChange={(event) => handleInput('f_mannidate', event.target.value)}
-            />
-          </Field>
-          <Field label="Spouse Name" error={errors.spouse_name}>
-            <Input
-              name="spouse_name"
-              value={text('spouse_name')}
-              onChange={(event) => handleInput('spouse_name', event.target.value)}
-            />
-          </Field>
-          <Field label="Spouse Mobile" error={errors.spouse_mobile}>
-            <Input
-              name="spouse_mobile"
-              inputMode="numeric"
-              maxLength={10}
-              value={text('spouse_mobile')}
-              onChange={(event) => handleInput('spouse_mobile', event.target.value)}
-            />
-          </Field>
-          <Field label="Spouse DOB" error={errors.spouse_dob}>
-            <Input
-              type="date"
-              name="spouse_dob"
-              value={text('spouse_dob')}
-              onChange={(event) => handleInput('spouse_dob', event.target.value)}
-            />
-          </Field>
-          <Field label="Spouse Blood Group" error={errors.spouse_blood_group}>
-            <Select
-              name="spouse_blood_group"
-              value={text('spouse_blood_group')}
-              onChange={(event) => handleInput('spouse_blood_group', event.target.value)}
-            >
-              <option value="">Select</option>
-              {renderOptions(
-                optionsWithCurrent(BLOOD_GROUP_OPTIONS, text('spouse_blood_group')),
-              )}
-            </Select>
-          </Field>
-          <Field label="Spouse Qualification" error={errors.spouse_qualification}>
-            <Input
-              name="spouse_qualification"
-              value={text('spouse_qualification')}
-              onChange={(event) => handleInput('spouse_qualification', event.target.value)}
-            />
-          </Field>
+          {value.married === 'Yes' ? (
+            <>
+              <Field label="Anniversary Date" error={errors.f_mannidate}>
+                <Input
+                  type="date"
+                  name="f_mannidate"
+                  value={text('f_mannidate')}
+                  onChange={(event) => handleInput('f_mannidate', event.target.value)}
+                />
+              </Field>
+              <Field label="Spouse Name" error={errors.spouse_name}>
+                <Input
+                  name="spouse_name"
+                  value={text('spouse_name')}
+                  onChange={(event) => handleInput('spouse_name', event.target.value)}
+                />
+              </Field>
+              <Field label="Spouse Mobile" error={errors.spouse_mobile}>
+                <Input
+                  name="spouse_mobile"
+                  inputMode="numeric"
+                  maxLength={10}
+                  value={text('spouse_mobile')}
+                  onChange={(event) => handleInput('spouse_mobile', event.target.value)}
+                />
+              </Field>
+              <Field label="Spouse DOB" error={errors.spouse_dob}>
+                <Input
+                  type="date"
+                  name="spouse_dob"
+                  value={text('spouse_dob')}
+                  onChange={(event) => handleInput('spouse_dob', event.target.value)}
+                />
+              </Field>
+              <Field label="Spouse Blood Group" error={errors.spouse_blood_group}>
+                <Select
+                  name="spouse_blood_group"
+                  value={text('spouse_blood_group')}
+                  onChange={(event) => handleInput('spouse_blood_group', event.target.value)}
+                >
+                  <option value="">Select</option>
+                  {renderOptions(
+                    optionsWithCurrent(BLOOD_GROUP_OPTIONS, text('spouse_blood_group')),
+                  )}
+                </Select>
+              </Field>
+              <Field label="Spouse Qualification" error={errors.spouse_qualification}>
+                <Input
+                  name="spouse_qualification"
+                  value={text('spouse_qualification')}
+                  onChange={(event) => handleInput('spouse_qualification', event.target.value)}
+                />
+              </Field>
+            </>
+          ) : null}
           <Field label="Father Name" error={errors.father_name}>
             <Input
               name="father_name"
@@ -297,8 +305,8 @@ export function MemberForm({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6">
-        <h2 className="font-display text-lg font-bold text-brand-900">Address & Contact</h2>
+      <section className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-lg font-semibold text-stone-900">Address & Contact</h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Residential Address" error={errors.residential_add} className="sm:col-span-2">
             <Input
@@ -396,14 +404,14 @@ export function MemberForm({
               onChange={(event) => handleInput('donate_blood', event.target.value)}
             >
               <option value="">Select</option>
-              {renderOptions(optionsWithCurrent(YES_NO_OPTIONS, text('donate_blood')))}
+              {renderOptions(optionsWithCurrent(donateBloodOptions, text('donate_blood')))}
             </Select>
           </Field>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6">
-        <h2 className="font-display text-lg font-bold text-brand-900">
+      <section className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-lg font-semibold text-stone-900">
           Community & Introduction
         </h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -417,27 +425,31 @@ export function MemberForm({
               {renderOptions(optionsWithCurrent(OTHER_ORG_OPTIONS, text('f_motherorga')))}
             </Select>
           </Field>
-          <Field label="Organization Name" error={errors.org_name}>
-            <Input
-              name="org_name"
-              value={text('org_name')}
-              onChange={(event) => handleInput('org_name', event.target.value)}
-            />
-          </Field>
-          <Field label="Organization Type" error={errors.org_type}>
-            <Input
-              name="org_type"
-              value={text('org_type')}
-              onChange={(event) => handleInput('org_type', event.target.value)}
-            />
-          </Field>
-          <Field label="Main Product / Service" error={errors.org_product}>
-            <Input
-              name="org_product"
-              value={text('org_product')}
-              onChange={(event) => handleInput('org_product', event.target.value)}
-            />
-          </Field>
+          {value.f_motherorga === 'Yes' ? (
+            <>
+              <Field label="Organization Name" error={errors.org_name}>
+                <Input
+                  name="org_name"
+                  value={text('org_name')}
+                  onChange={(event) => handleInput('org_name', event.target.value)}
+                />
+              </Field>
+              <Field label="Organization Type" error={errors.org_type}>
+                <Input
+                  name="org_type"
+                  value={text('org_type')}
+                  onChange={(event) => handleInput('org_type', event.target.value)}
+                />
+              </Field>
+              <Field label="Main Product / Service" error={errors.org_product}>
+                <Input
+                  name="org_product"
+                  value={text('org_product')}
+                  onChange={(event) => handleInput('org_product', event.target.value)}
+                />
+              </Field>
+            </>
+          ) : null}
           <Field label="Introduced By" error={errors.f_mintroby}>
             <Input
               name="f_mintroby"
@@ -471,11 +483,11 @@ export function MemberForm({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-brand-900/10 bg-white p-5 shadow-soft sm:p-6">
-        <h2 className="font-display text-lg font-bold text-brand-900">Photo & ID Proof</h2>
+      <section className="rounded-3xl border border-black/[0.06] bg-white p-5 shadow-soft sm:p-6">
+        <h2 className="font-display text-lg font-semibold text-stone-900">Photo & ID Proof</h2>
         <div className="mt-5 grid gap-6 sm:grid-cols-2">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-            <div className="grid size-28 shrink-0 place-items-center overflow-hidden rounded-2xl border border-brand-900/10 bg-cream-100">
+            <div className="grid size-28 shrink-0 place-items-center overflow-hidden rounded-2xl border border-black/[0.06] bg-stone-100">
               {imagePreviewUrl ? (
                 <img
                   src={imagePreviewUrl}
@@ -483,7 +495,7 @@ export function MemberForm({
                   className="size-full object-cover"
                 />
               ) : (
-                <span className="px-2 text-center text-[10px] font-semibold text-muted">
+                <span className="px-2 text-center text-[10px] font-semibold text-stone-500">
                   No photo
                 </span>
               )}
@@ -501,7 +513,7 @@ export function MemberForm({
             </div>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-            <div className="grid size-28 shrink-0 place-items-center overflow-hidden rounded-2xl border border-brand-900/10 bg-cream-100">
+            <div className="grid size-28 shrink-0 place-items-center overflow-hidden rounded-2xl border border-black/[0.06] bg-stone-100">
               {docPreviewUrl ? (
                 <img
                   src={docPreviewUrl}
@@ -509,7 +521,7 @@ export function MemberForm({
                   className="size-full object-cover"
                 />
               ) : (
-                <span className="px-2 text-center text-[10px] font-semibold text-muted">
+                <span className="px-2 text-center text-[10px] font-semibold text-stone-500">
                   No document
                 </span>
               )}

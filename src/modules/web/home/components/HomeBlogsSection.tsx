@@ -37,7 +37,7 @@ function HomeBlogCard({ blog, spotlight = false }: { blog: HomeBlogItem; spotlig
           <span className="text-muted">{formatDate(blog.date)}</span>
           <Link
             to={blog.to}
-            className="inline-flex items-center gap-1 font-bold text-brand-700 underline-offset-2 transition hover:text-brand-900 hover:underline"
+            className="-my-1.5 inline-flex items-center gap-1 py-1.5 font-bold text-brand-700 underline-offset-2 transition hover:text-brand-900 hover:underline"
           >
             Read More <ArrowRight className="size-3.5" />
           </Link>

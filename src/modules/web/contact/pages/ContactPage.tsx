@@ -61,7 +61,7 @@ export function ContactPage() {
                   <Phone className="mt-0.5 size-5 shrink-0 text-brand-700" />
                   <div className="flex flex-col gap-1">
                     {company.mobile && (
-                      <a href={toTelHref(company.mobile)} className="font-semibold text-brand-800 hover:underline">
+                      <a href={toTelHref(company.mobile)} className="-my-1 inline-block py-1 font-semibold text-brand-800 hover:underline">
                         {company.mobile}
                       </a>
                     )}
@@ -76,7 +76,7 @@ export function ContactPage() {
               {company?.email && (
                 <li className="flex gap-3">
                   <Mail className="mt-0.5 size-5 shrink-0 text-brand-700" />
-                  <a href={`mailto:${company.email}`} className="font-semibold text-brand-800 hover:underline">
+                  <a href={`mailto:${company.email}`} className="-my-1 inline-block py-1 font-semibold text-brand-800 hover:underline">
                     {company.email}
                   </a>
                 </li>

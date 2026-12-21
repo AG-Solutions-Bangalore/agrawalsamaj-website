@@ -235,8 +235,10 @@ export function WebLayout() {
     [resolvedCompany, companyError, reloadCompany],
   )
   const pageSlug = pathname === '/' ? 'home' : pathname.replace(/^\/+/, '').replace(/\//g, '-')
-  const isTradeFairPage =
-    pathname.toLowerCase().replace(/\/+$/, '') === ROUTES.tradeFair.toLowerCase()
+  const cleanPath = pathname.toLowerCase().replace(/\/+$/, '')
+  const isTradeFairPage = [ROUTES.tradeFair, ROUTES.tradeFairAlias].some(
+    (route) => cleanPath === route.toLowerCase(),
+  )
   const hasTopContact = Boolean(resolvedCompany?.mobile || resolvedCompany?.email || resolvedCompany?.address)
   const hasFooterContact = Boolean(
     resolvedCompany?.address || resolvedCompany?.mobile || resolvedCompany?.landline || resolvedCompany?.email,
@@ -343,7 +345,7 @@ export function WebLayout() {
               {resolvedCompany?.mobile && (
                 <a
                   href={toTelHref(resolvedCompany.mobile)}
-                  className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap transition hover:text-gold-300"
+                  className="-my-1.5 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap py-1.5 transition hover:text-gold-300"
                 >
                   <Phone className="size-3 shrink-0 text-gold-300 sm:size-3.5" /> {resolvedCompany.mobile}
                 </a>
@@ -351,7 +353,7 @@ export function WebLayout() {
               {resolvedCompany?.email && (
                 <a
                   href={`mailto:${resolvedCompany.email}`}
-                  className="inline-flex min-w-0 items-center gap-1.5 transition hover:text-gold-300"
+                  className="-my-1.5 inline-flex min-w-0 items-center gap-1.5 py-1.5 transition hover:text-gold-300"
                 >
                   <Mail className="size-3 shrink-0 text-gold-300 sm:size-3.5" />{' '}
                   <span className="truncate">{resolvedCompany.email}</span>
@@ -606,10 +608,10 @@ export function WebLayout() {
 
               <div>
                 <h3 className="font-display text-base font-semibold text-cream-50">Quick Links</h3>
-                <ul className="mt-4 space-y-2.5 text-sm text-cream-200/80">
+                <ul className="mt-3 space-y-0.5 text-sm text-cream-200/80">
                   {FOOTER_QUICK_LINKS.map((link) => (
                     <li key={link.to}>
-                      <Link to={link.to} className="transition hover:text-gold-300">
+                      <Link to={link.to} className="inline-block py-1.5 transition hover:text-gold-300">
                         {link.label}
                       </Link>
                     </li>
@@ -619,10 +621,10 @@ export function WebLayout() {
 
               <div>
                 <h3 className="font-display text-base font-semibold text-cream-50">Services</h3>
-                <ul className="mt-4 space-y-2.5 text-sm text-cream-200/80">
+                <ul className="mt-3 space-y-0.5 text-sm text-cream-200/80">
                   {FOOTER_SERVICE_LINKS.map((link) => (
                     <li key={link.to}>
-                      <Link to={link.to} className="transition hover:text-gold-300">
+                      <Link to={link.to} className="inline-block py-1.5 transition hover:text-gold-300">
                         {link.label}
                       </Link>
                     </li>
@@ -631,7 +633,7 @@ export function WebLayout() {
               </div>
 
               {hasFooterContact && (
-                <div>
+                <div className="min-[375px]:col-span-2 sm:col-span-1">
                   <h3 className="font-display text-base font-semibold text-cream-50">Contact Info</h3>
                   <ul className="mt-4 space-y-3 text-sm text-cream-200/80">
                     {resolvedCompany?.address && (
@@ -645,12 +647,18 @@ export function WebLayout() {
                         <Phone className="mt-0.5 size-4 shrink-0 text-gold-300" />
                         <span className="flex min-w-0 flex-col">
                           {resolvedCompany.mobile && (
-                            <a href={toTelHref(resolvedCompany.mobile)} className="transition hover:text-gold-300">
+                            <a
+                              href={toTelHref(resolvedCompany.mobile)}
+                              className="inline-block self-start py-1 transition hover:text-gold-300"
+                            >
                               {resolvedCompany.mobile}
                             </a>
                           )}
                           {resolvedCompany.landline && (
-                            <a href={toTelHref(resolvedCompany.landline)} className="transition hover:text-gold-300">
+                            <a
+                              href={toTelHref(resolvedCompany.landline)}
+                              className="inline-block self-start py-1 transition hover:text-gold-300"
+                            >
                               {resolvedCompany.landline}
                             </a>
                           )}
@@ -662,7 +670,7 @@ export function WebLayout() {
                         <Mail className="mt-0.5 size-4 shrink-0 text-gold-300" />
                         <a
                           href={`mailto:${resolvedCompany.email}`}
-                          className="min-w-0 break-all transition hover:text-gold-300"
+                          className="inline-block min-w-0 self-start break-words py-1 transition hover:text-gold-300"
                         >
                           {resolvedCompany.email}
                         </a>

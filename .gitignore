@@ -25,3 +25,5 @@ dist-ssr
 .tmp-shots
 .tmp*
 *.tmp
+uploads
+*uploads

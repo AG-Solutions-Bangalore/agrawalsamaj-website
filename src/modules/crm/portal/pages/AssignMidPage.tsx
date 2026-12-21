@@ -1,20 +1,16 @@
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, KeyRound, Save } from 'lucide-react'
-import { PageError, PageLoading } from '@/components/common'
+import { PageError } from '@/components/common'
 import { Button, Card, Field, Input } from '@/components/ui'
 import { ROUTES } from '@/constants'
 import { ApiError } from '@/lib/http-client'
-import { validateDigits } from '@/lib/validation'
+import { validateTextRule } from '@/lib/validation'
 import { formatINR } from '@/lib/utils'
 import { useLoader } from '@/lib/use-loader'
-import {
-  assignCrmMid,
-  fetchCrmMidData,
-  getCrmSession,
-  isCrmSuperAdmin,
-} from '../api/crm.api'
+import { assignCrmMid, fetchCrmMidData } from '../api/crm.api'
 import { CrmPageHeader } from '../components/CrmPageHeader'
+import { CrmFormSkeleton } from '../components/skeletons'
 import type { CrmMidData } from '../types'
 
 export function AssignMidPage() {
@@ -22,7 +18,6 @@ export function AssignMidPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: string } | null)?.from
-  const superAdmin = isCrmSuperAdmin(getCrmSession())
 
   const [userMid, setUserMid] = useState('')
   const [amountNum, setAmountNum] = useState('')
@@ -34,21 +29,6 @@ export function AssignMidPage() {
     id,
   )
 
-  if (!superAdmin) {
-    return (
-      <div>
-        <CrmPageHeader
-          title="Assign New MID"
-          backTo={from ?? ROUTES.crmNewRegistrations}
-          backLabel="Back"
-        />
-        <Card className="p-6 text-sm text-ink-soft shadow-soft">
-          Only a super admin can assign a Membership ID.
-        </Card>
-      </div>
-    )
-  }
-
   if (loadError) {
     return (
       <PageError
@@ -57,17 +37,28 @@ export function AssignMidPage() {
       />
     )
   }
-  if (!data) return <PageLoading label="Loading registration..." />
+  if (!data) {
+    return (
+      <CrmFormSkeleton
+        withHeader
+        withActions={false}
+        sections={2}
+        fieldsPerSection={4}
+        label="Loading registration..."
+      />
+    )
+  }
 
   const member = data.member
   const amount = Number(member?.priceaga)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const midError = validateDigits(userMid, {
-      length: 4,
-      requiredMessage: 'New MID is required',
-      lengthMessage: 'New MID must be 4 digits',
+    // Reference `NewMidAssign.jsx` enforces HTML `required` + `maxLength={4}`
+    // only, with no digits-only or exact-length rule.
+    const midError = validateTextRule(userMid, {
+      label: 'New MID',
+      required: true,
     })
     if (midError) {
       setError(midError)
@@ -108,37 +99,37 @@ export function AssignMidPage() {
             <span className="grid size-9 place-items-center rounded-xl bg-brand-50 text-brand-800">
               <KeyRound className="size-4" />
             </span>
-            <h2 className="font-display text-lg font-bold text-brand-900">Registration Summary</h2>
+            <h2 className="font-display text-lg font-semibold text-stone-900">Registration Summary</h2>
           </div>
 
-          <dl className="grid gap-3 rounded-xl border border-brand-900/10 bg-cream-50/70 p-4 text-sm sm:grid-cols-3">
+          <dl className="grid gap-3 rounded-xl border border-black/[0.06] bg-[#faf9f7] p-4 text-sm sm:grid-cols-3">
             <div>
-              <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+              <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
                 Full Name
               </dt>
-              <dd className="mt-1 font-semibold text-ink">{member?.name || '—'}</dd>
+              <dd className="mt-1 font-semibold text-stone-900">{member?.name || '—'}</dd>
             </div>
             <div>
-              <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+              <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
                 Mobile No
               </dt>
-              <dd className="mt-1 font-semibold text-ink">{member?.user_mobile_number || '—'}</dd>
+              <dd className="mt-1 font-semibold text-stone-900">{member?.user_mobile_number || '—'}</dd>
             </div>
             <div>
-              <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+              <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
                 Paid Amount
               </dt>
-              <dd className="mt-1 font-semibold text-ink">
+              <dd className="mt-1 font-semibold text-stone-900">
                 {Number.isFinite(amount) && amount > 0
                   ? formatINR(amount)
                   : String(member?.priceaga ?? '—')}
               </dd>
             </div>
             <div className="sm:col-span-3">
-              <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+              <dt className="text-[10px] font-bold uppercase tracking-[0.14em] text-stone-500">
                 Member Type
               </dt>
-              <dd className="mt-1 font-semibold text-ink">{member?.member_type || '—'}</dd>
+              <dd className="mt-1 font-semibold text-stone-900">{member?.member_type || '—'}</dd>
             </div>
           </dl>
 
@@ -156,13 +147,11 @@ export function AssignMidPage() {
                 <Input
                   id="user_mid"
                   name="user_mid"
-                  inputMode="numeric"
                   maxLength={4}
                   placeholder="e.g. 1234"
                   value={userMid}
                   onChange={(event) => {
-                    const value = event.target.value.replace(/\D/g, '')
-                    setUserMid(value)
+                    setUserMid(event.target.value)
                     setError(null)
                   }}
                 />
@@ -190,7 +179,7 @@ export function AssignMidPage() {
             ) : null}
           </form>
 
-          <div className="mt-6 flex flex-wrap justify-end gap-3">
+          <div className="mt-6 flex flex-col-reverse gap-3 [&>*]:w-full sm:flex-row sm:flex-wrap sm:justify-end sm:[&>*]:w-auto">
             <Button variant="outline" onClick={() => navigate(-1)}>
               <ArrowLeft className="size-3.5" /> Cancel
             </Button>
@@ -200,14 +189,18 @@ export function AssignMidPage() {
           </div>
         </Card>
 
-        <aside className="h-fit rounded-2xl border border-gold-500/30 bg-cream-100/80 p-5 text-center shadow-soft">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-700">
+        <aside className="relative h-fit overflow-hidden rounded-3xl bg-[#1c1917] p-6 text-center text-white shadow-card">
+          <span
+            className="pointer-events-none absolute -right-8 -top-12 size-36 rounded-full bg-gold-500/25 blur-3xl"
+            aria-hidden="true"
+          />
+          <p className="relative text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-300">
             Suggested MID
           </p>
-          <p className="mt-2 font-display text-4xl font-bold text-brand-900">
+          <p className="relative mt-2 font-display text-4xl font-semibold text-white">
             {data.suggestedMid}
           </p>
-          <p className="mt-2 text-xs text-ink-soft">
+          <p className="relative mt-2 text-xs leading-relaxed text-white/55">
             Based on the latest Membership ID issued by the CRM.
           </p>
         </aside>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, CheckCircle2, Save } from 'lucide-react'
-import { PageError, PageLoading } from '@/components/common'
+import { PageError } from '@/components/common'
 import { Button } from '@/components/ui'
 import { API_CONFIG, ROUTES } from '@/constants'
 import { ApiError } from '@/lib/http-client'
@@ -11,9 +11,10 @@ import {
   fetchCrmStates,
   normalizeMemberForForm,
   updateCrmProfile,
-  validateMemberDraft,
+  validateMemberProfileDraft,
 } from '../api/crm.api'
 import { CrmPageHeader } from '../components/CrmPageHeader'
+import { CrmFormSkeleton } from '../components/skeletons'
 import { MemberForm } from '../components/MemberForm'
 import { apiAssetUrl, useFilePreview } from '../components/useFilePreview'
 import type { CrmFiles, CrmMember, MemberFieldErrors } from '../types'
@@ -61,7 +62,9 @@ export function ProfilePage() {
       />
     )
   }
-  if (!profile) return <PageLoading label="Loading profile..." />
+  if (!profile) {
+    return <CrmFormSkeleton withHeader withActions withMedia label="Loading profile..." />
+  }
 
   const imagePreview =
     profileFilePreview ?? apiAssetUrl(API_CONFIG.memberImagesUrl, profile.agrawal_image)
@@ -83,7 +86,7 @@ export function ProfilePage() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!profile) return
-    const nextErrors = validateMemberDraft(profile)
+    const nextErrors = validateMemberProfileDraft(profile)
     setErrors(nextErrors)
     const firstError = Object.values(nextErrors)[0]
     if (firstError) {
@@ -157,7 +160,7 @@ export function ProfilePage() {
             setSuccess(false)
           }}
         />
-        <div className="mt-6 flex justify-end gap-3">
+        <div className="mt-6 flex flex-col-reverse gap-3 [&>*]:w-full sm:flex-row sm:justify-end sm:[&>*]:w-auto">
           <Button variant="outline" onClick={() => navigate(ROUTES.crm)}>
             Back
           </Button>

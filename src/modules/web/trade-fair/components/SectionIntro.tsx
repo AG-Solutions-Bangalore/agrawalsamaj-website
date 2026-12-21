@@ -2,72 +2,35 @@ import { cn } from '@/lib/utils'
 import { Reveal } from './Reveal'
 
 interface SectionIntroProps {
-  eyebrow?: string
   title: string
   accentTitle?: string
   description?: string
-  align?: 'left' | 'center'
   tone?: 'dark' | 'light'
-  flanked?: boolean
-  badgeRight?: string
   className?: string
 }
 
-/** Consistent two-tone section heading matching the Trade Fair 2.0 visual system. */
+/**
+ * Section heading: a large left-aligned title with its description set
+ * opposite, sitting under a hairline rule.
+ */
 export function SectionIntro({
-  eyebrow,
   title,
   accentTitle,
   description,
-  align = 'center',
   tone = 'dark',
-  flanked = true,
-  badgeRight,
   className,
 }: SectionIntroProps) {
   const isLight = tone === 'light'
-  const centered = align === 'center'
 
   return (
-    <Reveal
-      className={cn(
-        'mb-8 sm:mb-11',
-        centered ? 'mx-auto max-w-4xl text-center' : 'max-w-3xl',
-        className,
-      )}
-    >
-      {eyebrow ? (
-        <p
-          className={cn(
-            'text-[11px] font-extrabold uppercase tracking-[0.22em]',
-            isLight ? 'text-atf-amber' : 'text-atf-saffron-dark',
-          )}
-        >
-          {eyebrow}
-        </p>
-      ) : null}
-
+    <Reveal className={cn('mb-7 sm:mb-9', className)} stagger="[data-atf-intro-item]">
       <div
-        className={cn(
-          'mt-1.5 flex items-center gap-3 sm:gap-5',
-          centered ? 'justify-center' : 'justify-start',
-        )}
+        className="grid gap-4 md:grid-cols-[1.2fr_0.8fr] md:items-end md:gap-10"
       >
-        {centered && flanked ? (
-          <span
-            className={cn(
-              'hidden h-[1.5px] flex-1 max-w-20 rounded-full sm:block',
-              isLight
-                ? 'bg-gradient-to-r from-transparent to-atf-amber/80'
-                : 'bg-gradient-to-r from-transparent to-atf-saffron/60',
-            )}
-            aria-hidden="true"
-          />
-        ) : null}
-
         <h2
+          data-atf-intro-item
           className={cn(
-            'font-sans text-[clamp(1.65rem,3.6vw,2.45rem)] font-extrabold leading-[1.15] tracking-tight text-balance',
+            'max-w-3xl text-balance font-sans text-[clamp(1.8rem,3.4vw,2.65rem)] font-medium leading-[1.12] tracking-[-0.03em]',
             isLight ? 'text-white' : 'text-atf-navy',
           )}
         >
@@ -75,50 +38,25 @@ export function SectionIntro({
           {accentTitle ? (
             <>
               {' '}
-              <span className={isLight ? 'text-atf-amber' : 'text-atf-saffron'}>
+              <span className={isLight ? 'text-atf-amber' : 'text-atf-saffron-dark'}>
                 {accentTitle}
               </span>
             </>
           ) : null}
         </h2>
 
-        {centered && flanked ? (
-          <span
+        {description ? (
+          <p
+            data-atf-intro-item
             className={cn(
-              'hidden h-[1.5px] flex-1 max-w-20 rounded-full sm:block',
-              isLight
-                ? 'bg-gradient-to-l from-transparent to-atf-amber/80'
-                : 'bg-gradient-to-l from-transparent to-atf-saffron/60',
+              'max-w-md text-[15px] leading-relaxed md:justify-self-end md:text-right',
+              isLight ? 'text-white/65' : 'text-atf-slate',
             )}
-            aria-hidden="true"
-          />
+          >
+            {description}
+          </p>
         ) : null}
       </div>
-
-      {description || badgeRight ? (
-        <div
-          className={cn(
-            'mt-2.5 flex flex-wrap items-center gap-2.5',
-            centered ? 'justify-center' : 'justify-start',
-          )}
-        >
-          {description ? (
-            <p
-              className={cn(
-                'max-w-2xl text-sm leading-relaxed sm:text-[15px]',
-                isLight ? 'text-white/80' : 'text-atf-slate',
-              )}
-            >
-              {description}
-            </p>
-          ) : null}
-          {badgeRight ? (
-            <span className="inline-flex items-center rounded-full bg-atf-saffron px-3 py-0.5 text-xs font-bold text-white shadow-sm">
-              {badgeRight}
-            </span>
-          ) : null}
-        </div>
-      ) : null}
     </Reveal>
   )
 }

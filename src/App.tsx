@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { RouterProvider, type DataRouter } from 'react-router-dom'
+import { AppToaster } from '@/components/ui/app-toaster'
 import { createAppRouter, router as browserRouter } from '@/routes'
 import { Seo, SeoProvider } from '@/seo'
 
@@ -14,6 +15,7 @@ function App({ router }: AppProps) {
     <SeoProvider>
       <Seo router={activeRouter} />
       <RouterProvider router={activeRouter} />
+      <AppToaster />
     </SeoProvider>
   )
 }
