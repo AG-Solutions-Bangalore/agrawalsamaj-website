@@ -374,10 +374,9 @@ function ClientList({
                 <h3 className="truncate font-display text-base font-semibold text-stone-900">
                   {item.clients_name || 'Unnamed client'}
                 </h3>
-                <p className="mt-0.5 text-[11px] text-stone-500">
-                  {item.id !== undefined ? `ID ${String(item.id)}` : ''}
-                  {actions.busyId === id ? ' · Updating...' : ''}
-                </p>
+                {actions.busyId === id && (
+                  <p className="mt-0.5 text-[11px] text-stone-500">Updating...</p>
+                )}
               </div>
               <Badge tone={statusTone(item.clients_status)}>
                 {statusLabel(item.clients_status)}
@@ -658,10 +657,9 @@ function CategoryList({
                 <h3 className="truncate font-display text-base font-semibold text-stone-900">
                   {item.category_name || `Category ${index + 1}`}
                 </h3>
-                <p className="mt-0.5 text-[11px] text-stone-500">
-                  {item.id !== undefined ? `ID ${String(item.id)}` : ''}
-                  {busy ? ' · Updating...' : ''}
-                </p>
+                {busy && (
+                  <p className="mt-0.5 text-[11px] text-stone-500">Updating...</p>
+                )}
               </div>
               <Badge tone={statusTone(item.category_status)}>
                 {statusLabel(item.category_status)}
