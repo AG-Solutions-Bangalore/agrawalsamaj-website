@@ -2536,7 +2536,7 @@ export const WEB_NAV: NavItem[] = [
 
 export const WEB_PRIMARY_CTA = {
   label: 'Donate us now!',
-  to: ROUTES.donate,
+  to: 'https://easebuzz.in/pay/AGARWALSAMAJKarRegd',
 } as const
 
 export const WEB_SECONDARY_CTA = {
