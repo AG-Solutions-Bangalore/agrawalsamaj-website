@@ -30,7 +30,7 @@ export function CommitteeSection({ content }: CommitteeSectionProps) {
 
         {/* Office Bearer Cards */}
         <Reveal stagger="[data-atf-member]">
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <ul className="atf-tilt-scene grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {committee.members.map((member, index) => {
               const isLead = index === 0
               return (
@@ -40,6 +40,7 @@ export function CommitteeSection({ content }: CommitteeSectionProps) {
                   className="h-full last:col-span-2 sm:last:col-span-1"
                 >
                   <article
+                    data-atf-tilt
                     className={cn(
                       'atf-lift group flex h-full flex-col justify-between rounded-3xl p-5 sm:p-6',
                       isLead

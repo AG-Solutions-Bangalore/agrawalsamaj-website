@@ -73,7 +73,7 @@ export function ObjectivesSection({ content }: ObjectivesSectionProps) {
     <section
       ref={sectionRef}
       id="objectives"
-      className="atf-objectives relative  bg-white py-4"
+      className="atf-objectives relative  bg-white py-2"
     >
       <div className="atf-objectives-shell mx-auto w-full max-w-7xl px-4 sm:px-6">
         <SectionIntro

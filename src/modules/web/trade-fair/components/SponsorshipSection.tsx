@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { animate, stagger } from 'animejs'
 import { ArrowUpRight, BadgeCheck, Check, MessageCircle, Phone } from 'lucide-react'
 import { Modal } from '@/components/ui'
 import { formatINR } from '@/lib/utils'
-import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion'
+import { prefersReducedMotion } from '../lib/motion'
 import type { TradeFairSponsorTier } from '@/constants'
 import type { TradeFairPageData } from '../types'
 import { Reveal } from './Reveal'
@@ -43,24 +44,24 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
   const modalBodyRef = useRef<HTMLDivElement>(null)
 
   // Cascade the benefits inside the popup each time a tier is opened.
-  useGSAP(() => {
+  useLayoutEffect(() => {
     const node = modalBodyRef.current
     if (!node || !activeTier || prefersReducedMotion()) return
     const items = Array.from(node.querySelectorAll<HTMLElement>('[data-atf-benefit]'))
     if (items.length === 0) return
-    gsap.fromTo(
-      items,
-      { autoAlpha: 0, y: 10 },
-      {
-        autoAlpha: 1,
-        y: 0,
-        duration: 0.35,
-        ease: 'power2.out',
-        stagger: 0.05,
-        clearProps: 'transform',
-      },
-    )
-  }, { scope: modalBodyRef, dependencies: [activeTier?.id], revertOnUpdate: true })
+
+    const animation = animate(items, {
+      opacity: [0, 1],
+      y: [12, 0],
+      scale: [0.985, 1],
+      duration: 420,
+      delay: stagger(45, { start: 30 }),
+      ease: 'outQuart',
+    })
+    return () => {
+      animation.revert()
+    }
+  }, [activeTier])
 
   const titleTier = sponsorship.tiers.find((tier) => tier.id === 'title')
   const otherTiers = sponsorship.tiers.filter((tier) => tier.id !== 'title')
@@ -85,13 +86,17 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
         />
 
         <Reveal stagger="[data-atf-sponsor]">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1.35fr_1fr_1fr_1fr_1fr] xl:items-stretch">
+          <div className="atf-tilt-scene grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[1.35fr_1fr_1fr_1fr_1fr] xl:items-stretch">
             {/* Featured Title Sponsor Card */}
             {titleTier ? (
-              <article
-                data-atf-sponsor
-                className="atf-lift flex h-full flex-col items-center justify-between gap-6 rounded-3xl bg-atf-navy p-6 text-center text-white sm:col-span-2 sm:flex-row sm:px-8 sm:py-7 sm:text-left lg:col-span-4 xl:col-span-1 xl:flex-col xl:gap-0 xl:px-5 xl:py-6 xl:text-center"
+              <div
+                data-atf-tilt
+                className="h-full sm:col-span-2 lg:col-span-4 xl:col-span-1"
               >
+                <article
+                  data-atf-sponsor
+                  className="atf-lift flex h-full flex-col items-center justify-between gap-6 rounded-3xl bg-atf-navy p-6 text-center text-white sm:flex-row sm:px-8 sm:py-7 sm:text-left xl:flex-col xl:gap-0 xl:px-5 xl:py-6 xl:text-center"
+                >
                 <div>
                   <p className="text-xs text-white/55">Title sponsor</p>
                   <div className="mt-3 flex items-center justify-center gap-2">
@@ -127,22 +132,24 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
                   <button
                     type="button"
                     onClick={() => setActiveTier(titleTier)}
+                    data-atf-press
                     className="atf-rise-sm inline-flex items-center gap-1.5 text-xs font-medium text-white/80 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white"
                   >
                     View title sponsor benefits
                     <ArrowUpRight className="size-3.5" aria-hidden="true" />
                   </button>
                 </div>
-              </article>
+                </article>
+              </div>
             ) : null}
 
             {/* 4 Sponsor Tier Cards */}
             {otherTiers.map((tier) => (
-              <article
-                key={tier.id}
-                data-atf-sponsor
-                className="atf-lift group flex h-full flex-col rounded-3xl bg-[#f4efe7] p-6"
-              >
+              <div key={tier.id} data-atf-tilt className="h-full">
+                <article
+                  data-atf-sponsor
+                  className="atf-lift group flex h-full flex-col rounded-3xl bg-[#f4efe7] p-6"
+                >
                 <div className="flex items-center gap-2.5">
                   <TradeFairIcon
                     name={tier.icon}
@@ -165,6 +172,7 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
                   <button
                     type="button"
                     onClick={() => setActiveTier(tier)}
+                    data-atf-press
                     className="group/btn inline-flex h-10 w-full items-center justify-between rounded-full bg-white pl-4 pr-1.5 text-xs font-medium text-atf-navy transition-colors hover:bg-atf-navy hover:text-white"
                   >
                     View benefits
@@ -176,7 +184,8 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
                     </span>
                   </button>
                 </div>
-              </article>
+                </article>
+              </div>
             ))}
           </div>
         </Reveal>
@@ -301,6 +310,7 @@ export function SponsorshipSection({ content }: SponsorshipSectionProps) {
                 href={activeTier.whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
+                data-atf-magnetic
                 className="atf-rise-sm inline-flex h-11 items-center justify-center gap-2 rounded-full bg-atf-saffron px-5 text-sm font-medium text-white transition-colors hover:bg-atf-saffron-dark"
               >
                 <MessageCircle className="size-4" aria-hidden="true" />

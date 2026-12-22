@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { animate, stagger } from 'animejs'
 import { Check, Crown, Handshake, Maximize2, UtensilsCrossed } from 'lucide-react'
 import { BookingDialog } from '@/components/common'
 import { cn, formatINR } from '@/lib/utils'
-import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion'
+import { prefersReducedMotion } from '../lib/motion'
 import type { TradeFairStall } from '@/constants'
 import type { TradeFairPageData } from '../types'
 import { ActionPill } from './ActionPill'
@@ -32,29 +33,32 @@ export function StallsSection({ content }: StallsSectionProps) {
   })
   const priceRef = useRef<HTMLParagraphElement>(null)
   const sizeRef = useRef<HTMLParagraphElement>(null)
+  const previousVariantRef = useRef(selectedVariantIdx)
 
   const activePremiumVariant = premiumStall?.variants?.[selectedVariantIdx]
 
-  // Softly settle the premium price and size whenever the chosen variant changes.
-  useGSAP(() => {
+  // Stagger the premium price and size whenever the chosen variant changes.
+  useLayoutEffect(() => {
+    if (previousVariantRef.current === selectedVariantIdx) return
+    previousVariantRef.current = selectedVariantIdx
     if (prefersReducedMotion()) return
+
     const targets = [priceRef.current, sizeRef.current].filter(
       (node): node is HTMLParagraphElement => Boolean(node),
     )
     if (targets.length === 0) return
-    gsap.fromTo(
-      targets,
-      { y: 6, autoAlpha: 0.2 },
-      {
-        y: 0,
-        autoAlpha: 1,
-        duration: 0.35,
-        ease: 'power2.out',
-        stagger: 0.04,
-        clearProps: 'transform',
-      },
-    )
-  }, { dependencies: [selectedVariantIdx], revertOnUpdate: true })
+
+    const animation = animate(targets, {
+      opacity: [0.2, 1],
+      y: [7, 0],
+      duration: 380,
+      delay: stagger(45),
+      ease: 'outQuart',
+    })
+    return () => {
+      animation.revert()
+    }
+  }, [selectedVariantIdx])
 
   return (
     <section
@@ -69,7 +73,7 @@ export function StallsSection({ content }: StallsSectionProps) {
         />
 
         <Reveal stagger="[data-atf-stall]">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 md:items-stretch">
+          <div className="atf-tilt-scene grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 md:items-stretch">
             {stalls.items.map((stall) => {
               const HeaderIcon = STALL_ICONS[stall.id]
               const isPremium = stall.id === 'premium'
@@ -80,11 +84,11 @@ export function StallsSection({ content }: StallsSectionProps) {
               const showOnwards = isPremium && selectedVariantIdx === 0
 
               return (
-                <article
-                  key={stall.id}
-                  data-atf-stall
-                  className="atf-lift group flex h-full flex-col rounded-3xl bg-white p-2.5"
-                >
+                <div key={stall.id} data-atf-tilt className="h-full">
+                  <article
+                    data-atf-stall
+                    className="atf-lift group flex h-full flex-col rounded-3xl bg-white p-2.5"
+                  >
                   <div className="overflow-hidden rounded-2xl bg-atf-ivory">
                     <img
                       src={stall.image}
@@ -143,6 +147,7 @@ export function StallsSection({ content }: StallsSectionProps) {
                               key={variant.size}
                               type="button"
                               onClick={() => setSelectedVariantIdx(vIdx)}
+                              data-atf-press
                               className={cn(
                                 'rounded-full px-3 py-1 text-[11px] font-medium transition-colors',
                                 active
@@ -180,7 +185,8 @@ export function StallsSection({ content }: StallsSectionProps) {
                       />
                     </div>
                   </div>
-                </article>
+                  </article>
+                </div>
               )
             })}
           </div>
