@@ -336,6 +336,7 @@
 
 .atf-objectives-item {
   min-width: 0;
+  perspective: 900px;
 }
 
 @media (min-width: 640px) {

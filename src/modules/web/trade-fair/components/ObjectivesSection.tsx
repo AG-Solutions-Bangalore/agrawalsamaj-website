@@ -89,6 +89,7 @@ export function ObjectivesSection({ content }: ObjectivesSectionProps) {
               return (
                 <li key={item.id} data-objective-card className="atf-objectives-item h-full">
                   <article
+                    data-atf-tilt
                     className={cn(
                       'atf-lift group atf-chamfer flex h-full flex-col rounded-2xl p-5 transition-colors sm:p-6',
                       isAccent
