@@ -324,6 +324,99 @@
   display: none;
 }
 
+/* Agrawal Trade Fair 2.0 — pinned objectives rail.
+   The base rules keep the original responsive card grid (also the fallback for
+   reduced motion and short viewports). GSAP adds data-atf-pinned only once it
+   has switched the list into a horizontal track and measured its overflow. */
+.atf-objectives-track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.atf-objectives-item {
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .atf-objectives-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .atf-objectives-item:last-child {
+    grid-column: span 2 / span 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .atf-objectives-track {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .atf-objectives-item:last-child {
+    grid-column: auto;
+  }
+}
+
+.atf-objectives[data-atf-pinned='true'] {
+  display: flex;
+  height: 100vh;
+  height: 100svh;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: 86px;
+  padding-bottom: 1rem;
+}
+
+.atf-objectives[data-atf-pinned='true'] .atf-objectives-shell {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.atf-objectives[data-atf-pinned='true'] .atf-objectives-viewport {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  overflow: hidden;
+}
+
+.atf-objectives[data-atf-pinned='true'] .atf-objectives-track {
+  display: flex;
+  width: max-content;
+  height: clamp(230px, 36svh, 310px);
+  max-height: 100%;
+  align-items: stretch;
+  gap: 1rem;
+  will-change: transform;
+}
+
+.atf-objectives[data-atf-pinned='true'] .atf-objectives-item {
+  width: 84vw;
+  max-width: 330px;
+  flex: 0 0 auto;
+}
+
+@media (min-width: 640px) {
+  .atf-objectives[data-atf-pinned='true'] {
+    padding-top: 118px;
+    padding-bottom: 1.5rem;
+  }
+
+  .atf-objectives[data-atf-pinned='true'] .atf-objectives-item {
+    width: clamp(280px, 42vw, 360px);
+    max-width: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .atf-objectives[data-atf-pinned='true'] .atf-objectives-item {
+    width: clamp(260px, 21vw, 310px);
+  }
+}
+
 /* Agrawal Trade Fair 2.0 — interactive highlights stage */
 .atf-highlight-stage {
   --atf-px: 0;
