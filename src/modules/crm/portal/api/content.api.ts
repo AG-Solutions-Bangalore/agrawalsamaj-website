@@ -373,20 +373,6 @@ export async function updateBlogStatus(id: string | number, status: string): Pro
   return patchStatus(`blogs/${id}/status`, { blog_status: status || 'Active' })
 }
 
-export async function deleteBlog(id: string | number): Promise<unknown> {
-  try {
-    return await contentRequest(`blog/${id}`, { method: 'DELETE' })
-  } catch (error) {
-    if (!isMissingDestroyError(error)) throw error
-    try {
-      await updateBlogStatus(id, 'Inactive')
-    } catch {
-      throw error
-    }
-    return { success: true, message: 'Blog deactivated successfully.' }
-  }
-}
-
 // ---------------------------------------------------------------------------
 // Category
 // ---------------------------------------------------------------------------

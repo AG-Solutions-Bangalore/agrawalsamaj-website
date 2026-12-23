@@ -26,6 +26,13 @@ function toTelHref(phone: string): string {
   return `tel:${phone.replace(/[^+\d]/g, '')}`
 }
 
+const COMMITTEE_WING_PATHS = [ROUTES.membersCommittee, ROUTES.membersYuva, ROUTES.membersMahila]
+
+function isCommitteeWingPath(pathname: string): boolean {
+  const normalized = pathname.toLowerCase().replace(/\/+$/, '') || '/'
+  return COMMITTEE_WING_PATHS.some((route) => route === normalized)
+}
+
 const WATERFALL_STREAMS = [
   { x: 110, delay: '0s', duration: '4.2s', opacity: 0.22 },
   { x: 245, delay: '-1.4s', duration: '5.1s', opacity: 0.16 },
@@ -226,7 +233,9 @@ export function WebLayout() {
   const { data: company, error: companyError, reload: reloadCompany } = useCompany()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [showScrollTop, setShowScrollTop] = useState(false)
+  const layoutRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLElement>(null)
+  const previousPathRef = useRef(pathname)
   const [navTop, setNavTop] = useState(0)
 
   const resolvedCompany = company ?? null
@@ -265,9 +274,36 @@ export function WebLayout() {
   }
 
   useEffect(() => {
+    const layout = layoutRef.current
+    const header = headerRef.current
+    if (!layout || !header) return
+
+    function syncHeaderHeight() {
+      if (!header || !layout) return
+      layout.style.setProperty('--ask-header-height', `${header.getBoundingClientRect().height}px`)
+    }
+
+    syncHeaderHeight()
+    const observer = new ResizeObserver(syncHeaderHeight)
+    observer.observe(header)
+    window.addEventListener('resize', syncHeaderHeight)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', syncHeaderHeight)
+    }
+  }, [])
+
+  useEffect(() => {
     setMobileOpen(false)
+    const previousPath = previousPathRef.current
+    previousPathRef.current = pathname
     if (hash) {
       scrollTo(hash, { offset: -88 })
+      return
+    }
+    // Switching between committee wings keeps the reader's place in the list
+    // so the sticky wing tabs and search stay visible instead of jumping to the hero.
+    if (previousPath !== pathname && isCommitteeWingPath(previousPath) && isCommitteeWingPath(pathname)) {
       return
     }
     scrollTo(0, { immediate: true })
@@ -337,7 +373,7 @@ export function WebLayout() {
     )
 
   return (
-    <div className={cn('flex min-h-screen flex-col', isTradeFairPage ? 'bg-white' : 'bg-cream-50')}>
+    <div ref={layoutRef} className={cn('flex min-h-screen flex-col', isTradeFairPage ? 'bg-white' : 'bg-cream-50')}>
       <div className={cn('bg-brand-950 text-cream-100', !hasTopContact && 'hidden md:block')}>
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1 text-[11px] sm:px-6 sm:py-1.5 md:py-2 md:text-xs">
           {hasTopContact && (

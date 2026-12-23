@@ -1,4 +1,4 @@
-import { Megaphone, Sparkles } from 'lucide-react'
+import { Megaphone } from 'lucide-react'
 import { PageError, PageHero, PageLoading, SectionHeading } from '@/components/common'
 import { BlogCard } from '../components/BlogCard'
 import { useBlogs } from '../hooks/useBlogs'
@@ -18,23 +18,10 @@ export function BlogsPage() {
       />
 
       <div className="ask-page-bg py-10 sm:py-12">
-        <div className="mx-auto max-w-7xl space-y-10 px-4 sm:px-6">
-          {data.featured.length > 0 && (
-            <section>
-              <SectionHeading
-                title={`Featured Blogs (${data.featured.length})`}
-                icon={<Sparkles className="size-4" />}
-              />
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {data.featured.map((post) => (
-                  <BlogCard key={`featured-${post.id}`} post={post} />
-                ))}
-              </div>
-            </section>
-          )}
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <section>
             <SectionHeading
-              title={`Latest Articles & Updates (${data.posts.length})`}
+              title={`All News & Blogs (${data.posts.length})`}
               icon={<Megaphone className="size-4" />}
             />
             {data.posts.length === 0 ? (
