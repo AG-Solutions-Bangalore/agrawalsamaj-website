@@ -3,6 +3,7 @@ import { ROUTES, toCrmChildPath } from '@/constants'
 import {
   AssignMidPage,
   BlogFormPage,
+  BookingsPage,
   CrmShell,
   DashboardPage,
   EventsPage,
@@ -66,6 +67,7 @@ export const crmRoutes: RouteObject[] = [
         path: toCrmChildPath(ROUTES.crmSamajEvents),
         element: <EventsPage category="samaj" />,
       },
+      { path: toCrmChildPath(ROUTES.crmBookings), Component: BookingsPage },
       {
         path: toCrmChildPath(ROUTES.crmWebsiteBlog),
         element: <WebsiteContentPage kind="blog" />,

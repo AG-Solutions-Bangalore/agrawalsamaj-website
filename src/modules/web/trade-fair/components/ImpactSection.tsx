@@ -78,19 +78,19 @@ export function ImpactSection({ content }: ImpactSectionProps) {
         />
 
         <Reveal stagger="[data-atf-stat]">
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          <dl className="atf-tilt-scene grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {impact.stats.map((stat, index) => {
               const Icon = STAT_ICONS[stat.id as keyof typeof STAT_ICONS] ?? Sparkles
               const isAccent = index === 0
               return (
-                <div
-                  key={stat.id}
-                  data-atf-stat
-                  className={cn(
-                    'atf-lift group atf-chamfer flex h-full flex-col rounded-2xl p-5',
-                    isAccent ? 'bg-atf-amber text-atf-navy' : 'bg-white/[0.07] text-white',
-                  )}
-                >
+                <div key={stat.id} data-atf-tilt className="h-full">
+                  <div
+                    data-atf-stat
+                    className={cn(
+                      'atf-lift group atf-chamfer flex h-full flex-col rounded-2xl p-5',
+                      isAccent ? 'bg-atf-amber text-atf-navy' : 'bg-white/[0.07] text-white',
+                    )}
+                  >
                   <Icon
                     className={cn(
                       'atf-pop size-4',
@@ -119,6 +119,7 @@ export function ImpactSection({ content }: ImpactSectionProps) {
                       {stat.note}
                     </p>
                   ) : null}
+                  </div>
                 </div>
               )
             })}

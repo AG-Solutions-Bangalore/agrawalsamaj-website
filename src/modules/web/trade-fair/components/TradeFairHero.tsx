@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { animate, createTimeline } from 'animejs'
 import { CalendarDays, Clock, Download, MapPin, Store } from 'lucide-react'
 import { BookingDialog } from '@/components/common'
 import { cn } from '@/lib/utils'
@@ -109,14 +110,36 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
     }
   }, { scope: heroRef })
 
-  // Soft cross-fade the small-screen carousel photo when the slide changes.
-  useGSAP(() => {
+  // Anime.js cross-fade and spring the small-screen carousel when the slide changes.
+  useLayoutEffect(() => {
     const hero = heroRef.current
     if (!hero || prefersReducedMotion()) return
     const image = hero.querySelector<HTMLElement>('[data-atf-mobile-slide]')
     if (!image) return
-    gsap.fromTo(image, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.55, ease: 'power2.out' })
-  }, { scope: heroRef, dependencies: [activeSlide], revertOnUpdate: true })
+
+    const dots = Array.from(hero.querySelectorAll<HTMLElement>('[data-atf-slide-dot]'))
+    const activeDot = dots[activeSlide]
+    const dotAnimation = activeDot
+      ? animate(activeDot, {
+          scale: [0.65, 1],
+          duration: 520,
+          ease: 'outBack(1.8)',
+        })
+      : null
+
+    const timeline = createTimeline({ defaults: { ease: 'outQuart' } })
+    timeline.add(image, {
+      opacity: [0, 1],
+      scale: [1.035, 1],
+      x: [8, 0],
+      duration: 560,
+    })
+
+    return () => {
+      timeline.revert()
+      dotAnimation?.revert()
+    }
+  }, [activeSlide])
 
   return (
     <section ref={heroRef} className="relative bg-atf-ivory">
@@ -160,6 +183,7 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
                   className="-my-1 flex h-7 min-w-7 items-center justify-center px-1"
                 >
                   <span
+                    data-atf-slide-dot
                     className={cn(
                       'block h-1.5 rounded-full transition-all',
                       index === activeSlide
@@ -267,6 +291,7 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
               href={content.links.brochure}
               target="_blank"
               rel="noreferrer"
+              data-atf-magnetic
               className="atf-rise-sm inline-flex h-12 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-medium text-atf-navy ring-1 ring-inset ring-atf-navy/20 transition-colors hover:ring-atf-navy/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-atf-saffron focus-visible:ring-offset-2 sm:w-auto"
             >
               <Download className="size-4 shrink-0" aria-hidden="true" />
@@ -441,6 +466,7 @@ export function TradeFairHero({ content }: TradeFairHeroProps) {
                   href={content.links.brochure}
                   target="_blank"
                   rel="noreferrer"
+                  data-atf-magnetic
                   className="atf-rise-sm inline-flex h-12 items-center gap-2 rounded-full px-5 text-sm font-medium text-atf-navy ring-1 ring-inset ring-atf-navy/20 transition-colors hover:ring-atf-navy/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-atf-saffron focus-visible:ring-offset-2"
                 >
                   <Download className="size-4 shrink-0" aria-hidden="true" />

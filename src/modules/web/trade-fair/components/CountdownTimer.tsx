@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { animate } from 'animejs'
 import { cn } from '@/lib/utils'
-import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion'
+import { prefersReducedMotion } from '../lib/motion'
 import type { CountdownParts, CountdownState } from '../types'
 
 interface CountdownTimerProps {
@@ -66,22 +67,21 @@ export function CountdownTimer({
 
   const secondsTick = state === 'upcoming' && parts ? parts.seconds : null
 
-  // Give the ticking seconds a soft settle so the bar feels alive without noise.
-  useGSAP(() => {
+  // Give the ticking seconds a soft spring settle so the bar feels alive without noise.
+  useLayoutEffect(() => {
     const node = secondsRef.current
     if (!node || secondsTick === null || prefersReducedMotion()) return
-    gsap.fromTo(
-      node,
-      { y: -8, autoAlpha: 0.35 },
-      {
-        y: 0,
-        autoAlpha: 1,
-        duration: 0.32,
-        ease: 'power2.out',
-        clearProps: 'transform',
-      },
-    )
-  }, { dependencies: [secondsTick], revertOnUpdate: true })
+    const animation = animate(node, {
+      y: [-7, 0],
+      opacity: [0.35, 1],
+      scale: [0.94, 1],
+      duration: 320,
+      ease: 'outBack(1.5)',
+    })
+    return () => {
+      animation.revert()
+    }
+  }, [secondsTick])
 
   return (
     <div

@@ -308,6 +308,10 @@
   transform: scale(1.045);
 }
 
+.atf-tilt-scene {
+  perspective: 1100px;
+}
+
 .atf-chamfer {
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%);
 }
@@ -324,6 +328,105 @@
   display: none;
 }
 
+/* Agrawal Trade Fair 2.0 — pinned objectives rail.
+   The base rules keep the original responsive card grid (also the fallback for
+   reduced motion and short viewports). GSAP adds data-atf-pinned only once it
+   has switched the list into a horizontal track and measured its overflow. */
+.atf-objectives-track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.atf-objectives-item {
+  min-width: 0;
+  perspective: 900px;
+}
+
+@media (min-width: 640px) {
+  .atf-objectives-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .atf-objectives-item:last-child {
+    grid-column: span 2 / span 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .atf-objectives-track {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .atf-objectives-item:last-child {
+    grid-column: auto;
+  }
+}
+
+.atf-objectives[data-atf-pinned='true'] {
+  display: flex;
+  height: 85vh;
+  height: 85svh;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: 86px;
+  padding-bottom: 1rem;
+}
+
+/* Keep the area revealed under the shorter pinned rail matched to the next section. */
+.pin-spacer:has(> #objectives) {
+  background-color: var(--color-atf-ivory);
+}
+
+.atf-objectives[data-atf-pinned='true'] .atf-objectives-shell {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.atf-objectives[data-atf-pinned='true'] .atf-objectives-viewport {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  overflow: hidden;
+}
+
+.atf-objectives[data-atf-pinned='true'] .atf-objectives-track {
+  display: flex;
+  width: max-content;
+  height: clamp(230px, 36svh, 310px);
+  max-height: 100%;
+  align-items: stretch;
+  gap: 1rem;
+  will-change: transform;
+}
+
+.atf-objectives[data-atf-pinned='true'] .atf-objectives-item {
+  width: 84vw;
+  max-width: 330px;
+  flex: 0 0 auto;
+}
+
+@media (min-width: 640px) {
+  .atf-objectives[data-atf-pinned='true'] {
+    padding-top: 118px;
+    padding-bottom: 1.5rem;
+  }
+
+  .atf-objectives[data-atf-pinned='true'] .atf-objectives-item {
+    width: clamp(280px, 42vw, 360px);
+    max-width: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .atf-objectives[data-atf-pinned='true'] .atf-objectives-item {
+    width: clamp(260px, 21vw, 310px);
+  }
+}
+
 /* Agrawal Trade Fair 2.0 — interactive highlights stage */
 .atf-highlight-stage {
   --atf-px: 0;
@@ -333,11 +436,9 @@
 }
 
 .atf-stage-spot {
-  background: radial-gradient(
-    320px circle at var(--atf-mx) var(--atf-my),
-    rgb(238 106 31 / 0.1),
-    transparent 70%
-  );
+  background: radial-gradient(320px circle at var(--atf-mx) var(--atf-my),
+      rgb(238 106 31 / 0.1),
+      transparent 70%);
   opacity: 0;
   transition: opacity 0.5s ease;
 }
@@ -423,8 +524,7 @@
   z-index: 2;
   opacity: 0;
   scale: 0.9;
-  translate: calc(-50% + var(--atf-px) * var(--depth) * 1px)
-    calc(-50% + var(--atf-py) * var(--depth) * 1px);
+  translate: calc(-50% + var(--atf-px) * var(--depth) * 1px) calc(-50% + var(--atf-py) * var(--depth) * 1px);
   transition:
     opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--delay),
     scale 0.6s cubic-bezier(0.22, 1, 0.36, 1) var(--delay),
@@ -751,6 +851,7 @@
 /* Browser autofill paints an opaque blue/yellow fill over glass inputs; keep the
    field transparent and the text in the field's own colour instead. */
 @layer utilities {
+
   [data-glass-host] input:-webkit-autofill,
   [data-glass-host] input:-webkit-autofill:hover,
   [data-glass-host] input:-webkit-autofill:focus,
@@ -770,6 +871,7 @@
 
 /* Text on solid gold/yellow surfaces is always white, site-wide. */
 @layer utilities {
+
   :is(.bg-gold-400, .bg-gold-500, .bg-gold-600, .bg-gold-700),
   :is(.bg-gold-400, .bg-gold-500, .bg-gold-600, .bg-gold-700) * {
     color: #fff;
@@ -790,6 +892,7 @@
   from {
     transform: translateX(-100%);
   }
+
   to {
     transform: translateX(0);
   }
@@ -1007,7 +1110,7 @@
     padding: 2.5px !important;
   }
 
-  .print-container .space-y-3 > :not([hidden]) ~ :not([hidden]) {
+  .print-container .space-y-3> :not([hidden])~ :not([hidden]) {
     margin-top: 3px !important;
   }
 
@@ -1030,7 +1133,7 @@
     border: 0.5px solid #000 !important;
   }
 
-  .print-container > div {
+  .print-container>div {
     break-inside: avoid;
   }
 

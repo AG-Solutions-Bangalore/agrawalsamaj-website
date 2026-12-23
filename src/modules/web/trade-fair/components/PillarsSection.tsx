@@ -30,18 +30,18 @@ export function PillarsSection({ content }: PillarsSectionProps) {
         />
 
         <Reveal stagger="[data-atf-pillar]">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="atf-tilt-scene grid grid-cols-1 gap-4 md:grid-cols-3">
             {cards.map(({ pillar, icon: Icon }) => {
               const isAccent = pillar!.id === 'values'
               return (
-                <article
-                  key={pillar!.id}
-                  data-atf-pillar
-                  className={cn(
-                    'atf-lift group flex h-full flex-col rounded-3xl p-7 sm:p-8',
-                    isAccent ? 'bg-atf-navy text-white' : 'bg-[#f4efe7] text-atf-navy',
-                  )}
-                >
+                <div key={pillar!.id} data-atf-tilt className="h-full">
+                  <article
+                    data-atf-pillar
+                    className={cn(
+                      'atf-lift group flex h-full flex-col rounded-3xl p-7 sm:p-8',
+                      isAccent ? 'bg-atf-navy text-white' : 'bg-[#f4efe7] text-atf-navy',
+                    )}
+                  >
                   <div className="flex items-center gap-3">
                     <Icon
                       className={cn(
@@ -83,7 +83,8 @@ export function PillarsSection({ content }: PillarsSectionProps) {
                       ))}
                     </ul>
                   ) : null}
-                </article>
+                  </article>
+                </div>
               )
             })}
           </div>

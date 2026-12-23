@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { animate } from 'animejs'
 import { ChevronLeft, ChevronRight, Play } from 'lucide-react'
 import { Modal } from '@/components/ui'
-import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion'
+import { prefersReducedMotion } from '../lib/motion'
 import type { TradeFairPageData } from '../types'
 import { ActionPill } from './ActionPill'
 import { Reveal } from './Reveal'
@@ -16,33 +17,44 @@ export function GallerySection({ content }: GallerySectionProps) {
   const { gallery } = content
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const lightboxImageRef = useRef<HTMLImageElement>(null)
+  const directionRef = useRef(0)
 
   const bentoTiles = gallery.items.slice(1, 7)
   const active = activeIndex !== null ? gallery.items[activeIndex] : null
 
-  // Softly cross-fade the lightbox photo whenever the selection changes.
-  useGSAP(() => {
+  // Slide and settle the lightbox photo in the direction the visitor is browsing.
+  useLayoutEffect(() => {
     const node = lightboxImageRef.current
     if (!node || activeIndex === null || prefersReducedMotion()) return
-    gsap.fromTo(
-      node,
-      { autoAlpha: 0, scale: 0.985 },
-      {
-        autoAlpha: 1,
-        scale: 1,
-        duration: 0.35,
-        ease: 'power2.out',
-        clearProps: 'transform',
-      },
-    )
-  }, { dependencies: [activeIndex], revertOnUpdate: true })
+    const direction = directionRef.current
+    const offset = direction === 0 ? 0 : direction * 18
+    const animation = animate(node, {
+      opacity: [0, 1],
+      scale: [direction === 0 ? 0.985 : 1.02, 1],
+      x: [offset, 0],
+      duration: 440,
+      ease: 'outQuart',
+    })
+    return () => {
+      animation.revert()
+    }
+  }, [activeIndex])
+
+  function openPhoto(index: number) {
+    directionRef.current = 0
+    setActiveIndex(index)
+  }
+
+  function selectPhoto(index: number) {
+    directionRef.current = Math.sign(index - (activeIndex ?? index))
+    setActiveIndex(index)
+  }
 
   function step(delta: number) {
-    setActiveIndex((current) => {
-      if (current === null) return current
-      const total = gallery.items.length
-      return (current + delta + total) % total
-    })
+    if (activeIndex === null) return
+    const total = gallery.items.length
+    directionRef.current = delta
+    setActiveIndex((activeIndex + delta + total) % total)
   }
 
   return (
@@ -61,12 +73,13 @@ export function GallerySection({ content }: GallerySectionProps) {
           <div className="rounded-3xl bg-[#f4efe7] p-2.5 sm:p-3">
             <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.06fr_1.44fr]">
               {/* Left Featured Large Tile */}
-              <button
-                type="button"
-                onClick={() => setActiveIndex(0)}
-                aria-label={`Open gallery highlights: ${gallery.featured.caption}`}
-                className="group relative block min-h-[240px] w-full overflow-hidden rounded-2xl bg-atf-ivory text-left lg:h-full"
-              >
+              <div data-atf-press className="min-h-[240px] lg:h-full">
+                <button
+                  type="button"
+                  onClick={() => openPhoto(0)}
+                  aria-label={`Open gallery highlights: ${gallery.featured.caption}`}
+                  className="group relative block h-full min-h-[240px] w-full overflow-hidden rounded-2xl bg-atf-ivory text-left"
+                >
                 <img
                   src={gallery.featured.image}
                   alt={gallery.featured.alt}
@@ -94,18 +107,19 @@ export function GallerySection({ content }: GallerySectionProps) {
                     {gallery.items.length} photos
                   </span>
                 </span>
-              </button>
+                </button>
+              </div>
 
               {/* Right 3x2 Mosaic Grid */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {bentoTiles.map((item, idx) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveIndex(idx + 1)}
-                    aria-label={`View photo: ${item.caption}`}
-                    className="group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-atf-ivory text-left"
-                  >
+                  <div key={item.id} data-atf-press className="aspect-[4/3] w-full">
+                    <button
+                      type="button"
+                      onClick={() => openPhoto(idx + 1)}
+                      aria-label={`View photo: ${item.caption}`}
+                      className="group relative block size-full overflow-hidden rounded-2xl bg-atf-ivory text-left"
+                    >
                     <img
                       src={item.image}
                       alt={item.alt}
@@ -122,7 +136,8 @@ export function GallerySection({ content }: GallerySectionProps) {
                     <span className="absolute inset-x-2.5 bottom-2 line-clamp-1 text-[11px] font-medium text-white">
                       {item.caption}
                     </span>
-                  </button>
+                    </button>
+                  </div>
                 ))}
               </div>
             </div>
@@ -133,7 +148,7 @@ export function GallerySection({ content }: GallerySectionProps) {
         <Reveal delay={120} className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <ActionPill
             label="View photo gallery"
-            onClick={() => setActiveIndex(0)}
+            onClick={() => openPhoto(0)}
             variant="glass"
           />
 
@@ -141,6 +156,7 @@ export function GallerySection({ content }: GallerySectionProps) {
             href={content.links.galleryDrive}
             target="_blank"
             rel="noreferrer"
+            data-atf-magnetic
             className="atf-rise-sm inline-flex h-12 items-center gap-2 rounded-full px-5 text-sm font-medium text-atf-navy ring-1 ring-inset ring-atf-navy/20 transition-colors hover:ring-atf-navy/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-atf-saffron focus-visible:ring-offset-2"
           >
             Watch videos &amp; full album
@@ -176,7 +192,8 @@ export function GallerySection({ content }: GallerySectionProps) {
                 <button
                   key={thumb.id}
                   type="button"
-                  onClick={() => setActiveIndex(idx)}
+                  onClick={() => selectPhoto(idx)}
+                  data-atf-press
                   aria-label={`Select photo ${idx + 1}: ${thumb.caption}`}
                   className={
                     idx === activeIndex
@@ -200,6 +217,7 @@ export function GallerySection({ content }: GallerySectionProps) {
               <button
                 type="button"
                 onClick={() => step(-1)}
+                data-atf-press
                 className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#f4efe7] px-4 text-xs font-medium text-atf-navy transition-colors hover:bg-atf-navy hover:text-white"
               >
                 <ChevronLeft className="size-4" aria-hidden="true" />
@@ -216,6 +234,7 @@ export function GallerySection({ content }: GallerySectionProps) {
               <button
                 type="button"
                 onClick={() => step(1)}
+                data-atf-press
                 className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#f4efe7] px-4 text-xs font-medium text-atf-navy transition-colors hover:bg-atf-navy hover:text-white"
               >
                 Next

@@ -109,7 +109,7 @@ function readMessage(body: CrmApiMessage | null | undefined, fallback: string): 
   return fallback
 }
 
-async function crmRequest<T>(endpoint: string, init: RequestInit = {}): Promise<T> {
+export async function crmRequest<T>(endpoint: string, init: RequestInit = {}): Promise<T> {
   const session = getCrmSession()
   if (!session) {
     throw new ApiError('Please log in to continue.', 401, endpoint)

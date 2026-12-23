@@ -57,6 +57,7 @@ export function ActionPill({
       {icon}
       <span>{label}</span>
       <span
+        data-atf-pill-chip
         className={cn(
           'atf-nudge grid size-9 shrink-0 place-items-center rounded-full',
           CHIP_CLASSES[variant],
@@ -72,6 +73,7 @@ export function ActionPill({
     return (
       <a
         href={rest.href}
+        data-atf-magnetic
         {...(rest.external === false ? {} : { target: '_blank', rel: 'noreferrer' })}
         className={classes}
       >
@@ -81,7 +83,7 @@ export function ActionPill({
   }
 
   return (
-    <button type="button" onClick={rest.onClick} className={classes}>
+    <button type="button" data-atf-magnetic onClick={rest.onClick} className={classes}>
       {content}
     </button>
   )

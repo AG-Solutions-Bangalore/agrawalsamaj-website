@@ -37,13 +37,13 @@ export function PublicitySection({ content }: PublicitySectionProps) {
 
         {/* 3 Channel Cards */}
         <Reveal stagger="[data-atf-publicity]">
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="atf-tilt-scene grid gap-4 md:grid-cols-3">
             {publicity.columns.map((column) => (
-              <article
-                key={column.id}
-                data-atf-publicity
-                className="atf-lift group flex h-full flex-col rounded-3xl bg-atf-ivory p-6 text-atf-navy sm:p-7"
-              >
+              <div key={column.id} data-atf-tilt className="h-full">
+                <article
+                  data-atf-publicity
+                  className="atf-lift group flex h-full flex-col rounded-3xl bg-atf-ivory p-6 text-atf-navy sm:p-7"
+                >
                 <div className="flex items-center gap-2.5">
                   <TradeFairIcon
                     name={column.icon}
@@ -69,7 +69,8 @@ export function PublicitySection({ content }: PublicitySectionProps) {
                     </li>
                   ))}
                 </ul>
-              </article>
+                </article>
+              </div>
             ))}
           </div>
         </Reveal>

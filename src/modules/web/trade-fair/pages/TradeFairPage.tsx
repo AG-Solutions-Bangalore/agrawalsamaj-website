@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { PageError, PageLoading } from '@/components/common'
 import { useLoader } from '@/lib/use-loader'
 import { getTradeFairData, getTradeFairSnapshot } from '../api/trade-fair.api'
+import { useAtfAnimeInteractions } from '../lib/anime-interactions'
 import { ScrollTrigger } from '../lib/motion'
 import { CommitteeSection } from '../components/CommitteeSection'
 import { EntrepreneursSection } from '../components/EntrepreneursSection'
@@ -27,6 +28,8 @@ export function TradeFairPage() {
     'trade-fair',
     getTradeFairSnapshot,
   )
+  const pageRef = useRef<HTMLDivElement>(null)
+  useAtfAnimeInteractions(pageRef, Boolean(content))
 
   // Sections mount together once content resolves; re-measure once late
   // images and web fonts settle so reveal triggers stay aligned.
@@ -55,7 +58,7 @@ export function TradeFairPage() {
   if (!content) return <PageLoading label="Loading Agrawal Trade Fair 2.0…" />
 
   return (
-    <div id="top" className="bg-atf-ivory text-atf-navy">
+    <div ref={pageRef} id="top" className="bg-atf-ivory text-atf-navy">
       <TradeFairHero content={content} />
       <HighlightsStrip content={content} />
       <PillarsSection content={content} />

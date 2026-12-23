@@ -43,6 +43,13 @@ Anything else fails the boundary check.
 - Icon library is `lucide-react` v1.92; brand icons (Facebook, Instagram, etc.) are not exported — use inline SVG or constants helpers. Verify icon names with `tsc`.
 - Keep `verbatimModuleSyntax` happy (`import type` for type-only imports) and avoid unused locals/parameters.
 
+## CRM user types
+
+- `userType` / `user_type_id`:
+  - `1` = `user`
+  - `2` = `admin`
+  - `3` = `superadmin`
+
 ## Verification
 
 Run before finishing any change:

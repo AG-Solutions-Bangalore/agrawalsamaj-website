@@ -283,3 +283,45 @@ export interface CrmFaqFormValues {
   faq_status: string
   subs: CrmFaqSubFormValues[]
 }
+
+// ---------------------------------------------------------------------------
+// Trade Fair stall bookings
+// ---------------------------------------------------------------------------
+
+export const CRM_BOOKING_STATUSES = ['Pending', 'Hold', 'Approved', 'Cancel'] as const
+export type CrmBookingStatus = (typeof CRM_BOOKING_STATUSES)[number]
+
+export interface CrmBooking {
+  id?: number | string
+  year?: string
+  event_no?: string | number
+  firm_name?: string
+  address?: string
+  contact_name?: string
+  contact_mobile?: string
+  contact_email?: string
+  booking_stall?: string
+  booking_stall_size?: string
+  booking_amount?: number | string
+  remarks?: string
+  booking_status?: CrmBookingStatus | string
+  created_by?: string
+  updated_by?: string | null
+  created_at?: string
+  updated_at?: string
+  [key: string]: unknown
+}
+
+export interface CrmBookingFormValues {
+  firm_name: string
+  address: string
+  contact_name: string
+  contact_mobile: string
+  contact_email: string
+  booking_stall: string
+  booking_amount: string
+  remarks: string
+  booking_status: CrmBookingStatus
+}
+
+export type CrmBookingFieldErrors = Partial<Record<keyof CrmBookingFormValues, string>>

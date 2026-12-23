@@ -106,6 +106,7 @@ export function VenueSection({ content }: VenueSectionProps) {
                 href={content.venue.mapUrl}
                 target="_blank"
                 rel="noreferrer"
+                data-atf-magnetic
                 className="atf-rise-sm mt-2.5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-atf-navy transition-colors hover:bg-atf-navy hover:text-white"
               >
                 <MapPin className="size-4" aria-hidden="true" />
