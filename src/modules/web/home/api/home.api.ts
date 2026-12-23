@@ -54,6 +54,7 @@ interface ApiHomeBlog {
   blog_des?: string
   image?: string | null
   blog_image?: string | null
+  blog_banner_image?: string | null
   category?: string
   blog_category?: string
   is_featured?: boolean | number | string
@@ -273,13 +274,17 @@ function mapApiBlogToHomeItem(
     summary: homeBlogShortText(blog),
     category: (blog.category ?? blog.blog_category ?? (featured ? 'Featured' : 'Blog')).trim(),
     date: homeBlogDate(blog),
-    image: resolveApiImageUrl(imageUrls, 'Blog', blog.image ?? blog.blog_image),
+    image: resolveApiImageUrl(imageUrls, 'Blog', blog.blog_banner_image ?? blog.image ?? blog.blog_image),
     featured,
     to: slug ? `${ROUTES.blogs}/${slug}` : ROUTES.blogs,
   }
 }
 
-function mapApiBlogToNews(blog: ApiHomeBlog, isFeatured = false): HomeNewsItem {
+function mapApiBlogToNews(
+  blog: ApiHomeBlog,
+  imageUrls: ImageUrlEntry[] | undefined,
+  isFeatured = false,
+): HomeNewsItem {
   const featuredFlag = homeBlogIsFeatured(blog, isFeatured)
   const slug = (blog.slug ?? blog.blog_slug ?? String(blog.id)).trim()
 
@@ -290,6 +295,7 @@ function mapApiBlogToNews(blog: ApiHomeBlog, isFeatured = false): HomeNewsItem {
     title: (blog.title ?? blog.blog_title ?? 'Community Update').trim(),
     summary: homeBlogShortText(blog),
     date: homeBlogDate(blog),
+    image: resolveApiImageUrl(imageUrls, 'Blog', blog.blog_banner_image ?? blog.image ?? blog.blog_image),
     to: slug ? `${ROUTES.blogs}/${slug}` : ROUTES.blogs,
   }
 }
@@ -393,10 +399,10 @@ export async function getHomeContent(): Promise<HomeContent> {
   const featuredData = featuredBlogsRes.status === 'fulfilled' ? featuredBlogsRes.value : null
   const frontData = frontBlogsRes.status === 'fulfilled' ? frontBlogsRes.value : null
 
+  const allBlogsData = blogsRes.status === 'fulfilled' ? blogsRes.value : null
   const featuredList = featuredData?.data ?? []
   const frontList = frontData?.data ?? []
-  const allBlogsList =
-    blogsRes.status === 'fulfilled' ? (blogsRes.value.data ?? []) : []
+  const allBlogsList = allBlogsData?.data ?? []
 
   const featuredBlogs: HomeBlogItem[] = featuredList.map((blog) =>
     mapApiBlogToHomeItem(blog, featuredData?.image_url, true),
@@ -406,9 +412,9 @@ export async function getHomeContent(): Promise<HomeContent> {
   )
 
   const liveBlogs = [
-    ...featuredList.map((blog) => mapApiBlogToNews(blog, true)),
-    ...frontList.map((blog) => mapApiBlogToNews(blog, false)),
-    ...allBlogsList.map((blog) => mapApiBlogToNews(blog, false)),
+    ...featuredList.map((blog) => mapApiBlogToNews(blog, featuredData?.image_url, true)),
+    ...frontList.map((blog) => mapApiBlogToNews(blog, frontData?.image_url, false)),
+    ...allBlogsList.map((blog) => mapApiBlogToNews(blog, allBlogsData?.image_url, false)),
   ]
 
   const uniqueLiveNews: HomeNewsItem[] = []

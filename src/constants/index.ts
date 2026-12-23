@@ -1273,6 +1273,7 @@ export interface HomeNewsItem {
   title: string
   summary: string
   date: string
+  image?: string
   to: string
 }
 
@@ -2554,6 +2555,7 @@ export const FOOTER_QUICK_LINKS: NavLinkItem[] = [
   { label: 'Mahila Mandal Events', to: ROUTES.eventsMahila },
   { label: 'Gallery', to: ROUTES.gallery },
   { label: 'Agrawal Trade Fair 2.0', to: ROUTES.tradeFair },
+  { label: 'News & Blogs', to: ROUTES.blogs },
   { label: 'Contact Us', to: ROUTES.contact },
 ]
 

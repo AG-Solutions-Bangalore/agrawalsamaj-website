@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { ROUTES } from '@/constants'
 import { formatDate } from '@/lib/utils'
@@ -19,10 +18,7 @@ export function BlogCard({ post }: BlogCardProps) {
         </div>
       ) : null}
       <div className="flex flex-1 flex-col p-5">
-        <div>
-          <Badge tone={post.featured ? 'brand' : 'gold'}>{post.category}</Badge>
-        </div>
-        <h3 className="mt-3 font-display text-lg font-bold leading-snug text-ink">{post.title}</h3>
+        <h3 className="font-display text-lg font-bold leading-snug text-ink">{post.title}</h3>
         <p className="mt-2 flex-1 text-xs leading-relaxed text-muted">{post.summary}</p>
         <div className="mt-4 flex items-center justify-between border-t border-gold-500/15 pt-3 text-xs">
           <span className="text-muted">{formatDate(post.date)}</span>

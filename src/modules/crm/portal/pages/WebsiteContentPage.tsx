@@ -11,7 +11,6 @@ import { cn, formatDate } from '@/lib/utils'
 import { useLoader } from '@/lib/use-loader'
 import {
   contentImageUrl,
-  deleteBlog,
   deleteCategory,
   deleteClient,
   deleteFaq,
@@ -159,7 +158,7 @@ function RowActions({
   statusResetKey: number
   onEdit: () => void
   onToggleStatus: () => void
-  onDelete: () => void
+  onDelete?: () => void
 }) {
   const active = normalizeContentStatus(status) === 'Active'
   const busy = busyId === id
@@ -184,14 +183,16 @@ function RowActions({
         >
           <Pencil className="size-3" /> Edit
         </button>
-        <button
-          type="button"
-          onClick={onDelete}
-          aria-label="Delete"
-          className="inline-flex items-center gap-1 rounded-full border border-red-200/70 bg-white px-3 py-1.5 text-[11px] font-semibold text-red-600 transition hover:border-red-300 hover:bg-red-50"
-        >
-          <Trash2 className="size-3" /> Delete
-        </button>
+        {onDelete ? (
+          <button
+            type="button"
+            onClick={onDelete}
+            aria-label="Delete"
+            className="inline-flex items-center gap-1 rounded-full border border-red-200/70 bg-white px-3 py-1.5 text-[11px] font-semibold text-red-600 transition hover:border-red-300 hover:bg-red-50"
+          >
+            <Trash2 className="size-3" /> Delete
+          </button>
+        ) : null}
       </div>
     </div>
   )
@@ -315,7 +316,6 @@ function BlogList({
                   statusResetKey={actions.statusResetKey}
                   onEdit={() => actions.onEdit(item as never)}
                   onToggleStatus={() => actions.onToggleStatus(item as never)}
-                  onDelete={() => actions.onDelete(item as never)}
                 />
               </div>
             </div>
@@ -790,12 +790,15 @@ export function WebsiteContentPage({ kind }: WebsiteContentPageProps) {
     setBusyId(id)
     try {
       let result: unknown
-      if (kind === 'blog') result = await deleteBlog(id)
-      else if (kind === 'client') result = await deleteClient(id)
+      if (kind === 'client') result = await deleteClient(id)
       else if (kind === 'gallery') result = await deleteGallery(id)
       else if (kind === 'testimonial') result = await deleteTestimonial(id)
       else if (kind === 'faq') result = await deleteFaq(id)
-      else result = await deleteCategory(id)
+      else if (kind === 'category') result = await deleteCategory(id)
+      else {
+        setDeleteTarget(null)
+        return
+      }
       const serverMessage =
         result && typeof result === 'object' && 'message' in result
           ? String((result as { message?: unknown }).message ?? '').trim()
