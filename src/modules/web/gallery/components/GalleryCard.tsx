@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Camera } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
@@ -9,14 +10,21 @@ interface GalleryCardProps {
 }
 
 export function GalleryCard({ item }: GalleryCardProps) {
+  const [failedSrcs, setFailedSrcs] = useState<string[]>([])
+  const sources = [item.image, item.fallbackImage].filter((url): url is string => Boolean(url))
+  const activeSrc = sources.find((url) => !failedSrcs.includes(url))
+
   return (
     <Card className="group overflow-hidden border-gold-500/20 transition duration-300 hover:-translate-y-1 hover:border-gold-400/60 hover:shadow-card">
       <div className="relative aspect-[4/3] overflow-hidden bg-brand-900">
-        {item.image ? (
+        {activeSrc ? (
           <img
-            src={item.image}
+            src={activeSrc}
             alt={item.title}
             loading="lazy"
+            onError={() =>
+              setFailedSrcs((prev) => (prev.includes(activeSrc) ? prev : [...prev, activeSrc]))
+            }
             className="size-full object-cover transition duration-500 group-hover:scale-105"
           />
         ) : (
