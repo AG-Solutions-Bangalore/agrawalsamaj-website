@@ -4,6 +4,7 @@ export interface GalleryPhoto {
   id: string
   title: string
   image: string
+  fallbackImage?: string
 }
 
 export interface GalleryPageData {

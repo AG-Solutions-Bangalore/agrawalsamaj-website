@@ -143,10 +143,6 @@ export const API_CONFIG = {
   // GET responses are cached in-memory for this long (ms) per endpoint so
   // page navigations / StrictMode double-effects don't burn the CRM rate limit.
   cacheTtlMs: 60000,
-  // `getEventGalleryById/{id}` returns `events_images1..12` filenames whose
-  // files are served from this legacy public directory (the API `image_url`
-  // entry points at `crmapi/.../event_images/`, which 404s for these photos).
-  eventGalleryImagesUrl: 'https://www.agrawalsamaj.co/public/app_images/multiple_images/',
   // Member photo / ID-proof document directories used by the CRM member screens
   // (matches the `image_url` entries returned by the live CRM member endpoints).
   memberImagesUrl: 'https://agrawalsamaj.co/crmapi/public/assets/images/members_images/',
@@ -489,6 +485,8 @@ export interface GalleryItem {
   title: string
   category: EventCategory
   image?: string
+  /** Optional alternate URL when the CRM serves legacy sub-gallery files from a sibling folder. */
+  fallbackImage?: string
   imageAlt?: string
   date: string
 }

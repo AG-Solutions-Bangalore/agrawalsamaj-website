@@ -1,4 +1,4 @@
-import { API_CONFIG, type EventCategory, type GalleryItem } from '@/constants'
+import type { EventCategory, GalleryItem } from '@/constants'
 import { apiGet, resolveApiImageUrl, type ApiListResponse, type ImageUrlEntry } from '@/lib/http-client'
 import { clone } from '@/lib/local-store'
 import type { EventGalleryDetail, GalleryPageData, GalleryPhoto } from '../types'
@@ -61,18 +61,26 @@ const EVENT_SUB_IMAGE_KEYS: Array<keyof ApiEventSubRow> = [
   'events_images12',
 ]
 
-// Sub-gallery photos (`events_images1..12`) are hosted on the legacy public
-// image directory rather than the `crmapi` Event image path returned by the API.
-const EVENT_SUB_IMAGE_BASE: ImageUrlEntry[] = [
-  { image_for: 'Event', image_url: API_CONFIG.eventGalleryImagesUrl },
-]
+function deriveMultipleImagesUrls(
+  imageUrls: ImageUrlEntry[] | undefined,
+): ImageUrlEntry[] | undefined {
+  const entry = imageUrls?.find((item) => item.image_for.toLowerCase() === 'event')
+  if (!entry?.image_url) return undefined
+  const multipleUrl = entry.image_url.replace(/\/event_images\/?$/i, '/multiple_images/')
+  if (multipleUrl === entry.image_url) return undefined
+  return [{ image_for: 'Event', image_url: multipleUrl }]
+}
 
 function flattenEventSubPhotos(
   eventSub: ApiEventSubRow[] | undefined,
   eventName: string,
   eventId: string | number,
+  imageUrls: ImageUrlEntry[] | undefined,
 ): GalleryPhoto[] {
   const photos: GalleryPhoto[] = []
+  // Older event sub-gallery uploads live in the sibling `multiple_images/`
+  // directory while `getEventGalleryById` only returns `event_images/`.
+  const fallbackImageUrls = deriveMultipleImagesUrls(imageUrls)
 
   for (const entry of eventSub ?? []) {
     const filenames = [
@@ -82,12 +90,14 @@ function flattenEventSubPhotos(
     ]
 
     filenames.forEach((filename, position) => {
-      const image = resolveApiImageUrl(EVENT_SUB_IMAGE_BASE, 'Event', filename)
+      const image = resolveApiImageUrl(imageUrls, 'Event', filename)
       if (!image) return
+      const fallbackImage = resolveApiImageUrl(fallbackImageUrls, 'Event', filename)
       photos.push({
         id: `${eventId}-${entry.id ?? 'sub'}-${position + 1}`,
         title: entry.title?.trim() || eventName,
         image,
+        fallbackImage: fallbackImage && fallbackImage !== image ? fallbackImage : undefined,
       })
     })
   }
@@ -128,6 +138,7 @@ export async function getGalleryData(category?: EventCategory): Promise<GalleryP
               title: item.event_name,
               category: cat,
               image: photo.image,
+              fallbackImage: photo.fallbackImage,
               date: item.event_date,
             })
           })
@@ -177,7 +188,7 @@ export async function getEventGalleryByIdData(
 ): Promise<EventGalleryDetail> {
   const response = await apiGet<ApiEventSubResponse>(GALLERY_ENDPOINTS.eventGalleryById(id))
   const eventName = response.data?.event_name?.trim() || 'Event Gallery'
-  const photos = flattenEventSubPhotos(response.eventSub, eventName, id)
+  const photos = flattenEventSubPhotos(response.eventSub, eventName, id, response.image_url)
 
   return { eventName, photos }
 }
