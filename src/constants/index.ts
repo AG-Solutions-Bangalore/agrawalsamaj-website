@@ -48,6 +48,7 @@ export const ROUTES = {
   crmReports: '/crm/reports',
   crmMahilaEvents: '/crm/events/mahila',
   crmSamajEvents: '/crm/events/samaj',
+  crmBookings: '/crm/bookings',
   crmWebsiteBlog: '/crm/website/blog',
   crmWebsiteBlogNew: '/crm/website/blog/new',
   crmWebsiteBlogEdit: '/crm/website/blog/:id/edit',
@@ -2597,6 +2598,7 @@ export type CrmNavIconKey =
   | 'reports'
   | 'mahila'
   | 'samaj'
+  | 'bookings'
   | 'blog'
   | 'client'
   | 'gallery'
@@ -2648,6 +2650,17 @@ export const CRM_NAV_GROUPS: CrmNavGroup[] = [
         label: 'Pending MID',
         to: ROUTES.crmPendingMid,
         icon: 'pendingMid',
+        roles: ['2', '3'],
+      },
+    ],
+  },
+  {
+    label: 'Trade Fair',
+    items: [
+      {
+        label: 'Booking',
+        to: ROUTES.crmBookings,
+        icon: 'bookings',
         roles: ['2', '3'],
       },
     ],

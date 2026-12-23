@@ -82,6 +82,11 @@ bun run build          # tsc -b + boundary checks + vite build
 bun run preview        # Preview production build
 ```
 
+
+userType  = 1 - user
+userType = 2 - admin
+userType =  3 - superadmin
+
 ## Local persistence
 
 Browser persistence uses `createJsonStore` (`localStorage` keys prefixed with `ask:`). Each module owns its own keys; data is seeded from `src/constants/index.ts` and never shared across modules at runtime.
