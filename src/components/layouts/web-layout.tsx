@@ -232,9 +232,11 @@ export function WebLayout() {
   const { lenis, scrollTo, scrollToTop } = useSmoothScroll()
   const { data: company, error: companyError, reload: reloadCompany } = useCompany()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [openMenu, setOpenMenu] = useState<string | null>(null)
   const [showScrollTop, setShowScrollTop] = useState(false)
   const layoutRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLElement>(null)
+  const desktopNavRef = useRef<HTMLElement>(null)
   const previousPathRef = useRef(pathname)
   const [navTop, setNavTop] = useState(0)
 
@@ -295,6 +297,7 @@ export function WebLayout() {
 
   useEffect(() => {
     setMobileOpen(false)
+    setOpenMenu(null)
     const previousPath = previousPathRef.current
     previousPathRef.current = pathname
     if (hash) {
@@ -316,6 +319,41 @@ export function WebLayout() {
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
+
+  // Close any open desktop dropdown as soon as the page scrolls (wheel,
+  // scrollbar, keyboard or Lenis smooth scroll), so the panel never floats
+  // over the content while the pointer rests on the nav item.
+  useEffect(() => {
+    if (!openMenu) return
+    function closeMenu() {
+      setOpenMenu(null)
+    }
+    window.addEventListener('scroll', closeMenu, { passive: true })
+    window.addEventListener('wheel', closeMenu, { passive: true })
+    window.addEventListener('touchmove', closeMenu, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', closeMenu)
+      window.removeEventListener('wheel', closeMenu)
+      window.removeEventListener('touchmove', closeMenu)
+    }
+  }, [openMenu])
+
+  useEffect(() => {
+    if (!openMenu) return
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpenMenu(null)
+    }
+    function handlePointerDown(event: PointerEvent) {
+      const nav = desktopNavRef.current
+      if (nav && !nav.contains(event.target as Node)) setOpenMenu(null)
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('pointerdown', handlePointerDown)
+    }
+  }, [openMenu])
 
   useEffect(() => {
     if (!mobileOpen) return
@@ -420,23 +458,49 @@ export function WebLayout() {
       <header ref={headerRef} className="sticky top-0 z-40 border-b border-gold-500/20 bg-cream-50/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-1 sm:px-6 sm:py-3">
           <Logo />
-          <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Primary navigation">
+          <nav ref={desktopNavRef} className="hidden items-center gap-0.5 xl:flex" aria-label="Primary navigation">
             {WEB_NAV.map((item) => {
               if (item.children) {
                 const groupActive = item.children.some((child) => pathname === child.to)
+                const menuOpen = openMenu === item.label
                 return (
-                  <div key={item.label} className="group relative">
+                  <div
+                    key={item.label}
+                    className="relative"
+                    onMouseEnter={() => setOpenMenu(item.label)}
+                    onMouseLeave={() => setOpenMenu((current) => (current === item.label ? null : current))}
+                    onBlur={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                        setOpenMenu((current) => (current === item.label ? null : current))
+                      }
+                    }}
+                  >
                     <button
                       type="button"
+                      aria-haspopup="true"
+                      aria-expanded={menuOpen}
+                      onClick={() => setOpenMenu((current) => (current === item.label ? null : item.label))}
                       className={cn(
                         'inline-flex items-center gap-1 rounded-full px-3 py-2 text-[13px] font-semibold transition-colors',
                         groupActive ? 'bg-brand-50 text-brand-800' : 'text-ink-soft hover:bg-cream-100 hover:text-brand-800',
                       )}
                     >
                       {item.label}
-                      <ChevronDown className="size-3.5 transition-transform duration-200 group-hover:rotate-180" />
+                      <ChevronDown
+                        className={cn(
+                          'size-3.5 transition-transform duration-200',
+                          menuOpen && 'rotate-180',
+                        )}
+                      />
                     </button>
-                    <div className="invisible absolute left-0 top-full z-50 w-72 translate-y-1 pt-2 opacity-0 transition-all duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+                    <div
+                      className={cn(
+                        'absolute left-0 top-full z-50 w-72 pt-2 transition-all duration-150',
+                        menuOpen
+                          ? 'visible translate-y-0 opacity-100'
+                          : 'pointer-events-none invisible translate-y-1 opacity-0',
+                      )}
+                    >
                       <div className="overflow-hidden rounded-2xl border border-gold-500/25 bg-white p-2 shadow-card">
                         {item.children.map((child) => (
                           <NavLink
